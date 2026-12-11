@@ -50,6 +50,10 @@ class DaveyBackend:
     def voice_privacy_code(self) -> str | None:
         return self._session.voice_privacy_code
 
+    def set_ssrc(self, ssrc: int) -> None:  # noqa: ARG002
+        # davey selects key domains by user id, so the local SSRC is unused.
+        return
+
     def set_external_sender(self, data: bytes) -> None:
         self._session.set_external_sender(data)
 

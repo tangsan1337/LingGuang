@@ -638,6 +638,10 @@ class VoiceGateway:
                 self._dave.close()
         config = dataclasses.replace(self._dave_config, protocol_version=version)
         self._dave = create_backend(config, user_id=self._user_id, channel_id=self._channel_id)
+        # libdave derives the outbound codec from the SSRC, so it must know our
+        # SSRC before the first frame is encrypted.
+        if self._ready is not None:
+            self._dave.set_ssrc(self._ready.ssrc)
 
     def _reinit_dave(self, version: int) -> None:
         if version <= 0:

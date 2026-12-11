@@ -20,6 +20,7 @@ def test_davey_backend_basics() -> None:
         # Before an MLS group exists there is no sender key to encrypt with.
         assert backend.can_encrypt is False
         assert backend.voice_privacy_code is None
+        backend.set_ssrc(1234)
     finally:
         backend.close()
 
@@ -32,6 +33,7 @@ def test_libdave_backend_basics() -> None:
         key_package = backend.get_serialized_key_package()
         assert len(key_package) > 32
         assert backend.encrypt_opus(b"frame") == b"frame"
+        backend.set_ssrc(1234)
     finally:
         backend.close()
 
