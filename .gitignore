@@ -37,6 +37,9 @@ Thumbs.db
 .env
 *.local.toml
 
+# Local integration bot (not distributed)
+/testbot/
+
 # Logs
 *.log
 

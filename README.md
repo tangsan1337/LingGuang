@@ -97,6 +97,12 @@ async def ping(ctx: arc.GatewayContext) -> None:
 client.start()
 ```
 
+## Examples
+
+Runnable bots live in [`examples/`](examples/): Arc commands, components and modals,
+context menus, hooks, gateway events, polls, webhooks, scheduled events and voice
+playback/receiving. See [`examples/README.md`](examples/README.md) for the full list.
+
 ## Voice
 
 ```python
@@ -148,7 +154,7 @@ audio engine can be tested and reused independently.
 python -m venv .venv
 .venv/Scripts/pip install -e ".[voice]" pytest pytest-asyncio pyright ruff
 .venv/Scripts/python -m pytest tests
-.venv/Scripts/ruff check xuanqiao tests testbot
+.venv/Scripts/ruff check xuanqiao tests examples
 .venv/Scripts/pyright
 ```
 

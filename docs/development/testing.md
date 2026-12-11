@@ -47,13 +47,13 @@ coverage matrix.
 ## Static checks
 
 ```bash
-ruff check xuanqiao tests testbot
-pyright xuanqiao/voice xuanqiao/impl/voice.py xuanqiao/api/voice.py testbot
+ruff check xuanqiao tests examples
+pyright xuanqiao/voice xuanqiao/impl/voice.py xuanqiao/api/voice.py
 ```
 
-The voice subsystem and the new voice integration are Pyright `strict` clean. The
-inherited Hikari core has a known Pyright baseline (Hikari's own upstream pipeline
-states that it is not yet 100% Pyright-compatible). Do not increase that baseline; new
+The voice subsystem is Pyright `strict` clean. The inherited Hikari core has a known
+Pyright baseline (Hikari's own upstream pipeline states that it is not yet 100%
+Pyright-compatible). Do not increase that baseline; new
 and modified modules must be clean, and inherited errors should be fixed incrementally.
 
 Do not suppress errors to make CI pass. If a third-party stub is wrong, isolate the

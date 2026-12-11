@@ -21,8 +21,8 @@ On Linux/macOS use `.venv/bin/python`.
 
 ```bash
 .venv/Scripts/python -m pytest tests
-.venv/Scripts/ruff check xuanqiao tests testbot
-.venv/Scripts/ruff format --check xuanqiao tests testbot
+.venv/Scripts/ruff check xuanqiao tests examples
+.venv/Scripts/ruff format --check xuanqiao tests examples
 .venv/Scripts/pyright
 .venv/Scripts/python -m slotscheck xuanqiao  # optional
 ```
@@ -30,20 +30,18 @@ On Linux/macOS use `.venv/bin/python`.
 The project targets Pyright `strict`. New public APIs require complete annotations and
 docstrings.
 
-## Test bot
+## Local integration bot
 
-`testbot/` contains a runnable bot used to exercise the framework end to end: Arc
-slash commands, gateway events, the cache and the voice subsystem. The token is read
-from `testbot/.env`; the file is gitignored.
+The repository does not track an integration bot. If you keep one at `testbot/`
+locally, it is ignored by git and can exercise the framework end to end: Arc slash
+commands, gateway events, the cache and the voice subsystem. Its token is read from
+`testbot/.env`.
 
 ```bash
 cp testbot/.env.example testbot/.env    # then set DISCORD_TOKEN
 python -m pip install -r testbot/requirements.txt
 python testbot/bot.py
 ```
-
-See [`testbot/README.md`](https://github.com/tangsan1337/XuanQiao/tree/main/testbot)
-for the command list, voice/DAVE setup and privileged intents.
 
 ## Project layout
 
@@ -52,7 +50,8 @@ xuanqiao/          core
 xuanqiao/arc/      command framework
 xuanqiao/alluka/   vendored DI
 xuanqiao/voice/    voice subsystem
-testbot/            runnable integration bot
+testbot/            local-only integration bot (gitignored)
+examples/           runnable examples
 tests/              unit tests
 tools/              one-off migration scripts
 docs/               documentation

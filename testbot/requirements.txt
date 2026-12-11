@@ -1,7 +1,0 @@
-# XuanQiao itself is installed from the repository root:
-#   python -m pip install -e ".[voice]"
-python-dotenv>=1.0
-
-# Optional: local speech-to-text for `/transcribe`. Heavy (ctranslate2,
-# onnxruntime, PyAV) and downloads a model on first use.
-# faster-whisper>=1.2

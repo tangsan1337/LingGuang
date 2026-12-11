@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from testbot import transcribe
+transcribe = pytest.importorskip("testbot.transcribe")
 
 _RATE = 48_000
 _FRAME_SAMPLES = 960
