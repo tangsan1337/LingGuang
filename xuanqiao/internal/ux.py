@@ -317,6 +317,12 @@ def print_banner(
             args[code] = ""
 
     banner_str = string.Template(raw_banner).safe_substitute(args)
+
+    # A custom banner may omit its trailing newline, which would glue the first
+    # log line onto the last banner line. Guarantee a line break before writing.
+    if not banner_str.endswith("\n"):
+        banner_str += "\n"
+
     sys.stdout.buffer.write(banner_str.encode("utf-8"))
     sys.stdout.flush()
 

@@ -262,6 +262,58 @@ class TestPrintBanner:
 
         write.assert_not_called()
 
+    def test_ensures_trailing_newline(self, mock_args):
+        class FakeBuffer:
+            def __init__(self):
+                self.data = b""
+
+            def write(self, data):
+                self.data += data
+
+        class FakeStdout:
+            def __init__(self):
+                self.buffer = FakeBuffer()
+
+            def flush(self):
+                pass
+
+        fake_stdout = FakeStdout()
+        with (
+            mock.patch.object(colorlog.escape_codes, "escape_codes", new={}),
+            mock.patch.object(ux, "supports_color", return_value=False),
+            mock.patch.object(ux, "_read_banner", return_value="no trailing newline"),
+            mock.patch.object(sys, "stdout", fake_stdout),
+        ):
+            ux.print_banner("xuanqiao", allow_color=False, force_color=False)
+
+        assert fake_stdout.buffer.data == b"no trailing newline\n"
+
+    def test_does_not_add_extra_newline(self, mock_args):
+        class FakeBuffer:
+            def __init__(self):
+                self.data = b""
+
+            def write(self, data):
+                self.data += data
+
+        class FakeStdout:
+            def __init__(self):
+                self.buffer = FakeBuffer()
+
+            def flush(self):
+                pass
+
+        fake_stdout = FakeStdout()
+        with (
+            mock.patch.object(colorlog.escape_codes, "escape_codes", new={}),
+            mock.patch.object(ux, "supports_color", return_value=False),
+            mock.patch.object(ux, "_read_banner", return_value="already newline\n"),
+            mock.patch.object(sys, "stdout", fake_stdout),
+        ):
+            ux.print_banner("xuanqiao", allow_color=False, force_color=False)
+
+        assert fake_stdout.buffer.data == b"already newline\n"
+
     @pytest.fixture
     def mock_args(self):
         _about_path = str(pathlib.Path("/", "somewhere", "..", "coding", "xuanqiao", "_about.py"))
