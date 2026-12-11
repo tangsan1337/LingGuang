@@ -62,9 +62,14 @@ OWNER_IDs=455794521477873675, # опционально: ID для owner-only к�
 
 - Для реального голоса нужны Opus и backend DAVE. Без них подключение
   завершается fail-closed с кодом `4017`, а не переходит в открытый текст.
-- `LIBDAVE_PATH` указывает на `libdave.dll`/`libdave.so`, если библиотека не
-  лежит рядом с интерпретатором.
-- `XUANQIAO_OPUS_PATH` указывает на `opus.dll`/`libopus.so`.
+- Положите `opus.dll` и `libdave.dll` (или `libopus.so`/`libdave.so`) в
+  `testbot/vendor/` — бот сам выставит `XUANQIAO_OPUS_PATH` и `LIBDAVE_PATH`.
+  Папка `vendor/` исключена из Git.
+- Явные значения `XUANQIAO_OPUS_PATH` и `LIBDAVE_PATH` в `.env` имеют
+  приоритет над автопоиском.
+- Готовые сборки: [libopus](https://github.com/xiph/opus/releases) и
+  [libdave](https://github.com/discord/libdave/releases).
+- `/tone` заранее проверяет Opus и подсказывает, куда положить библиотеку.
 - `vcinfo` показывает negotiated transport mode и версию DAVE. Privacy code
   может быть `unavailable`, если backend его не предоставляет.
 

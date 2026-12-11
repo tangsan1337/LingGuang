@@ -34,6 +34,30 @@ from xuanqiao.voice.dave import libdave_available
 _HERE = pathlib.Path(__file__).resolve().parent
 dotenv.load_dotenv(_HERE / ".env")
 
+
+def _configure_native_libs() -> None:
+    """Point codec environment variables at ``vendor/`` when not already set.
+
+    The native libraries are loaded lazily on first use, so setting the
+    environment here (after ``.env`` is read) is early enough. An explicit value
+    from ``.env`` or the process environment always takes priority.
+    """
+    vendor = _HERE / "vendor"
+    for variable, names in (
+        ("XUANQIAO_OPUS_PATH", ("opus.dll", "libopus.dll", "libopus.so", "libopus.dylib")),
+        ("LIBDAVE_PATH", ("libdave.dll", "libdave.so", "libdave.dylib")),
+    ):
+        if os.environ.get(variable):
+            continue
+        for name in names:
+            candidate = vendor / name
+            if candidate.is_file():
+                os.environ[variable] = str(candidate)
+                break
+
+
+_configure_native_libs()
+
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 TOKEN = os.environ.get("DISCORD_TOKEN", "").strip()
 GUILD_ID = os.environ.get("GUILD_ID", "").strip()
@@ -313,6 +337,14 @@ async def tone(
     connection = bot.voice.connections.get(guild_id) if guild_id is not None else None
     if connection is None:
         await ctx.respond("Use `/join` first.", flags=xq.MessageFlag.EPHEMERAL)
+        return
+
+    if not opus_available():
+        await ctx.respond(
+            "libopus is not available. Put `opus.dll` (or `libopus.so`) in `testbot/vendor/` "
+            "or set `XUANQIAO_OPUS_PATH` to the shared library path.",
+            flags=xq.MessageFlag.EPHEMERAL,
+        )
         return
 
     await ctx.defer()
