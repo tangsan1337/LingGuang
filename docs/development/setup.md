@@ -30,6 +30,21 @@ On Linux/macOS use `.venv/bin/python`.
 The project targets Pyright `strict`. New public APIs require complete annotations and
 docstrings.
 
+## Test bot
+
+`testbot/` contains a runnable bot used to exercise the framework end to end: Arc
+slash commands, gateway events, the cache and the voice subsystem. The token is read
+from `testbot/.env`; the file is gitignored.
+
+```bash
+cp testbot/.env.example testbot/.env    # then set DISCORD_TOKEN
+python -m pip install -r testbot/requirements.txt
+python testbot/bot.py
+```
+
+See [`testbot/README.md`](https://github.com/tangsan1337/XuanQiao/tree/main/testbot)
+for the command list, voice/DAVE setup and privileged intents.
+
 ## Project layout
 
 ```
@@ -37,6 +52,7 @@ xuanqiao/          core
 xuanqiao/arc/      command framework
 xuanqiao/alluka/   vendored DI
 xuanqiao/voice/    voice subsystem
+testbot/            runnable integration bot
 tests/              unit tests
 tools/              one-off migration scripts
 docs/               documentation

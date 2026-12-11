@@ -1,0 +1,3 @@
+# XuanQiao itself is installed from the repository root:
+#   python -m pip install -e ".[voice]"
+python-dotenv>=1.0

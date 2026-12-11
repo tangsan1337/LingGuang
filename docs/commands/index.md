@@ -22,42 +22,58 @@ client = arc.GatewayClient(bot)
 @arc.slash_command("echo", "Repeat text")
 async def echo(
     ctx: arc.GatewayContext,
-    text: arc.StrParams["Text to repeat"],
-    times: arc.IntParams["How many times", min_value=1, max_value=5] = 1,
+    text: arc.Option[str, arc.StrParams("Text to repeat")],
+    times: arc.Option[int, arc.IntParams("How many times", min=1, max=5)] = 1,
 ) -> None:
     await ctx.respond(text * times)
 ```
 
-Options are inferred from annotations and `Annotated` metadata. Supported types:
-`str`, `int`, `float`, `bool`, `discord.User`, `discord.Member`, `discord.Role`,
-`discord.Channel`, `discord.Attachment`, mentionables, colours and emoji.
+Options are declared as `arc.Option[type, arc.<Type>Params(...)]`. The description,
+limits, choices and autocomplete callback live in the params object, while the
+argument type controls the Discord option type. Supported types: `str`, `int`,
+`float`, `bool`, `xuanqiao.User`, `xuanqiao.Member`, `xuanqiao.Role`,
+`xuanqiao.Channel`, `xuanqiao.Attachment`, mentionables, colours and emoji.
+
+Channel options can be restricted by annotating a concrete channel type, for
+example `arc.Option[xuanqiao.GuildVoiceChannel, arc.ChannelParams("Voice channel")]`.
 
 ## Groups and subcommands
 
 ```python
-@client.include
-@arc.slash_group("config", "Configuration", parent=None)
-class Config(arc.SlashGroup):
-    @arc.slash_subcommand("show", "Show configuration")
-    async def show(self, ctx: arc.GatewayContext) -> None: ...
+group = client.include_slash_group("config", "Configuration")
 
-    @arc.slash_subcommand("set", "Set a value")
-    async def set(self, ctx: arc.GatewayContext, key: str, value: str) -> None: ...
+
+@group.include
+@arc.slash_subcommand("show", "Show configuration")
+async def show(ctx: arc.GatewayContext) -> None: ...
+
+
+@group.include
+@arc.slash_subcommand("set", "Set a value")
+async def set_value(
+    ctx: arc.GatewayContext,
+    key: arc.Option[str, arc.StrParams("Key")],
+    value: arc.Option[str, arc.StrParams("Value")],
+) -> None: ...
 ```
 
 ## Autocomplete
 
+Autocomplete callbacks are passed to the option via `autocomplete_with` and
+return choices; the client sends the response.
+
 ```python
+def fruit_autocomplete(ctx: arc.AutocompleteData) -> dict[str, str]:
+    return {"Apple": "apple", "Banana": "banana"}
+
+
+@client.include
 @arc.slash_command("fruit", "Pick a fruit")
 async def fruit(
     ctx: arc.GatewayContext,
-    value: arc.StrParams["Fruit", autocomplete=True],
-) -> None: ...
-
-
-@fruit.autocomplete("value")
-async def fruit_autocomplete(ctx: arc.AutocompleteData) -> None:
-    await ctx.respond([arc.AutocompleteChoiceBuilder("Apple", "apple")])
+    value: arc.Option[str, arc.StrParams("Fruit", autocomplete_with=fruit_autocomplete)],
+) -> None:
+    await ctx.respond(f"You picked **{value}**.")
 ```
 
 ## Hooks and checks
