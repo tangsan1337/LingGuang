@@ -9,6 +9,12 @@
 **Primary sources:** <https://docs.discord.com/developers/>, <https://github.com/discord/discord-api-docs>, <https://daveprotocol.com/>, <https://github.com/discord/libdave>
 **Secondary source:** <https://libs.advaith.io/>
 
+The REST/Gateway API version and the Voice Gateway version are independent axes. Discord
+currently documents REST/Gateway v10 and Voice Gateway v8 as the recommended version;
+v8 is the highest voice version that exists, so `?v=10` on a voice socket would not select
+a newer protocol (Discord would silently fall back to the latest available version, which
+is 8). See `developers/topics/voice-connections.mdx`, "Voice Gateway Versioning".
+
 ## Status legend
 
 | Status | Meaning |
