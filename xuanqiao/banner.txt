@@ -1,0 +1,7 @@
+  ${bold_white}█    █████ █   █  ████  ████  █   █  ███  █   █  ████     ${reset}${bold_white}玄桥 ${xuanqiao_version} ${thin_white}[${xuanqiao_git_sha1}]${reset}
+  ${bold_white}█      █   ██  █ █     █     █   █ █   █ ██  █ █        ${reset}${bold_white}© ${xuanqiao_copyright}${thin_white} - ${xuanqiao_license} license${reset}
+  ${blue}█      █   █ █ █ █     █     █   █ █   █ █ █ █ █        ${reset}${bold_white}interpreter:   ${thin_white}${python_implementation} ${python_version}${reset}
+  ${blue}█      █   █ █ █ █ ███ █ ███ █   █ █████ █ █ █ ████     ${reset}${bold_white}running on:    ${thin_white}${system_description}${reset}
+  ${blue}█      █   █  ██ █   █ █   █ █   █ █   █ █  ██     █     ${reset}${bold_white}installed at:  ${thin_white}${xuanqiao_install_location}${reset}
+  ${red}█      █   █   █ █   █ █   █ █   █ █   █ █   █ █   █     ${reset}${bold_white}documentation: ${thin_white}${xuanqiao_documentation_url}${reset}
+  ${red}█████ █████ █   █  ████  ████  ███  █   █ █   █  ████     ${reset}${bold_white}support:       ${thin_white}${xuanqiao_discord_invite}${reset}а

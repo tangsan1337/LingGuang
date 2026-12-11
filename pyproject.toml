@@ -1,0 +1,187 @@
+[build-system]
+requires = ["hatchling>=1.14"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "xuanqiao/_about.py"
+pattern = '__version__: typing\.Final\[str\] = \"(?P<version>[^\"]+)\"'
+
+[project]
+dynamic = ["version"]
+name = "xuanqiao"
+description = "XuanQiao (玄桥): a modern, strictly typed and high performance Discord framework for Python"
+requires-python = ">=3.11.0,<3.16"
+dependencies = [
+    "aiohttp~=3.14",
+    "attrs~=26.1",
+    "colorlog~=6.10",
+    "multidict~=7.2",
+]
+scripts = { "xuanqiao" = "xuanqiao.cli:main" }
+
+license = { text = "MIT" }
+readme = "README.md"
+authors = [{ name = "XuanQiao contributors" }]
+maintainers = [{ name = "XuanQiao contributors", email = "maintainers@xuanqiao.dev" }]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Communications :: Chat",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.optional-dependencies]
+speedups = [
+    "aiohttp[speedups]",
+    "xuanqiao[zstd]",
+    "ciso8601~=2.3",
+    "orjson~=3.11",
+]
+server = ["pynacl~=1.6"]
+zstd = ["backports.zstd; python_version < '3.14'"]
+voice = [
+    "pynacl~=1.6",
+    "cryptography>=42",
+    "davey>=0.2.0",
+]
+cron = ["croniter==6.2.4"]
+docs = [
+    "mkdocs==1.6.1",
+    "mkdocs-material==9.8.2",
+    "mkdocstrings[python]==1.0.8",
+    "griffe-inherited-docstrings==1.1.4",
+    "mkdocs-gen-files==0.6.1",
+    "mkdocs-literate-nav==0.6.3",
+    "mkdocs-minify-plugin==0.8.0",
+]
+
+[project.urls]
+"Documentation" = "https://docs.xuanqiao.dev/en/stable"
+"Source (GitHub)" = "https://github.com/XuanQiao/XuanQiao"
+"Discussions" = "https://github.com/XuanQiao/XuanQiao/discussions"
+"Issue Tracker" = "https://github.com/XuanQiao/XuanQiao/issues"
+"CI" = "https://github.com/XuanQiao/XuanQiao/actions"
+
+[dependency-groups]
+dev = [{ include-group = "nox" }]
+nox = ["nox==2026.10.20"]
+codespell = ["codespell==2.4.3"]
+coverage = ["coverage[toml]==7.18.0"]
+mkdocs = [
+    "mkdocs==1.6.1",
+    "mkdocs-material==9.8.2",
+    "mkdocstrings[python]==1.0.8",
+    "griffe-inherited-docstrings==1.1.4",
+    "mkdocs-gen-files==0.6.1",
+    "mkdocs-literate-nav==0.6.3",
+    "mkdocs-minify-plugin==0.8.0",
+]
+pyright = ["pyright==1.1.414", { include-group = "types" }]
+pytest = [
+    "mock==5.2.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "pytest-randomly==5.1.0",
+    { include-group = "coverage" },
+]
+release = ["twine==7.0.0"]
+ruff = ["ruff==0.17.6"]
+slotscheck = ["slotscheck==0.21.0"]
+types = [
+    "pydub-stubs==0.25.1.6",
+    "numpy==2.4.2",
+]
+
+[tool.coverage.run]
+relative_files = true
+parallel = true
+branch = true
+timid = false
+source = ["xuanqiao"]
+omit = ["xuanqiao/__main__.py", "xuanqiao/cli.py"]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_covered = false
+sort = "cover"
+exclude_lines = [
+    "\\#\\s*pragma: no cover$",
+    "^\\s*raise AssertionError$",
+    "^\\s*raise NotImplementedError$",
+    "^\\s*return NotImplemented$",
+    "^\\s*raise$",
+    "^\\s*pass$",
+    "^if __name__ == ['\"]__main__['\"]:$",
+    "^\\s*\\.\\.\\.$",
+    "^\\s*@abc.abstractmethod$",
+    "^\\s*@typing.overload$",
+    "^\\s*if typing.TYPE_CHECKING:$",
+    "^\\s*if not typing.TYPE_CHECKING:$",
+]
+
+[tool.pyright]
+include = ["xuanqiao", "examples"]
+venvPath = "."
+venv = ".venv"
+exclude = [
+    "**/__init__.py",
+    "xuanqiao/internal/enums.py",
+    "xuanqiao/internal/fast_protocol.py",
+]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "warning"
+reportPrivateUsage = "none"                  # Arc needs cross-class access to its own internals
+reportUninitializedInstanceVariable = "error"
+reportMissingTypeStubs = "none"
+reportImportCycles = "none"
+reportIncompatibleMethodOverride = "none"
+reportOverlappingOverload = "none"
+reportIncompatibleVariableOverride = "none"
+
+reportUnknownMemberType = "warning"
+reportUntypedFunctionDecorator = "warning"
+reportOptionalMemberAccess = "warning"
+reportUnknownVariableType = "warning"
+reportUnknownArgumentType = "warning"
+reportUnknownParameterType = "warning"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests/arc"]
+xfail_strict = true
+norecursedirs = [
+    "docs",
+    "*.egg-info",
+    ".git",
+    "tasks",
+    ".nox",
+    ".pytest_cache",
+    ".venv",
+    "venv",
+    "public",
+    "ci",
+]
+filterwarnings = [
+    "error",
+    "ignore:.*assertions not in test modules or plugins will be ignored .*:pytest.PytestConfigWarning",
+]
+required_plugins = ["pytest-asyncio"]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+asyncio_debug = true
+asyncio_mode = "strict"

@@ -1,0 +1,65 @@
+# API reference
+
+The public API matches the layout of the package.
+
+## Top-level
+
+```python
+import xuanqiao as xq
+```
+
+`xuanqiao` re-exports the Discord models, events, intents, permissions and the
+implementation classes (`GatewayBot`, `RESTBot`, `RESTClientImpl`, ...).
+
+Relevant newer resources:
+
+- `xuanqiao.soundboard.SoundboardSound` — default and guild soundboard sounds,
+  with `make_url()` for the MP3/OGG CDN file.
+- `xuanqiao.monetization.Subscription` — app subscriptions and their status.
+- `xuanqiao.invites.InviteTargetUsersJobStatus` — status of the asynchronous CSV
+  target-users job.
+- `xuanqiao.application_identity.ApplicationIdentity` — a link between a Discord user
+  and an external account, plus `ApplicationIdentityProfile`, `ProfileData`,
+  `PrimaryProfileData` and the dynamic field models used by game stats widgets.
+
+`RESTClient` exposes matching methods, and the corresponding Gateway events are in
+`xuanqiao.events`.
+
+## Voice
+
+```python
+from xuanqiao.voice import VoiceConnectionImpl, VoiceGateway, DaveConfig
+from xuanqiao.voice.audio import AudioPlayer, FFmpegSource, PCMFileSource
+from xuanqiao.voice.dave import LibdaveBackend, DaveyBackend
+```
+
+- `xuanqiao.voice.errors` — voice-specific exceptions.
+- `xuanqiao.voice.events` — `VoiceReadyEvent`, `VoiceSpeakingUpdateEvent`,
+  `VoiceClientConnectEvent`, `VoiceClientDisconnectEvent`, `VoiceDaveStateEvent`.
+- `xuanqiao.voice.encryption` — `EncryptionMode`, `TransportEncryption`,
+  `negotiate_mode`.
+- `xuanqiao.voice.rtp` — `RTPPacket`, `parse_rtp`.
+- `xuanqiao.voice.udp` — `VoiceUDP`.
+
+See [Voice](../voice/index.md) for usage.
+
+## Commands
+
+```python
+import xuanqiao.arc as arc
+```
+
+`arc.GatewayClient`, `arc.RESTClient`, `arc.slash_command`, `arc.message_command`,
+`arc.user_command`, `arc.plugin`, `arc.loader`, `arc.inject`.
+
+See [Commands](../commands/index.md).
+
+## Auto-generated reference
+
+The MkDocs configuration can generate a complete API reference with
+`mkdocstrings`. Run:
+
+```bash
+pip install -e ".[docs]"
+mkdocs serve
+```

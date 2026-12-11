@@ -1,0 +1,52 @@
+XuanQiao (玄桥)
+===============
+
+Copyright (c) 2026-present, XuanQiao contributors.
+
+XuanQiao is a derived work. It incorporates code and architectural ideas from the
+following projects, and their original copyright notices and licences are preserved.
+
+1. Hikari
+---------
+Source: https://github.com/hikari-py/hikari
+Licence: MIT
+Copyright (c) 2020 Nekokatt
+Copyright (c) 2021-present davfsa
+
+The complete MIT licence text is reproduced in the root LICENSE file. The Discord
+core (REST, Gateway, cache, rate limiting, models, events and interactions) is derived
+from Hikari and has been renamed and extended as XuanQiao.
+
+2. Hikari Arc
+-------------
+Source: https://github.com/hypergonial/hikari-arc
+Licence: MIT
+Copyright (c) hypergonial
+
+The command framework, dependency injection integration, hooks, plugins and extension
+loading are derived from Hikari Arc. The full licence text is in
+licenses/Arc-LICENSE.txt.
+
+3. Alluka
+---------
+Source: https://github.com/FasterSpeeding/Alluka
+Licence: BSD 3-Clause
+Copyright (c) 2020-2024, Faster Speeding
+
+Alluka is vendored under xuanqiao/alluka so that XuanQiao's dependency injection is
+part of the framework rather than an external runtime requirement. The full licence
+text is in licenses/Alluka-LICENSE.txt.
+
+4. Optional third-party runtime components
+------------------------------------------
+XuanQiao does not vendor these packages, but can use them at runtime:
+
+- libdave (https://github.com/discord/libdave) — Discord's official DAVE
+  implementation. Loaded through its C API when LIBDAVE_PATH is configured.
+- davey (https://github.com/Snazzah/davey) — Rust/OpenMLS DAVE implementation.
+  Installed through the `voice` extra.
+- PyNaCl, cryptography, aiohttp, attrs, colorlog, multidict — runtime dependencies
+  enumerated in pyproject.toml.
+
+Discord, Discord API, DAVE and related names are trademarks or protocol names of
+Discord Inc. XuanQiao is not affiliated with or endorsed by Discord.

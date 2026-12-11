@@ -1,0 +1,84 @@
+line-length = 120
+target-version = "py311"
+# Vendored projects keep their upstream formatting to minimise the diff.
+exclude = ["xuanqiao/arc", "xuanqiao/alluka", "tests/arc"]
+
+[format]
+docstring-code-format = true
+docstring-code-line-length = 80
+quote-style = "double"
+line-ending = "lf"
+skip-magic-trailing-comma = true
+
+[lint]
+# https://docs.astral.sh/ruff/rules/
+select = ["ALL"]
+ignore = [
+    "S101",    # Use of assert detected (we use it for typing and testing purposes)
+    "COM812",  # Missing trailing comma (interferes with the formatter)
+    "TRY003",  # Avoid specifying long messages outside the exception class (has false positives)
+    "D105",    # Missing docstring in magic method
+    "SLOT000", # Subclasses of X should define `__slots__` (too many false positives, we use slotscheck instead)
+    "PLR2004", # Usage of "magic value" (consider removing in the future)
+    "SIM105",  # Use `contextlib.suppress` (worst for performance)
+    "SIM110",  # Use `any`/`all` (worst for performance)
+    "TD002",   # Missing issue link for todo
+    "TD003",   # Line contains todo
+    "FIX002",  # Line contains todo
+    "A002",    # Function argument is shadowing a python builtin
+    "FBT003",  # Boolean positional argument in function call (more false positives than real ones)
+    "ICN001",  # Unconventional import alias (we don't want `datetime` to be imported as `dt`)
+]
+
+[lint.per-file-ignores]
+"xuanqiao/**/__init__.py" = [
+    "F401", # Name imported but unused
+    "F403", # Unable to detect undefined names when using `import *`
+]
+"xuanqiao/**/__init__.pyi" = [
+    "F403",   # Unable to detect undefined names when using `import *`
+    "CPY001", # Missing copyright notice (they are just type files)
+]
+"xuanqiao/alluka/**" = [
+    "ALL", # Vendored third-party code, kept byte-for-byte compatible where possible
+]
+"xuanqiao/arc/**" = [
+    "ALL", # Vendored command framework; upstream keeps its own lint/type baseline
+]
+"examples/**/*.py" = [
+    "CPY001", # Licensed under the public domain with file saying so
+]
+"**/*.pyi" = [
+    "CPY001", # Typehint files don't need a license
+]
+"tests/**/*.py" = [
+    "ALL",
+]
+"xuanqiao/*.py" = ["D102"]
+"xuanqiao/impl/**.py" = ["D102"]
+"xuanqiao/voice/**.py" = [
+    "D100",    # Modules are documented in docs/voice and the package overview
+    "D102",    # Public methods are documented through the public API and docs
+    "ASYNC109", # Public network APIs intentionally expose explicit timeouts
+    "BLE001",   # Native/backend boundaries catch broad exceptions and log or fail closed
+    "FBT001",   # Protocol flags (speaking, passthrough) are positional by design
+    "PLC0415",  # Optional native backends are imported lazily to keep base installs light
+]
+"tools/**/*.py" = [
+    "D",      # Docstrings rules
+    "INP001", # File is part of an implicit namespace
+    "T201",   # Print used
+]
+
+[lint.isort]
+required-imports = ["from __future__ import annotations"]
+force-single-line = true
+
+[lint.pydocstyle]
+convention = "numpy"
+
+[lint.pylint]
+max-args = 20
+
+[lint.mccabe]
+max-complexity = 20

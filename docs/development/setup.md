@@ -1,0 +1,68 @@
+# Development setup
+
+## Requirements
+
+- Python 3.11–3.15
+- libopus (optional, for audio tests)
+- libdave or davey (optional, for DAVE integration tests)
+- ffmpeg (optional, for `FFmpegSource`)
+
+## Install
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -U pip
+.venv/Scripts/python -m pip install -e ".[voice]" pytest pytest-asyncio pytest-timeout pytest-cov pyright ruff
+```
+
+On Linux/macOS use `.venv/bin/python`.
+
+## Checks
+
+```bash
+.venv/Scripts/python -m pytest tests
+.venv/Scripts/ruff check xuanqiao tests
+.venv/Scripts/ruff format --check xuanqiao tests
+.venv/Scripts/pyright
+.venv/Scripts/python -m slotscheck xuanqiao  # optional
+```
+
+The project targets Pyright `strict`. New public APIs require complete annotations and
+docstrings.
+
+## Project layout
+
+```
+xuanqiao/          core
+xuanqiao/arc/      command framework
+xuanqiao/alluka/   vendored DI
+xuanqiao/voice/    voice subsystem
+tests/              unit tests
+tools/              one-off migration scripts
+docs/               documentation
+```
+
+## Adding a Discord endpoint
+
+1. Confirm the endpoint and payloads in the official Discord API docs.
+2. Add a route to `xuanqiao/internal/routes.py`.
+3. Add the abstract method and docs to `xuanqiao/api/rest.py`.
+4. Implement it in `xuanqiao/impl/rest.py`.
+5. Add or update models and an entity-factory deserializer.
+6. Add tests for payload construction and deserialisation.
+7. Update `API_COVERAGE.md` with the source and test status.
+
+## Adding an event
+
+1. Add the immutable event class to the matching `xuanqiao/events/*.py`.
+2. Add `deserialize_*` to `impl/event_factory.py` (and the abstract interface if it is
+   part of the public factory API).
+3. Add an `on_*` handler to `impl/event_manager.py` with the correct cache component and
+   intent filter.
+4. Export the class from `xuanqiao/events/__init__.py` (and the top-level package).
+5. Add tests and update the coverage matrix.
+
+## Migration script
+
+`tools/bootstrap_rename.py` documents the mechanical Hikari/Arc → XuanQiao rename. It
+is not part of the runtime and does not need to be run again.
