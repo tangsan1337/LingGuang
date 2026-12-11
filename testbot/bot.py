@@ -329,12 +329,160 @@ def _write_tone(path: pathlib.Path, seconds: float, frequency: float = 440.0) ->
         handle.writeframes(samples.tobytes())
 
 
+#: ITU Morse code for the characters the bot accepts.
+_MORSE_CODE: dict[str, str] = {
+    "a": ".-",
+    "b": "-...",
+    "c": "-.-.",
+    "d": "-..",
+    "e": ".",
+    "f": "..-.",
+    "g": "--.",
+    "h": "....",
+    "i": "..",
+    "j": ".---",
+    "k": "-.-",
+    "l": ".-..",
+    "m": "--",
+    "n": "-.",
+    "o": "---",
+    "p": ".--.",
+    "q": "--.-",
+    "r": ".-.",
+    "s": "...",
+    "t": "-",
+    "u": "..-",
+    "v": "...-",
+    "w": ".--",
+    "x": "-..-",
+    "y": "-.--",
+    "z": "--..",
+    "0": "-----",
+    "1": ".----",
+    "2": "..---",
+    "3": "...--",
+    "4": "....-",
+    "5": ".....",
+    "6": "-....",
+    "7": "--...",
+    "8": "---..",
+    "9": "----.",
+    ".": ".-.-.-",
+    ",": "--..--",
+    "?": "..--..",
+    "'": ".----.",
+    "!": "-.-.--",
+    "/": "-..-.",
+    "(": "-.--.",
+    ")": "-.--.-",
+    "&": ".-...",
+    ":": "---...",
+    ";": "-.-.-.",
+    "=": "-...-",
+    "+": ".-.-.",
+    "-": "-....-",
+    "_": "..--.-",
+    '"': ".-..-.",
+    "$": "...-..-",
+    "@": ".--.-.",
+}
+
+#: PARIS standard: one dot lasts ``1200 / wpm`` milliseconds.
+_MORSE_UNIT_MS = 1200.0
+#: Refuse patterns that would keep the channel busy for longer than this.
+_MORSE_MAX_SECONDS = 30.0
+
+
+def _morse_pattern(text: str) -> str:
+    """Return a Morse pattern for ``text``.
+
+    Input made only of dots, dashes and slashes is treated as an already
+    encoded pattern; anything else is encoded from text. Letters are separated
+    by one space and words by ``/``.
+    """
+    stripped = " ".join(text.split())
+    if not stripped:
+        msg = "the pattern is empty"
+        raise ValueError(msg)
+    if all(char in ".-/ " for char in stripped) and any(char in ".-" for char in stripped):
+        return stripped
+
+    words: list[str] = []
+    for word in stripped.split(" "):
+        codes: list[str] = []
+        for char in word.lower():
+            code = _MORSE_CODE.get(char)
+            if code is None:
+                msg = f"no Morse code for {char!r}"
+                raise ValueError(msg)
+            codes.append(code)
+        words.append(" ".join(codes))
+    return " / ".join(words)
+
+
+def _morse_segments(pattern: str, unit_ms: float) -> list[tuple[bool, float]]:
+    """Turn a Morse pattern into ``(is_tone, duration_ms)`` segments."""
+    segments: list[tuple[bool, float]] = []
+    words = pattern.split("/")
+    for word_index, word in enumerate(words):
+        letters = word.split()
+        for letter_index, code in enumerate(letters):
+            for symbol_index, symbol in enumerate(code):
+                if symbol == ".":
+                    duration = unit_ms
+                elif symbol == "-":
+                    duration = 3 * unit_ms
+                else:
+                    msg = f"invalid Morse symbol {symbol!r}"
+                    raise ValueError(msg)
+                segments.append((True, duration))
+                if symbol_index != len(code) - 1:
+                    segments.append((False, unit_ms))
+            if letter_index != len(letters) - 1:
+                segments.append((False, 3 * unit_ms))
+        if word_index != len(words) - 1:
+            segments.append((False, 7 * unit_ms))
+
+    if not any(is_tone for is_tone, _ in segments):
+        msg = "the pattern has no dots or dashes"
+        raise ValueError(msg)
+    return segments
+
+
+def _write_morse(path: pathlib.Path, segments: list[tuple[bool, float]], frequency: float = 600.0) -> None:
+    """Write Morse segments as a mono 48 kHz 16-bit WAV file."""
+    sample_rate = 48_000
+    amplitude = int(0.2 * 32767)
+    samples = array.array("h")
+    for is_tone, duration_ms in segments:
+        count = round(sample_rate * duration_ms / 1000.0)
+        if is_tone:
+            samples.extend(
+                int(amplitude * math.sin(2 * math.pi * frequency * index / sample_rate)) for index in range(count)
+            )
+        else:
+            samples.extend([0] * count)
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(sample_rate)
+        handle.writeframes(samples.tobytes())
+
+
 @client.include
-@arc.slash_command("tone", "Play a test tone in the current voice channel.")
+@arc.slash_command("tone", "Play a test tone or Morse code in the current voice channel.")
 async def tone(
-    ctx: arc.GatewayContext, seconds: arc.Option[float, arc.FloatParams("Duration in seconds", min=0.5, max=5.0)] = 1.5
+    ctx: arc.GatewayContext,
+    seconds: arc.Option[float, arc.FloatParams("Plain tone duration in seconds", min=0.5, max=5.0)] = 1.5,
+    morse: arc.Option[
+        str | None,
+        arc.StrParams(
+            "Text to send in Morse, or a pattern like ... --- ... (overrides duration)", min_length=1, max_length=64
+        ),
+    ] = None,
+    wpm: arc.Option[int, arc.IntParams("Morse speed in words per minute", min=5, max=40)] = 15,
 ) -> None:
-    """Play a generated sine tone to verify the audio path end to end."""
+    """Play a generated sine tone, or send text in Morse code."""
     guild_id = ctx.guild_id
     connection = bot.voice.connections.get(guild_id) if guild_id is not None else None
     if connection is None:
@@ -349,14 +497,41 @@ async def tone(
         )
         return
 
+    pattern = ""
+    segments: list[tuple[bool, float]] | None = None
+    duration = 0.0
+    if morse is not None:
+        try:
+            pattern = _morse_pattern(morse)
+            segments = _morse_segments(pattern, _MORSE_UNIT_MS / wpm)
+        except ValueError as exc:
+            await ctx.respond(f"Cannot play that Morse: {exc}", flags=xq.MessageFlag.EPHEMERAL)
+            return
+
+        duration = sum(duration_ms for _, duration_ms in segments) / 1000.0
+        if duration > _MORSE_MAX_SECONDS:
+            await ctx.respond(
+                f"That pattern lasts `{duration:.1f}s`; keep it under `{_MORSE_MAX_SECONDS:.0f}s`.",
+                flags=xq.MessageFlag.EPHEMERAL,
+            )
+            return
+
     await ctx.defer()
     with tempfile.TemporaryDirectory() as directory:
         path = pathlib.Path(directory) / "tone.wav"
-        _write_tone(path, seconds)
-        await connection.play(WavFileSource(path))
-        await connection.wait_for_audio()
+        if segments is None:
+            _write_tone(path, seconds)
+            await connection.play(WavFileSource(path))
+            await connection.wait_for_audio()
+            message = f"Played a `{seconds:.1f}s` 440 Hz tone."
+        else:
+            _write_morse(path, segments)
+            await connection.play(WavFileSource(path))
+            await connection.wait_for_audio()
+            preview = pattern if len(pattern) <= 80 else f"{pattern[:77]}..."
+            message = f"Played Morse at `{wpm} WPM` (`{duration:.1f}s`): `{preview}`"
 
-    await ctx.respond(f"Played a `{seconds:.1f}s` 440 Hz tone.", flags=xq.MessageFlag.EPHEMERAL)
+    await ctx.respond(message, flags=xq.MessageFlag.EPHEMERAL)
 
 
 class _LevelSink(AudioSink):
