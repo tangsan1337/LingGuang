@@ -19,7 +19,10 @@ independent and both are implemented:
 XuanQiao offers `max_dave_protocol_version = 1` in `Identify`. Discord may choose a
 lower version; version 0 means transport-only encryption. XuanQiao retains
 compatibility with version 0 for stage channels and downgrade transitions, but never
-silently downgrades a call that Discord requires to be E2EE.
+silently downgrades a call that Discord requires to be E2EE: a server-negotiated
+version 0 on a DAVE-enabled connection is logged as a warning. The voice gateway
+version (`v=8`) and the DAVE protocol version (`1`) are independent numbers; E2EE
+support is advertised through `max_dave_protocol_version`, not through `v`.
 
 ## Backends
 

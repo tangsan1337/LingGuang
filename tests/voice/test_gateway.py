@@ -122,3 +122,68 @@ async def test_resume_connection_requires_ready() -> None:
 
     with pytest.raises(errors.VoiceStateError):
         await gateway.resume_connection()
+
+
+@pytest.mark.asyncio
+async def test_hello_records_matching_gateway_version(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(VoiceGateway, "_start_heartbeat", lambda _self: None)
+    gateway = VoiceGateway(guild_id=1, channel_id=2, user_id=3, session_id="session", token="token", endpoint="e")
+
+    with caplog.at_level("WARNING", logger="xuanqiao.voice.gateway"):
+        await gateway._handle_json(VoiceOp.HELLO, {"heartbeat_interval": 41_250, "v": 8})
+
+    assert gateway.gateway_version == 8
+    assert gateway._heartbeat_interval == pytest.approx(41.25)
+    assert caplog.records == []
+
+
+@pytest.mark.asyncio
+async def test_hello_warns_when_gateway_version_is_lower(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(VoiceGateway, "_start_heartbeat", lambda _self: None)
+    gateway = VoiceGateway(guild_id=1, channel_id=2, user_id=3, session_id="session", token="token", endpoint="e")
+
+    with caplog.at_level("WARNING", logger="xuanqiao.voice.gateway"):
+        await gateway._handle_json(VoiceOp.HELLO, {"heartbeat_interval": 41_250, "v": 7})
+
+    assert gateway.gateway_version == 7
+    assert len(caplog.records) == 1
+    assert caplog.records[0].levelname == "WARNING"
+    assert "negotiated v7" in caplog.records[0].getMessage()
+
+
+@pytest.mark.asyncio
+async def test_hello_without_version_is_not_fatal(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(VoiceGateway, "_start_heartbeat", lambda _self: None)
+    gateway = VoiceGateway(guild_id=1, channel_id=2, user_id=3, session_id="session", token="token", endpoint="e")
+
+    await gateway._handle_json(VoiceOp.HELLO, {"heartbeat_interval": 41_250})
+
+    assert gateway.gateway_version == 0
+
+
+@pytest.mark.asyncio
+async def test_dave_downgrade_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    gateway = VoiceGateway(guild_id=1, channel_id=2, user_id=3, session_id="session", token="token", endpoint="e")
+
+    with caplog.at_level("WARNING", logger="xuanqiao.voice.gateway"):
+        await gateway._init_dave(0)
+
+    assert gateway.dave_downgraded is True
+    assert any("DAVE v0" in record.getMessage() for record in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_dave_downgrade_is_quiet_when_disabled(caplog: pytest.LogCaptureFixture) -> None:
+    gateway = VoiceGateway(
+        guild_id=1, channel_id=2, user_id=3, session_id="session", token="token", endpoint="e", enable_dave=False
+    )
+
+    with caplog.at_level("WARNING", logger="xuanqiao.voice.gateway"):
+        await gateway._init_dave(0)
+
+    assert gateway.dave_downgraded is True
+    assert caplog.records == []

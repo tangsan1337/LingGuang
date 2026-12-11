@@ -114,6 +114,7 @@ class VoiceGateway:
         "_endpoint",
         "_external_sender",
         "_fatal_error",
+        "_gateway_version",
         "_guild_id",
         "_heartbeat_interval",
         "_heartbeat_task",
@@ -187,6 +188,7 @@ class VoiceGateway:
         self._latency: float | None = None
         self._missed_acks = 0
         self._heartbeat_interval = 0.0
+        self._gateway_version = 0
 
         self._dave: DaveBackend | None = None
         self._dave_version = 0
@@ -237,6 +239,11 @@ class VoiceGateway:
     @property
     def dave_protocol_version(self) -> int:
         return self._dave_version
+
+    @property
+    def gateway_version(self) -> int:
+        """Voice gateway version reported by the server in ``Hello`` (0 if unknown)."""
+        return self._gateway_version
 
     @property
     def dave_downgraded(self) -> bool:
@@ -502,6 +509,22 @@ class VoiceGateway:
 
     async def _handle_json(self, op: int, data: typing.Mapping[str, typing.Any]) -> None:  # noqa: C901, PLR0912, PLR0915
         if op == VoiceOp.HELLO:
+            version = data.get("v")
+            if isinstance(version, int):
+                self._gateway_version = version
+                if version < VOICE_GATEWAY_VERSION:
+                    _LOGGER.warning(
+                        "voice gateway negotiated v%s but v%s was requested; "
+                        "opcodes or buffered resume may behave differently",
+                        version,
+                        VOICE_GATEWAY_VERSION,
+                    )
+                elif version > VOICE_GATEWAY_VERSION:
+                    _LOGGER.info(
+                        "voice gateway negotiated v%s, newer than the v%s requested", version, VOICE_GATEWAY_VERSION
+                    )
+            else:
+                _LOGGER.debug("voice Hello did not include a gateway version")
             self._heartbeat_interval = float(data["heartbeat_interval"]) / 1000.0
             self._hello_event.set()
             self._start_heartbeat()
@@ -663,6 +686,8 @@ class VoiceGateway:
         if version <= 0:
             self._dave_version = 0
             self._dave_downgraded = True
+            if self._enable_dave:
+                _LOGGER.warning("voice server negotiated DAVE v0; media is protected by transport encryption only")
             if self._dave is not None:
                 with contextlib.suppress(Exception):
                     self._dave.set_passthrough_mode(True)
