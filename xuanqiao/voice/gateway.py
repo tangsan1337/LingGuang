@@ -267,17 +267,11 @@ class VoiceGateway:
     # ------------------------------------------------------------------
     async def connect(self, *, timeout: float = 15.0) -> VoiceReady:
         """Open the WebSocket, identify and wait for the ``Ready`` payload."""
-        url = self._build_url()
-        _LOGGER.debug("connecting to voice gateway %s", url)
-        self._http = aiohttp.ClientSession()
+        self._seq = -1
+        self._ready = None
+        self._session = None
         try:
-            if self._ssl is None:
-                socket = self._http.ws_connect(url, max_msg_size=0, heartbeat=None)
-            else:
-                socket = self._http.ws_connect(url, max_msg_size=0, ssl=self._ssl, heartbeat=None)
-            self._ws = await asyncio.wait_for(socket, timeout)
-            self._reader_task = asyncio.create_task(self._reader(), name="xuanqiao-voice-gateway-reader")
-            await asyncio.wait_for(self._hello_event.wait(), _HELLO_TIMEOUT)
+            await self._open_socket(timeout)
             await self._send_identify()
             await asyncio.wait_for(self._ready_event.wait(), timeout)
             if self._fatal_error is not None:
@@ -288,6 +282,42 @@ class VoiceGateway:
             raise
         else:
             return self._ready
+
+    @property
+    def can_resume(self) -> bool:
+        """Whether the current session can be resumed after a transport drop."""
+        return self._ready is not None and bool(self._session_id) and bool(self._token)
+
+    async def resume_connection(self, *, timeout: float = 15.0) -> VoiceReady:
+        """Reconnect the WebSocket and resume the interrupted voice session.
+
+        Resuming keeps the SSRC, the transport key and the DAVE MLS group, so
+        playback and decryption continue without a new handshake. If the voice
+        server rejects the resume the caller is expected to fall back to a full
+        identify.
+        """
+        if not self.can_resume:
+            msg = "voice session cannot be resumed"
+            raise errors.VoiceStateError(msg)
+
+        # A rejected resume closes the socket, which would otherwise be treated
+        # as a fatal gateway failure before the caller can fall back.
+        callback = self.on_closed
+        self.on_closed = None
+        try:
+            await self._close_socket()
+            await self._open_socket(timeout)
+            await self.resume()
+            await self.wait_for_resume(timeout=timeout)
+            if self._fatal_error is not None:
+                raise self._fatal_error  # noqa: TRY301
+            assert self._ready is not None
+        except Exception:
+            await self.close()
+            raise
+        finally:
+            self.on_closed = callback
+        return self._ready
 
     async def wait_for_session_description(self, *, timeout: float = 15.0) -> VoiceSessionDescription:
         """Wait until Discord sends the transport encryption key."""
@@ -340,11 +370,42 @@ class VoiceGateway:
         """Wait for the ``Resumed`` opcode."""
         await asyncio.wait_for(self._resumed_event.wait(), timeout)
 
-    async def close(self, code: int = 1000, reason: str = "") -> None:
-        """Close the WebSocket and release all resources."""
-        if self._closed:
-            return
-        self._closed = True
+    async def close(self, code: int = 1000, reason: str = "", *, keep_dave: bool = False) -> None:
+        """Close the WebSocket and release its resources.
+
+        ``keep_dave`` leaves the MLS session intact so that a later resume can
+        reuse it; it is only appropriate while the transport is being replaced.
+        """
+        if self._dave is not None and not keep_dave:
+            with contextlib.suppress(Exception):
+                self._dave.close()
+            self._dave = None
+        await self._close_socket(code, reason)
+
+    async def _open_socket(self, timeout: float) -> None:
+        """Open the WebSocket and wait for ``Hello``."""
+        self._closed = False
+        self._close_code = None
+        self._fatal_error = None
+        self._hello_event.clear()
+        self._ready_event.clear()
+        self._session_event.clear()
+        self._resumed_event.clear()
+        self._closed_event.clear()
+
+        url = self._build_url()
+        _LOGGER.debug("connecting to voice gateway %s", url)
+        self._http = aiohttp.ClientSession()
+        if self._ssl is None:
+            socket = self._http.ws_connect(url, max_msg_size=0, heartbeat=None)
+        else:
+            socket = self._http.ws_connect(url, max_msg_size=0, ssl=self._ssl, heartbeat=None)
+        self._ws = await asyncio.wait_for(socket, timeout)
+        self._reader_task = asyncio.create_task(self._reader(), name="xuanqiao-voice-gateway-reader")
+        await asyncio.wait_for(self._hello_event.wait(), _HELLO_TIMEOUT)
+
+    async def _close_socket(self, code: int = 1000, reason: str = "") -> None:
+        """Close the WebSocket and its tasks, keeping the DAVE session."""
         current = asyncio.current_task()
         for task in (self._heartbeat_task, self._reader_task, self._key_package_task):
             if task is not None and task is not current:
@@ -354,17 +415,17 @@ class VoiceGateway:
         self._heartbeat_task = None
         self._reader_task = None
         self._key_package_task = None
-        if self._ws is not None and not self._ws.closed:
+
+        ws = self._ws
+        self._ws = None
+        if ws is not None and not ws.closed:
             with contextlib.suppress(Exception):
-                await self._ws.close(code=code, message=reason.encode())
+                await ws.close(code=code, message=reason.encode())
         if self._http is not None:
             with contextlib.suppress(Exception):
                 await self._http.close()
             self._http = None
-        if self._dave is not None:
-            with contextlib.suppress(Exception):
-                self._dave.close()
-            self._dave = None
+        self._closed = True
         self._closed_event.set()
 
     # ------------------------------------------------------------------
@@ -730,7 +791,8 @@ class VoiceGateway:
             _LOGGER.warning("voice heartbeat stopped: %s", exc)
             self._fatal_error = exc
             with contextlib.suppress(Exception):
-                await self.close(4000)
+                # Keep DAVE alive: the connection layer resumes this session.
+                await self.close(4000, keep_dave=True)
 
     # ------------------------------------------------------------------
     # Helpers

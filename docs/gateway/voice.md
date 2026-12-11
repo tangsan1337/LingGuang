@@ -61,9 +61,14 @@ Client messages are `uint8 opcode | payload`.
 
 ## Reconnect
 
-On an abnormal close XuanQiao reconnects with exponential backoff. A resume preserves
-the selected protocol; a new session repeats the full handshake (including IP discovery
-and select protocol). Explicit closes (`4014`, `4021`, `4022`, ...) do not reconnect.
+On an abnormal close XuanQiao first tries a resume: the WebSocket is reopened and
+opcode 7 is sent with the original `session_id`, token and `seq_ack`. A successful
+resume keeps the SSRC, the transport key and the DAVE MLS group, so playback and
+decryption continue without a new handshake. If the voice server rejects the resume,
+the connection falls back to a full identify and repeats the whole handshake
+(including IP discovery and select protocol). A new voice server update (a channel
+move or a new session) always starts from a full identify. Explicit closes (`4014`,
+`4021`, `4022`, ...) do not reconnect.
 
 ## References
 

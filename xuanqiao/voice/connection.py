@@ -70,6 +70,7 @@ class VoiceConnectionImpl(voice_api.VoiceConnection):
         "_receiver",
         "_reconnect_lock",
         "_reconnect_task",
+        "_resume_allowed",
         "_session_id",
         "_shard_id",
         "_ssl",
@@ -95,6 +96,7 @@ class VoiceConnectionImpl(voice_api.VoiceConnection):
         self._disconnecting = False
         self._reconnect_lock = asyncio.Lock()
         self._reconnect_task: asyncio.Task[None] | None = None
+        self._resume_allowed = True
         self._dave_config = dave.DaveConfig()
         self._enable_dave = True
         self._timeout = 15.0
@@ -187,6 +189,7 @@ class VoiceConnectionImpl(voice_api.VoiceConnection):
         media.start_receive(self._on_audio, on_error=self._on_media_error)
 
         self._player = audio.AudioPlayer(media.send_audio, on_speaking=self._set_speaking)
+        self._resume_allowed = True
         self._connected.set()
         _LOGGER.debug(
             "voice connection ready for guild %s channel %s (ssrc=%s, mode=%s, dave=%s)",
@@ -291,18 +294,23 @@ class VoiceConnectionImpl(voice_api.VoiceConnection):
                 return
             if event.state.channel_id != self._channel_id:
                 self._channel_id = event.state.channel_id
+                self._resume_allowed = False
                 if event.state.session_id:
                     self._session_id = event.state.session_id
                 # The matching VOICE_SERVER_UPDATE (which follows a move) carries
                 # the fresh token and triggers the reconnect.
             elif event.state.session_id and event.state.session_id != self._session_id:
                 self._session_id = event.state.session_id
+                self._resume_allowed = False
         elif isinstance(event, events.VoiceServerUpdateEvent):
             if event.guild_id != self._guild_id:
                 return
             if event.endpoint:
                 self._endpoint = event.endpoint
             self._token = event.token
+            # A new voice server update means a new session: resume is no longer
+            # valid, the connection has to identify from scratch.
+            self._resume_allowed = False
             self._schedule_reconnect()
 
     # ------------------------------------------------------------------
@@ -319,6 +327,8 @@ class VoiceConnectionImpl(voice_api.VoiceConnection):
         async with self._reconnect_lock:
             if self._disconnecting or self._closed:
                 return
+            if await self._try_resume():
+                return
             for attempt in range(1, _RECONNECT_ATTEMPTS + 1):
                 _LOGGER.debug("reconnecting voice connection (attempt %s)", attempt)
                 try:
@@ -332,6 +342,29 @@ class VoiceConnectionImpl(voice_api.VoiceConnection):
                     return
             _LOGGER.error("voice reconnect failed after %s attempts", _RECONNECT_ATTEMPTS)
             await self.disconnect()
+
+    async def _try_resume(self) -> bool:
+        """Resume the existing session when the transport is still valid.
+
+        Resuming keeps the SSRC, the transport key, the DAVE group and the
+        player, so a short WebSocket drop does not interrupt audio. Returns
+        ``False`` when a full identify is required instead.
+        """
+        gateway = self._gateway
+        if not self._resume_allowed or gateway is None or self._media is None or not gateway.can_resume:
+            return False
+
+        _LOGGER.debug("resuming voice session for guild %s", self._guild_id)
+        try:
+            await gateway.resume_connection(timeout=self._timeout)
+        except Exception as exc:
+            _LOGGER.warning("voice resume failed, falling back to identify: %s", exc)
+            self._resume_allowed = False
+            return False
+
+        self._connected.set()
+        _LOGGER.info("resumed voice session for guild %s (ssrc=%s)", self._guild_id, gateway.ssrc)
+        return True
 
     async def _close_transport(self) -> None:
         if self._player is not None:
@@ -371,6 +404,12 @@ class VoiceConnectionImpl(voice_api.VoiceConnection):
             return
         _LOGGER.debug("voice gateway closed (reason=%r)", reason)
         if isinstance(reason, errors.VoiceGatewayClosedError) and not reason.can_reconnect:
+            if reason.code in {4006, 4009}:
+                # The old session cannot be resumed, but the voice server still
+                # accepts a fresh identify with the current token.
+                self._resume_allowed = False
+                self._schedule_reconnect()
+                return
             await self.disconnect()
             return
         self._schedule_reconnect()

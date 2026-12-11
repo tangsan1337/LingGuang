@@ -267,7 +267,7 @@ All event payloads use Gateway v10. "Intent" is the required intent where releva
 | Voice channel connection management | Implemented (interface only) | Implemented | Voice Docs | Unit |
 | Voice Gateway v8 WebSocket | Not Implemented | **Implemented** | Voice Docs | Unit |
 | Identify / Hello / Heartbeat with `seq_ack` | Not Implemented | **Implemented** | Voice Docs | Unit |
-| Voice resume | Not Implemented | **Partially Implemented** | Voice Docs | Unit |
+| Voice resume | Not Implemented | **Implemented** | Voice Docs | Unit |
 | Session description | Not Implemented | **Implemented** | Voice Docs | Unit |
 | UDP socket + keep-alive | Not Implemented | **Implemented** | Voice Docs | Unit |
 | IP discovery | Not Implemented | **Implemented** | Voice Docs | Local UDP test |
