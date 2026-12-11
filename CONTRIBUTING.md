@@ -25,9 +25,9 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -U pip
 .venv/Scripts/python -m pip install -e ".[voice]" pytest pytest-asyncio pytest-timeout pytest-cov pyright ruff
 .venv/Scripts/python -m pytest tests
-.venv/Scripts/ruff check xuanqiao tests
-.venv/Scripts/ruff format --check xuanqiao tests
-.venv/Scripts/pyright xuanqiao/voice xuanqiao/impl/voice.py
+.venv/Scripts/ruff check xuanqiao tests testbot
+.venv/Scripts/ruff format --check xuanqiao tests testbot
+.venv/Scripts/pyright xuanqiao/voice xuanqiao/impl/voice.py xuanqiao/api/voice.py testbot
 ```
 
 On Linux/macOS use `.venv/bin/python`.
@@ -36,7 +36,7 @@ On Linux/macOS use `.venv/bin/python`.
 
 - [ ] The change has tests, or an explanation why tests are not possible.
 - [ ] `pytest tests` passes.
-- [ ] `ruff check xuanqiao tests` and `ruff format --check xuanqiao tests` pass.
+- [ ] `ruff check xuanqiao tests testbot` and `ruff format --check xuanqiao tests testbot` pass.
 - [ ] The Pyright baseline has not increased. New and modified modules must be clean.
 - [ ] `API_COVERAGE.md` is updated when a Discord API surface changes.
 - [ ] Public APIs have complete type annotations and docstrings.

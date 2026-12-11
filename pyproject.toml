@@ -135,7 +135,7 @@ exclude_lines = [
 ]
 
 [tool.pyright]
-include = ["xuanqiao", "examples"]
+include = ["xuanqiao", "examples", "testbot"]
 venvPath = "."
 venv = ".venv"
 exclude = [

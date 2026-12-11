@@ -47,8 +47,8 @@ coverage matrix.
 ## Static checks
 
 ```bash
-ruff check xuanqiao tests
-pyright xuanqiao/voice xuanqiao/impl/voice.py
+ruff check xuanqiao tests testbot
+pyright xuanqiao/voice xuanqiao/impl/voice.py xuanqiao/api/voice.py testbot
 ```
 
 The voice subsystem and the new voice integration are Pyright `strict` clean. The

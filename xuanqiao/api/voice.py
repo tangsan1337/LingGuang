@@ -34,6 +34,11 @@ if typing.TYPE_CHECKING:
     from xuanqiao import guilds
     from xuanqiao import snowflakes
     from xuanqiao.events import voice_events
+    from xuanqiao.voice.audio import AudioCallbackT
+    from xuanqiao.voice.audio import AudioSink
+    from xuanqiao.voice.audio import AudioSource
+    from xuanqiao.voice.dave import DaveBackend
+    from xuanqiao.voice.dave import DaveConfig
 
     _VoiceConnectionT = typing.TypeVar("_VoiceConnectionT", bound="VoiceConnection")
 
@@ -123,6 +128,48 @@ class VoiceComponent(abc.ABC):
         -------
         VoiceConnection
             A voice connection implementation of some sort.
+        """
+
+    @abc.abstractmethod
+    async def connect(
+        self,
+        guild: snowflakes.SnowflakeishOr[guilds.PartialGuild],
+        channel: snowflakes.SnowflakeishOr[channels.GuildVoiceChannel],
+        *,
+        deaf: bool = False,
+        mute: bool = False,
+        timeout: int | None = 5,  # noqa: ASYNC109
+        dave_config: DaveConfig | None = None,
+        enable_dave: bool = True,
+    ) -> VoiceConnection:
+        """Connect to a given voice channel using the implementation's default connection type.
+
+        This is a convenience wrapper around
+        [`connect_to`][xuanqiao.api.voice.VoiceComponent.connect_to].
+
+        Parameters
+        ----------
+        guild
+            The guild to connect to.
+        channel
+            The channel or channel ID to connect to.
+        deaf
+            If [`True`][], the client will enter the voice channel deafened.
+        mute
+            If [`True`][], the client will enter the voice channel muted.
+        timeout
+            The amount of time, in seconds, to wait before erroring when
+            connecting to the voice channel. If [`None`][], there is no timeout.
+        dave_config
+            Optional DAVE configuration forwarded to the connection.
+        enable_dave
+            Whether to negotiate DAVE end-to-end encryption. Implementations
+            must fail closed rather than silently downgrading to plaintext.
+
+        Returns
+        -------
+        VoiceConnection
+            The active voice connection.
         """
 
 
@@ -231,3 +278,118 @@ class VoiceConnection(abc.ABC):
     @abc.abstractmethod
     async def notify(self, event: voice_events.VoiceEvent) -> None:
         """Submit an event to the voice connection to be processed."""
+
+    @abc.abstractmethod
+    async def move_to(
+        self,
+        channel: snowflakes.SnowflakeishOr[channels.GuildVoiceChannel],
+        *,
+        timeout: float | None = None,  # noqa: ASYNC109
+    ) -> None:
+        """Move this connection to another voice channel.
+
+        Parameters
+        ----------
+        channel
+            The channel or channel ID to move to.
+        timeout
+            Optional timeout for the move handshake.
+        """
+
+    @abc.abstractmethod
+    async def play(self, source: AudioSource, *, volume: float | None = None, loop: bool = False) -> None:
+        """Enqueue an audio source for playback.
+
+        Parameters
+        ----------
+        source
+            The PCM source to play.
+        volume
+            Per-source volume multiplier in the range ``0.0`` to ``2.0``. If
+            [`None`][], the connection volume is used.
+        loop
+            Whether to restart the source when it ends.
+        """
+
+    @abc.abstractmethod
+    async def wait_for_audio(self) -> None:
+        """Wait until the playback queue is empty."""
+
+    @abc.abstractmethod
+    async def pause(self) -> None:
+        """Pause playback."""
+
+    @abc.abstractmethod
+    async def resume(self) -> None:
+        """Resume playback."""
+
+    @abc.abstractmethod
+    async def stop(self) -> None:
+        """Stop playback and clear the queue."""
+
+    @property
+    @abc.abstractmethod
+    def volume(self) -> float:
+        """The connection playback volume."""
+
+    @volume.setter
+    @abc.abstractmethod
+    def volume(self, value: float) -> None: ...
+
+    @property
+    @abc.abstractmethod
+    def is_playing(self) -> bool:
+        """Whether audio is currently being played."""
+
+    @property
+    @abc.abstractmethod
+    def is_paused(self) -> bool:
+        """Whether playback is paused."""
+
+    @abc.abstractmethod
+    def add_audio_sink(self, sink: AudioSink | AudioCallbackT) -> None:
+        """Register a receiver for decoded incoming audio."""
+
+    @abc.abstractmethod
+    def remove_audio_sink(self, sink: AudioSink | AudioCallbackT) -> None:
+        """Unregister an incoming audio sink."""
+
+    @property
+    @abc.abstractmethod
+    def ssrc(self) -> int | None:
+        """The local RTP synchronization source, if negotiated."""
+
+    @property
+    @abc.abstractmethod
+    def mode(self) -> str | None:
+        """The negotiated transport encryption mode, if any."""
+
+    @property
+    @abc.abstractmethod
+    def dave_protocol_version(self) -> int:
+        """The negotiated DAVE protocol version, or ``0`` when unavailable."""
+
+    @property
+    @abc.abstractmethod
+    def privacy_code(self) -> str | None:
+        """The DAVE voice privacy code, if the backend exposes it."""
+
+    @property
+    @abc.abstractmethod
+    def latency(self) -> float | None:
+        """The voice gateway heartbeat latency in seconds."""
+
+    @property
+    @abc.abstractmethod
+    def udp_latency(self) -> float | None:
+        """The UDP round-trip latency in seconds."""
+
+    @property
+    @abc.abstractmethod
+    def dave_session(self) -> DaveBackend | None:
+        """The active DAVE backend session, if any."""
+
+    @property
+    @abc.abstractmethod
+    def participants(self) -> typing.Mapping[int, int]:
+        """Map of user ID to SSRC for participants observed in the channel."""

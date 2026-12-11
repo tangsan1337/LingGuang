@@ -122,14 +122,13 @@ async def serverinfo(ctx: arc.GatewayContext) -> None:
 # --------------------------------------------------------------------------- #
 
 
-async def _join_voice(ctx: arc.GatewayContext, channel_id: xq.Snowflake) -> None:
+async def _join_voice(ctx: arc.GatewayContext, guild_id: xq.Snowflake, channel_id: xq.Snowflake) -> None:
     """Connect to ``channel_id`` and report the negotiated transport."""
-    connection = await bot.voice.connect(ctx.guild_id, channel_id)
-    dave = getattr(connection, "dave_protocol_version", 0)
+    connection = await bot.voice.connect(guild_id, channel_id)
     await ctx.respond(
         f"Connected to <#{channel_id}>.\n"
-        f"**Transport:** `{getattr(connection, 'mode', None) or 'unknown'}`\n"
-        f"**DAVE protocol:** `{dave}`"
+        f"**Transport:** `{connection.mode or 'unknown'}`\n"
+        f"**DAVE protocol:** `{connection.dave_protocol_version}`"
     )
 
 
@@ -140,13 +139,14 @@ async def join(
     channel: arc.Option[xq.GuildVoiceChannel | None, arc.ChannelParams("Voice channel; defaults to yours.")] = None,
 ) -> None:
     """Join a voice channel, or the invoker's current channel."""
-    if ctx.guild_id is None:
+    guild_id = ctx.guild_id
+    if guild_id is None:
         await ctx.respond("This command only works in a server.", flags=xq.MessageFlag.EPHEMERAL)
         return
 
-    if ctx.guild_id in bot.voice.connections:
+    if guild_id in bot.voice.connections:
         await ctx.respond(
-            f"Already connected to <#{bot.voice.connections[ctx.guild_id].channel_id}>.", flags=xq.MessageFlag.EPHEMERAL
+            f"Already connected to <#{bot.voice.connections[guild_id].channel_id}>.", flags=xq.MessageFlag.EPHEMERAL
         )
         return
 
@@ -162,7 +162,7 @@ async def join(
         channel_id = state.channel_id
 
     try:
-        await _join_voice(ctx, channel_id)
+        await _join_voice(ctx, guild_id, channel_id)
     except Exception as exc:
         _LOGGER.exception("failed to join voice channel %s", channel_id)
         await ctx.respond(
@@ -174,11 +174,12 @@ async def join(
 @arc.slash_command("leave", "Leave the voice channel.")
 async def leave(ctx: arc.GatewayContext) -> None:
     """Disconnect the bot from voice in this guild."""
-    if ctx.guild_id is None or ctx.guild_id not in bot.voice.connections:
+    guild_id = ctx.guild_id
+    if guild_id is None or guild_id not in bot.voice.connections:
         await ctx.respond("I am not connected to voice here.", flags=xq.MessageFlag.EPHEMERAL)
         return
 
-    await bot.voice.disconnect(ctx.guild_id)
+    await bot.voice.disconnect(guild_id)
     await ctx.respond("Disconnected.")
 
 
@@ -186,24 +187,24 @@ async def leave(ctx: arc.GatewayContext) -> None:
 @arc.slash_command("vcinfo", "Show the voice connection state.")
 async def vcinfo(ctx: arc.GatewayContext) -> None:
     """Show transport, DAVE, latency and participant information."""
-    connection = bot.voice.connections.get(ctx.guild_id) if ctx.guild_id is not None else None
+    guild_id = ctx.guild_id
+    connection = bot.voice.connections.get(guild_id) if guild_id is not None else None
     if connection is None:
         await ctx.respond("No active voice connection in this server.", flags=xq.MessageFlag.EPHEMERAL)
         return
 
-    participants = getattr(connection, "participants", {})
-    latency = getattr(connection, "latency", None)
-    udp_latency = getattr(connection, "udp_latency", None)
+    latency = connection.latency
+    udp_latency = connection.udp_latency
     lines = [
         f"**Channel:** <#{connection.channel_id}>",
-        f"**Transport:** `{getattr(connection, 'mode', None) or 'unknown'}`",
-        f"**DAVE protocol:** `{getattr(connection, 'dave_protocol_version', 0)}`",
-        f"**Privacy code:** `{getattr(connection, 'privacy_code', None) or 'unavailable'}`",
-        f"**SSRC:** `{getattr(connection, 'ssrc', None)}`",
+        f"**Transport:** `{connection.mode or 'unknown'}`",
+        f"**DAVE protocol:** `{connection.dave_protocol_version}`",
+        f"**Privacy code:** `{connection.privacy_code or 'unavailable'}`",
+        f"**SSRC:** `{connection.ssrc}`",
         f"**Gateway latency:** `{latency * 1_000:.0f} ms`" if latency is not None else "**Gateway latency:** `n/a`",
         f"**UDP latency:** `{udp_latency * 1_000:.0f} ms`" if udp_latency is not None else "**UDP latency:** `n/a`",
-        f"**Participants:** `{len(participants)}`",
-        f"**Playing:** `{getattr(connection, 'is_playing', False)}`",
+        f"**Participants:** `{len(connection.participants)}`",
+        f"**Playing:** `{connection.is_playing}`",
     ]
     await ctx.respond("\n".join(lines), flags=xq.MessageFlag.EPHEMERAL)
 
@@ -232,7 +233,8 @@ async def tone(
     ctx: arc.GatewayContext, seconds: arc.Option[float, arc.FloatParams("Duration in seconds", min=0.5, max=5.0)] = 1.5
 ) -> None:
     """Play a generated sine tone to verify the audio path end to end."""
-    connection = bot.voice.connections.get(ctx.guild_id) if ctx.guild_id is not None else None
+    guild_id = ctx.guild_id
+    connection = bot.voice.connections.get(guild_id) if guild_id is not None else None
     if connection is None:
         await ctx.respond("Use `/join` first.", flags=xq.MessageFlag.EPHEMERAL)
         return

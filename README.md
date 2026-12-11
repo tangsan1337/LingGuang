@@ -148,7 +148,7 @@ audio engine can be tested and reused independently.
 python -m venv .venv
 .venv/Scripts/pip install -e ".[voice]" pytest pytest-asyncio pyright ruff
 .venv/Scripts/python -m pytest tests
-.venv/Scripts/ruff check xuanqiao tests
+.venv/Scripts/ruff check xuanqiao tests testbot
 .venv/Scripts/pyright
 ```
 

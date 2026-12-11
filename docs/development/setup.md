@@ -21,8 +21,8 @@ On Linux/macOS use `.venv/bin/python`.
 
 ```bash
 .venv/Scripts/python -m pytest tests
-.venv/Scripts/ruff check xuanqiao tests
-.venv/Scripts/ruff format --check xuanqiao tests
+.venv/Scripts/ruff check xuanqiao tests testbot
+.venv/Scripts/ruff format --check xuanqiao tests testbot
 .venv/Scripts/pyright
 .venv/Scripts/python -m slotscheck xuanqiao  # optional
 ```
