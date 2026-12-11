@@ -36,6 +36,36 @@ def test_libdave_backend_basics() -> None:
         backend.close()
 
 
+def test_libdave_process_proposals_reincludes_operation(monkeypatch: pytest.MonkeyPatch) -> None:
+    from xuanqiao.voice.dave import backend as backend_module
+    from xuanqiao.voice.dave import libdave_backend
+
+    proposals = b"\x41\xee\x00\x01"
+    captured: list[bytes] = []
+
+    class FakeLib:
+        daveSessionProcessProposals = object()
+
+    def fake_read_owned_bytes(_self: object, _function: object, *args: object) -> bytes:
+        # args is (session, buffer, length).
+        buffer = args[1]
+        length = args[2]
+        captured.append(bytes(buffer[:length]))  # type: ignore[index]
+        return b""
+
+    backend = object.__new__(libdave_backend.LibdaveBackend)
+    backend._lib = FakeLib()  # type: ignore[assignment]
+    backend._session = object()
+
+    monkeypatch.setattr(libdave_backend.LibdaveBackend, "_read_owned_bytes", fake_read_owned_bytes)
+
+    assert backend.process_proposals(backend_module.ProposalsOperation.APPEND, proposals) is None
+    assert backend.process_proposals(backend_module.ProposalsOperation.REVOKE, proposals) is None
+
+    # The libdave C API reads the operation type as a leading TLS bool.
+    assert captured == [b"\x00" + proposals, b"\x01" + proposals]
+
+
 def test_missing_backends_raise_instead_of_downgrading(monkeypatch: pytest.MonkeyPatch) -> None:
     from xuanqiao.voice.dave import backend as backend_module
     from xuanqiao.voice.dave import libdave_backend

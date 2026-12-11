@@ -23,6 +23,7 @@ import wave
 
 from xuanqiao.voice import errors
 from xuanqiao.voice.audio.opus import CHANNELS
+from xuanqiao.voice.audio.opus import FRAME_SIZE
 from xuanqiao.voice.audio.opus import PCM_FRAME_SIZE
 from xuanqiao.voice.audio.opus import SAMPLE_RATE
 
@@ -113,7 +114,10 @@ class WavFileSource(AudioSource):
             self._handle = self._open()
         handle = self._handle
         mono = handle.getnchannels() == 1
-        frames_per_chunk = PCM_FRAME_SIZE // (2 if mono else 4)
+        # ``readframes`` counts sample frames per channel, so read one 20 ms
+        # frame worth (960) regardless of the channel count. A mono frame is
+        # duplicated into stereo below, producing PCM_FRAME_SIZE bytes.
+        frames_per_chunk = FRAME_SIZE
         try:
             while not self._closed:
                 data = await asyncio.to_thread(handle.readframes, frames_per_chunk)

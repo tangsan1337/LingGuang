@@ -206,14 +206,19 @@ class LibdaveBackend:
 
     def process_proposals(
         self,
-        operation: backend_module.ProposalsOperation,  # noqa: ARG002
+        operation: backend_module.ProposalsOperation,
         proposals: bytes,
         expected_user_ids: typing.Sequence[int] | None = None,  # noqa: ARG002
     ) -> backend_module.CommitWelcome | None:
+        # libdave's C API has no operation argument: ``ProcessProposals`` reads a
+        # TLS bool (the operation type) followed by the serialized proposals
+        # vector. Re-add the byte that the gateway split off for the backend
+        # abstraction.
+        payload = bytes([int(operation)]) + proposals
         # libdave returns the commit and welcome concatenated in one buffer,
         # which is exactly the wire format expected by voice opcode 28.
         out = self._read_owned_bytes(
-            self._lib.daveSessionProcessProposals, self._session, _bytes_buffer(proposals), len(proposals)
+            self._lib.daveSessionProcessProposals, self._session, _bytes_buffer(payload), len(payload)
         )
         if not out:
             return None

@@ -42,11 +42,33 @@ def test_silence_source_frame_count() -> None:
 
 def test_wav_source_converts_mono(tmp_path) -> None:
     path = tmp_path / "mono.wav"
+    sample = b"\x01\x00"
     with wave.open(str(path), "wb") as handle:
         handle.setnchannels(1)
         handle.setsampwidth(2)
         handle.setframerate(48_000)
-        handle.writeframes(b"\x01\x00" * 960)
+        handle.writeframes(sample * 1920)  # 40 ms, two frames
+
+    async def collect() -> list[bytes]:
+        return [frame async for frame in sources.WavFileSource(path)]
+
+    import asyncio
+
+    frames = asyncio.run(collect())
+    assert len(frames) == 2
+    assert all(len(frame) == PCM_FRAME_SIZE for frame in frames)
+    # Mono samples are duplicated into both channels.
+    assert frames[0] == (sample * 2) * 960
+
+
+def test_wav_source_reads_stereo(tmp_path) -> None:
+    path = tmp_path / "stereo.wav"
+    frame = b"\x01\x00\x02\x00"
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(2)
+        handle.setsampwidth(2)
+        handle.setframerate(48_000)
+        handle.writeframes(frame * 960)
 
     async def collect() -> list[bytes]:
         return [frame async for frame in sources.WavFileSource(path)]
@@ -55,7 +77,7 @@ def test_wav_source_converts_mono(tmp_path) -> None:
 
     frames = asyncio.run(collect())
     assert len(frames) == 1
-    assert len(frames[0]) == PCM_FRAME_SIZE
+    assert frames[0] == frame * 960
 
 
 def test_wav_source_rejects_unsupported_rate(tmp_path) -> None:
