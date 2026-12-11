@@ -27,6 +27,9 @@ import dotenv
 import xuanqiao as xq
 from xuanqiao import arc
 from xuanqiao.voice.audio import WavFileSource
+from xuanqiao.voice.audio import opus_available
+from xuanqiao.voice.dave import davey_available
+from xuanqiao.voice.dave import libdave_available
 
 _HERE = pathlib.Path(__file__).resolve().parent
 dotenv.load_dotenv(_HERE / ".env")
@@ -38,6 +41,37 @@ ENABLE_MESSAGE_CONTENT = os.environ.get("ENABLE_MESSAGE_CONTENT", "false").lower
 
 logging.basicConfig(level=LOG_LEVEL, format="%(asctime)s %(levelname)-8s %(name)s: %(message)s", datefmt="%H:%M:%S")
 _LOGGER = logging.getLogger("testbot")
+
+
+def _env(*names: str) -> str:
+    """Return the first set environment variable among ``names``."""
+    for name in names:
+        value = os.environ.get(name)
+        if value is not None:
+            return value.strip()
+    return ""
+
+
+def _parse_snowflakes(raw: str) -> frozenset[xq.Snowflake]:
+    """Parse a comma, semicolon or whitespace separated list of IDs.
+
+    Empty entries (including the trailing comma produced by many editors) are
+    ignored. Invalid values are logged and skipped.
+    """
+    ids: set[xq.Snowflake] = set()
+    for chunk in raw.replace(";", ",").replace(" ", ",").split(","):
+        value = chunk.strip()
+        if not value:
+            continue
+        try:
+            ids.add(xq.Snowflake(int(value)))
+        except ValueError:
+            _LOGGER.warning("ignoring invalid snowflake in OWNER_IDs: %r", value)
+    return frozenset(ids)
+
+
+# Accept the common spellings so the file works regardless of editor casing.
+OWNER_IDS = _parse_snowflakes(_env("OWNER_IDs", "OWNER_IDS", "owner_ids"))
 
 if not TOKEN:
     message = f"DISCORD_TOKEN is not set.\nCopy {_HERE / '.env.example'} to {_HERE / '.env'} and add your bot token."
@@ -89,6 +123,8 @@ async def whoami(ctx: arc.GatewayContext) -> None:
         lines.append(f"**Nickname:** {ctx.member.nickname or '—'}")
         lines.append(f"**Joined:** {ctx.member.joined_at:%Y-%m-%d %H:%M} UTC")
         lines.append(f"**Permissions:** `{ctx.member.permissions}`")
+    if OWNER_IDS:
+        lines.append(f"**Configured owner:** {_is_owner(ctx)}")
     await ctx.respond("\n".join(lines), flags=xq.MessageFlag.EPHEMERAL)
 
 
@@ -115,6 +151,46 @@ async def serverinfo(ctx: arc.GatewayContext) -> None:
     if member_count is not None:
         lines.append(f"**Members (cached):** {member_count}")
     await ctx.respond("\n".join(lines))
+
+
+# --------------------------------------------------------------------------- #
+# Owner commands
+# --------------------------------------------------------------------------- #
+
+
+def _is_owner(ctx: arc.GatewayContext) -> bool:
+    """Whether the invoker is a configured or application owner."""
+    return ctx.user.id in OWNER_IDS or ctx.user.id in ctx.client.owner_ids
+
+
+def _owner_only(ctx: arc.GatewayContext) -> arc.HookResult:
+    """Pre-execution hook restricting a command to owners."""
+    if not _is_owner(ctx):
+        message = "This command is restricted to the bot owners."
+        raise arc.NotOwnerError(message)
+    return arc.HookResult()
+
+
+@client.include
+@arc.with_hook(_owner_only)
+@arc.slash_command("debug", "Show framework and runtime diagnostics (owners only).")
+async def debug(ctx: arc.GatewayContext) -> None:
+    """Show versions, cache, voice and native backend status."""
+    me = bot.get_me()
+    lines = [
+        f"**XuanQiao:** `{xq.__version__}`",
+        f"**Arc:** `{arc.__version__}`",
+        f"**Bot ID:** `{me.id if me is not None else 'unknown'}`",
+        f"**Shards:** `{len(bot.shards)}`",
+        f"**Heartbeat:** `{bot.heartbeat_latency * 1_000:.0f} ms`",
+        f"**Cached guilds:** `{len(bot.cache.get_guilds_view())}`",
+        f"**Voice connections:** `{len(bot.voice.connections)}`",
+        f"**Owners from env:** `{len(OWNER_IDS)}`",
+        f"**Opus available:** `{opus_available()}`",
+        f"**libdave available:** `{libdave_available()}`",
+        f"**davey available:** `{davey_available()}`",
+    ]
+    await ctx.respond("\n".join(lines), flags=xq.MessageFlag.EPHEMERAL)
 
 
 # --------------------------------------------------------------------------- #
@@ -284,6 +360,11 @@ if ENABLE_MESSAGE_CONTENT:
 @client.set_error_handler
 async def on_command_error(ctx: arc.GatewayContext, exc: Exception) -> None:
     """Report command failures to the invoker instead of silently logging."""
+    if isinstance(exc, arc.HookAbortError):
+        if ctx.is_valid:
+            await ctx.respond(str(exc), flags=xq.MessageFlag.EPHEMERAL)
+        return
+
     _LOGGER.error("command failed: %s", exc, exc_info=exc)
     if not ctx.is_valid:
         return
