@@ -2278,6 +2278,37 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         return guild_models.GuildWidget(app=self._app, channel_id=channel_id, is_enabled=payload["enabled"])
 
     @typing_extensions.override
+    def deserialize_guild_widget_snapshot(self, payload: data_binding.JSONObject) -> guild_models.GuildWidgetSnapshot:
+        channels = [
+            guild_models.GuildWidgetChannel(
+                id=snowflakes.Snowflake(channel_payload["id"]),
+                name=channel_payload["name"],
+                position=int(channel_payload["position"]),
+            )
+            for channel_payload in payload["channels"]
+        ]
+        members = [
+            guild_models.GuildWidgetMember(
+                id=snowflakes.Snowflake(member_payload["id"]),
+                username=member_payload["username"],
+                discriminator=member_payload["discriminator"],
+                avatar_hash=member_payload.get("avatar"),
+                status=presence_models.Status(member_payload["status"]),
+                avatar_url=member_payload["avatar_url"],
+            )
+            for member_payload in payload["members"]
+        ]
+
+        return guild_models.GuildWidgetSnapshot(
+            id=snowflakes.Snowflake(payload["id"]),
+            name=payload["name"],
+            instant_invite=payload.get("instant_invite"),
+            channels=channels,
+            members=members,
+            presence_count=int(payload["presence_count"]),
+        )
+
+    @typing_extensions.override
     def deserialize_welcome_screen(self, payload: data_binding.JSONObject) -> guild_models.WelcomeScreen:
         channels: list[guild_models.WelcomeChannel] = []
 

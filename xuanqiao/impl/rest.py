@@ -1355,6 +1355,38 @@ class RESTClientImpl(rest_api.RESTClient):
         await self._request(route, reason=reason)
 
     @typing_extensions.override
+    async def fetch_channel_member_permissions(
+        self,
+        channel: snowflakes.SnowflakeishOr[channels_.GuildChannel],
+        user: snowflakes.SnowflakeishOr[users_.PartialUser],
+        *,
+        implicit: undefined.UndefinedOr[bool] = undefined.UNDEFINED,
+    ) -> permissions_.Permissions:
+        route = routes.GET_CHANNEL_MEMBER_PERMISSIONS.compile(channel=channel, user=user)
+        query = data_binding.StringMapBuilder()
+        query.put("implicit", implicit)
+
+        response = await self._request(route, query=query)
+        assert isinstance(response, dict)
+        return permissions_.Permissions(int(response["permissions"]))
+
+    @typing_extensions.override
+    async def fetch_channel_role_permissions(
+        self,
+        channel: snowflakes.SnowflakeishOr[channels_.GuildChannel],
+        role: snowflakes.SnowflakeishOr[guilds.PartialRole],
+        *,
+        implicit: undefined.UndefinedOr[bool] = undefined.UNDEFINED,
+    ) -> permissions_.Permissions:
+        route = routes.GET_CHANNEL_ROLE_PERMISSIONS.compile(channel=channel, role=role)
+        query = data_binding.StringMapBuilder()
+        query.put("implicit", implicit)
+
+        response = await self._request(route, query=query)
+        assert isinstance(response, dict)
+        return permissions_.Permissions(int(response["permissions"]))
+
+    @typing_extensions.override
     async def fetch_channel_invites(
         self, channel: snowflakes.SnowflakeishOr[channels_.GuildChannel]
     ) -> typing.Sequence[invites.InviteWithMetadata]:
@@ -4615,6 +4647,24 @@ class RESTClientImpl(rest_api.RESTClient):
         return {snowflakes.Snowflake(role_id): int(count) for (role_id, count) in response.items()}
 
     @typing_extensions.override
+    async def fetch_guild_member_permissions(
+        self, guild: snowflakes.SnowflakeishOr[guilds.PartialGuild], user: snowflakes.SnowflakeishOr[users_.PartialUser]
+    ) -> permissions_.Permissions:
+        route = routes.GET_GUILD_MEMBER_PERMISSIONS.compile(guild=guild, user=user)
+        response = await self._request(route)
+        assert isinstance(response, dict)
+        return permissions_.Permissions(int(response["permissions"]))
+
+    @typing_extensions.override
+    async def fetch_guild_role_permissions(
+        self, guild: snowflakes.SnowflakeishOr[guilds.PartialGuild], role: snowflakes.SnowflakeishOr[guilds.PartialRole]
+    ) -> permissions_.Permissions:
+        route = routes.GET_GUILD_ROLE_PERMISSIONS.compile(guild=guild, role=role)
+        response = await self._request(route)
+        assert isinstance(response, dict)
+        return permissions_.Permissions(int(response["permissions"]))
+
+    @typing_extensions.override
     async def estimate_guild_prune_count(
         self,
         guild: snowflakes.SnowflakeishOr[guilds.PartialGuild],
@@ -4720,6 +4770,30 @@ class RESTClientImpl(rest_api.RESTClient):
         response = await self._request(route, json=body, reason=reason)
         assert isinstance(response, dict)
         return self._entity_factory.deserialize_guild_widget(response)
+
+    @typing_extensions.override
+    async def fetch_guild_widget_snapshot(
+        self, guild: snowflakes.SnowflakeishOr[guilds.PartialGuild]
+    ) -> guilds.GuildWidgetSnapshot:
+        route = routes.GET_GUILD_WIDGET_JSON.compile(guild=guild)
+        response = await self._request(route)
+        assert isinstance(response, dict)
+        return self._entity_factory.deserialize_guild_widget_snapshot(response)
+
+    @typing_extensions.override
+    async def fetch_guild_widget_image(
+        self,
+        guild: snowflakes.SnowflakeishOr[guilds.PartialGuild],
+        *,
+        style: undefined.UndefinedOr[guilds.GuildWidgetStyle | str] = undefined.UNDEFINED,
+    ) -> bytes:
+        route = routes.GET_GUILD_WIDGET_IMAGE.compile(guild=guild)
+        query = data_binding.StringMapBuilder()
+        query.put("style", style)
+
+        response = await self._request(route, query=query, raw=True)
+        assert isinstance(response, bytes)
+        return response
 
     @typing_extensions.override
     async def fetch_welcome_screen(self, guild: snowflakes.SnowflakeishOr[guilds.PartialGuild]) -> guilds.WelcomeScreen:

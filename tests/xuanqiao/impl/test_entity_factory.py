@@ -3498,6 +3498,63 @@ class TestEntityFactoryImpl:
     def test_deserialize_guild_embed_with_null_fields(self, entity_factory_impl, mock_app):
         assert entity_factory_impl.deserialize_guild_widget({"channel_id": None, "enabled": True}).channel_id is None
 
+    def test_deserialize_guild_widget_snapshot(self, entity_factory_impl):
+        snapshot = entity_factory_impl.deserialize_guild_widget_snapshot(
+            {
+                "id": "290926798626999250",
+                "name": "Test Server",
+                "instant_invite": "https://discord.com/invite/abcdefg",
+                "channels": [
+                    {"id": "705216630279993882", "name": "elephant", "position": 2},
+                    {"id": "669583461748992190", "name": "groovy-music", "position": 1},
+                ],
+                "members": [
+                    {
+                        "id": "0",
+                        "username": "1234",
+                        "discriminator": "0000",
+                        "avatar": None,
+                        "status": "online",
+                        "avatar_url": "https://cdn.discordapp.com/widget-avatars/example",
+                    }
+                ],
+                "presence_count": 1,
+            }
+        )
+
+        assert snapshot.id == 290926798626999250
+        assert snapshot.name == "Test Server"
+        assert snapshot.instant_invite == "https://discord.com/invite/abcdefg"
+        assert list(snapshot.channels) == [
+            guild_models.GuildWidgetChannel(id=705216630279993882, name="elephant", position=2),
+            guild_models.GuildWidgetChannel(id=669583461748992190, name="groovy-music", position=1),
+        ]
+        assert list(snapshot.members) == [
+            guild_models.GuildWidgetMember(
+                id=0,
+                username="1234",
+                discriminator="0000",
+                avatar_hash=None,
+                status=presence_models.Status.ONLINE,
+                avatar_url="https://cdn.discordapp.com/widget-avatars/example",
+            )
+        ]
+        assert snapshot.presence_count == 1
+
+    def test_deserialize_guild_widget_snapshot_without_invite(self, entity_factory_impl):
+        snapshot = entity_factory_impl.deserialize_guild_widget_snapshot(
+            {
+                "id": "123",
+                "name": "Test Server",
+                "instant_invite": None,
+                "channels": [],
+                "members": [],
+                "presence_count": 0,
+            }
+        )
+
+        assert snapshot.instant_invite is None
+
     @pytest.fixture
     def guild_welcome_screen_payload(self):
         return {

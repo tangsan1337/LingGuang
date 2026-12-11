@@ -696,6 +696,99 @@ class RESTClient(traits.NetworkSettingsAware, abc.ABC):
         """
 
     @abc.abstractmethod
+    async def fetch_channel_member_permissions(
+        self,
+        channel: snowflakes.SnowflakeishOr[channels_.GuildChannel],
+        user: snowflakes.SnowflakeishOr[users_.PartialUser],
+        *,
+        implicit: undefined.UndefinedOr[bool] = undefined.UNDEFINED,
+    ) -> permissions_.Permissions:
+        """Fetch a member's computed permissions in a channel.
+
+        Threads use their parent channel's overwrites.
+
+        Parameters
+        ----------
+        channel
+            The channel to fetch the permissions in. This may be the object or
+            the ID of an existing channel.
+        user
+            The member to fetch the permissions for. This may be the object or
+            the ID of an existing user.
+        implicit
+            If provided, whether to apply implicit permission masking for a
+            missing `VIEW_CHANNEL` or voice/stage `CONNECT` permission. Not
+            applied when the target member is a bot.
+
+        Returns
+        -------
+        xuanqiao.permissions.Permissions
+            The member's computed permissions in the channel.
+
+        Raises
+        ------
+        xuanqiao.errors.UnauthorizedError
+            If you are unauthorized to make the request (invalid/missing token).
+        xuanqiao.errors.ForbiddenError
+            If you are missing the [`xuanqiao.permissions.Permissions.VIEW_CHANNEL`][] permission,
+            or the [`xuanqiao.permissions.Permissions.CONNECT`][] permission for voice and stage channels.
+        xuanqiao.errors.NotFoundError
+            If the channel or user is not found.
+        xuanqiao.errors.RateLimitTooLongError
+            Raised in the event that a rate limit occurs that is
+            longer than `max_rate_limit` when making a request.
+        xuanqiao.errors.InternalServerError
+            If an internal error occurs on Discord while handling the request.
+        """
+
+    @abc.abstractmethod
+    async def fetch_channel_role_permissions(
+        self,
+        channel: snowflakes.SnowflakeishOr[channels_.GuildChannel],
+        role: snowflakes.SnowflakeishOr[guilds.PartialRole],
+        *,
+        implicit: undefined.UndefinedOr[bool] = undefined.UNDEFINED,
+    ) -> permissions_.Permissions:
+        """Fetch the permissions granted by a role in a channel.
+
+        The result includes `@everyone` and the role's channel overwrites, but
+        not other roles or member-specific overwrites. Threads use their parent
+        channel's overwrites.
+
+        Parameters
+        ----------
+        channel
+            The channel to fetch the permissions in. This may be the object or
+            the ID of an existing channel.
+        role
+            The role to fetch the permissions for. This may be the object or the
+            ID of an existing role.
+        implicit
+            If provided, whether to apply implicit permission masking for a
+            missing `VIEW_CHANNEL` or voice/stage `CONNECT` permission.
+
+        Returns
+        -------
+        xuanqiao.permissions.Permissions
+            The permissions granted by the role in the channel.
+
+        Raises
+        ------
+        xuanqiao.errors.UnauthorizedError
+            If you are unauthorized to make the request (invalid/missing token).
+        xuanqiao.errors.ForbiddenError
+            If you are missing the [`xuanqiao.permissions.Permissions.VIEW_CHANNEL`][] permission,
+            or the [`xuanqiao.permissions.Permissions.CONNECT`][] permission for voice and stage channels.
+        xuanqiao.errors.NotFoundError
+            If the channel or role is not found.
+        xuanqiao.errors.RateLimitTooLongError
+            Raised in the event that a rate limit occurs that is
+            longer than `max_rate_limit` when making a request.
+        xuanqiao.errors.InternalServerError
+            If an internal error occurs on Discord while handling the request.
+        """
+
+    @abc.abstractmethod
     async def delete_permission_overwrite(
         self,
         channel: snowflakes.SnowflakeishOr[channels_.GuildChannel],
@@ -8074,6 +8167,77 @@ class RESTClient(traits.NetworkSettingsAware, abc.ABC):
         """
 
     @abc.abstractmethod
+    async def fetch_guild_member_permissions(
+        self, guild: snowflakes.SnowflakeishOr[guilds.PartialGuild], user: snowflakes.SnowflakeishOr[users_.PartialUser]
+    ) -> permissions_.Permissions:
+        """Fetch a member's computed guild permissions.
+
+        The result combines the member's roles with `@everyone`.
+
+        Parameters
+        ----------
+        guild
+            The guild to fetch the permissions in. This may be the object or the
+            ID of an existing guild.
+        user
+            The member to fetch the permissions for. This may be the object or
+            the ID of an existing user.
+
+        Returns
+        -------
+        xuanqiao.permissions.Permissions
+            The member's computed guild permissions.
+
+        Raises
+        ------
+        xuanqiao.errors.UnauthorizedError
+            If you are unauthorized to make the request (invalid/missing token).
+        xuanqiao.errors.NotFoundError
+            If the guild or user is not found.
+        xuanqiao.errors.RateLimitTooLongError
+            Raised in the event that a rate limit occurs that is
+            longer than `max_rate_limit` when making a request.
+        xuanqiao.errors.InternalServerError
+            If an internal error occurs on Discord while handling the request.
+        """
+
+    @abc.abstractmethod
+    async def fetch_guild_role_permissions(
+        self, guild: snowflakes.SnowflakeishOr[guilds.PartialGuild], role: snowflakes.SnowflakeishOr[guilds.PartialRole]
+    ) -> permissions_.Permissions:
+        """Fetch the combined guild permissions of a role and `@everyone`.
+
+        This calculation does not include other roles or member-specific
+        restrictions.
+
+        Parameters
+        ----------
+        guild
+            The guild to fetch the permissions in. This may be the object or the
+            ID of an existing guild.
+        role
+            The role to fetch the permissions for. This may be the object or the
+            ID of an existing role.
+
+        Returns
+        -------
+        xuanqiao.permissions.Permissions
+            The combined permissions of the role and `@everyone`.
+
+        Raises
+        ------
+        xuanqiao.errors.UnauthorizedError
+            If you are unauthorized to make the request (invalid/missing token).
+        xuanqiao.errors.NotFoundError
+            If the guild or role is not found.
+        xuanqiao.errors.RateLimitTooLongError
+            Raised in the event that a rate limit occurs that is
+            longer than `max_rate_limit` when making a request.
+        xuanqiao.errors.InternalServerError
+            If an internal error occurs on Discord while handling the request.
+        """
+
+    @abc.abstractmethod
     async def estimate_guild_prune_count(
         self,
         guild: snowflakes.SnowflakeishOr[guilds.PartialGuild],
@@ -8344,6 +8508,76 @@ class RESTClient(traits.NetworkSettingsAware, abc.ABC):
             If the guild is not found.
         xuanqiao.errors.UnauthorizedError
             If you are unauthorized to make the request (invalid/missing token).
+        xuanqiao.errors.RateLimitTooLongError
+            Raised in the event that a rate limit occurs that is
+            longer than `max_rate_limit` when making a request.
+        xuanqiao.errors.InternalServerError
+            If an internal error occurs on Discord while handling the request.
+        """
+
+    @abc.abstractmethod
+    async def fetch_guild_widget_snapshot(
+        self, guild: snowflakes.SnowflakeishOr[guilds.PartialGuild]
+    ) -> guilds.GuildWidgetSnapshot:
+        """Fetch the public widget data of a guild.
+
+        Unlike [`fetch_widget`][xuanqiao.api.rest.RESTClient.fetch_widget], this
+        endpoint does not require the `MANAGE_GUILD` permission and returns the
+        public widget shown on Discord.
+
+        Parameters
+        ----------
+        guild
+            The guild to fetch the public widget for. This may be the object or
+            the ID of an existing guild.
+
+        Returns
+        -------
+        xuanqiao.guilds.GuildWidgetSnapshot
+            The public widget data of the guild.
+
+        Raises
+        ------
+        xuanqiao.errors.NotFoundError
+            If the guild is not found or the widget is disabled.
+        xuanqiao.errors.UnauthorizedError
+            If you are unauthorized to make the request (invalid/missing token).
+        xuanqiao.errors.RateLimitTooLongError
+            Raised in the event that a rate limit occurs that is
+            longer than `max_rate_limit` when making a request.
+        xuanqiao.errors.InternalServerError
+            If an internal error occurs on Discord while handling the request.
+        """
+
+    @abc.abstractmethod
+    async def fetch_guild_widget_image(
+        self,
+        guild: snowflakes.SnowflakeishOr[guilds.PartialGuild],
+        *,
+        style: undefined.UndefinedOr[guilds.GuildWidgetStyle | str] = undefined.UNDEFINED,
+    ) -> bytes:
+        """Fetch a PNG image widget for a guild.
+
+        This endpoint requires no authentication and returns the raw PNG bytes.
+
+        Parameters
+        ----------
+        guild
+            The guild to fetch the widget image for. This may be the object or
+            the ID of an existing guild.
+        style
+            If provided, the style of the widget image. Defaults to `shield` on
+            Discord's side.
+
+        Returns
+        -------
+        bytes
+            The raw PNG image data.
+
+        Raises
+        ------
+        xuanqiao.errors.NotFoundError
+            If the guild is not found.
         xuanqiao.errors.RateLimitTooLongError
             Raised in the event that a rate limit occurs that is
             longer than `max_rate_limit` when making a request.

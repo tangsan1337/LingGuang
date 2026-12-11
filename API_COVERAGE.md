@@ -78,11 +78,13 @@ enough for "Implemented": payload construction/parsing and tests are required.
 | Member roles | `PUT/DELETE /guilds/{guild}/members/{user}/roles/{role}` | Implemented | Implemented | Official Docs | Unit |
 | Bans / bulk ban | `GET/PUT/DELETE /guilds/{guild}/bans` | Implemented | Implemented | Official Docs | Unit |
 | Roles | CRUD + positions + member counts | Implemented | Implemented | Official Docs | Unit |
+| Computed guild permissions | `GET /guilds/{guild}/permissions/member/{user}`, `/permissions/role/{role}` | Missing | Implemented | Official Docs | Unit |
 | Emojis | CRUD | Implemented | Implemented | Official Docs | Unit |
 | Stickers | CRUD | Implemented | Implemented | Official Docs | Unit |
 | Invites | List guild invites | Implemented | Implemented | Official Docs | Unit |
 | Integrations | List/delete | Implemented | Implemented | Official Docs | Unit |
-| Widget | Get/edit | Implemented | Implemented | Official Docs | Unit |
+| Widget settings | Get/edit | Implemented | Implemented | Official Docs | Unit |
+| Public widget | `GET /guilds/{guild}/widget.json`, `/widget.png` | Missing | Implemented | Official Docs | Unit |
 | Welcome screen | Get/edit | Implemented | Implemented | Official Docs | Unit |
 | Onboarding | Get/edit | Implemented | Implemented | Official Docs | Unit |
 | Vanity URL | Get | Implemented | Implemented | Official Docs | Unit |
@@ -102,6 +104,7 @@ enough for "Implemented": payload construction/parsing and tests are required.
 | Channel CRUD | `GET/PATCH/DELETE /channels/{channel}` | Implemented | Implemented | Official Docs | Unit |
 | Follow announcement channel | `POST /channels/{channel}/followers` | Implemented | Implemented | Official Docs | Unit |
 | Permission overwrites | `PUT/DELETE /channels/{channel}/permissions/{overwrite}` | Implemented | Implemented | Official Docs | Unit |
+| Computed channel permissions | `GET /channels/{channel}/permissions/member/{user}`, `/permissions/role/{role}` | Missing | Implemented | Official Docs | Unit |
 | Channel invites | List/create | Implemented | Implemented | Official Docs | Unit |
 | Typing indicator | `POST /channels/{channel}/typing` | Implemented | Implemented | Official Docs | Unit |
 | Pins | Get/pin/unpin | Implemented | Implemented | Official Docs | Unit |
@@ -312,6 +315,8 @@ All event payloads use Gateway v10. "Intent" is the required intent where releva
 | Timeouts (communication disabled) | Implemented | Implemented | Official Docs | Unit |
 | Modals | Implemented | Implemented | Official Docs | Unit |
 | Permissions v2 | Implemented | Implemented | Official Docs | Unit |
+| Computed permissions | Missing | Implemented | Official Docs | Unit |
+| Public guild widget | Missing | Implemented | Official Docs | Unit |
 | AutoMod | Implemented | Implemented | Official Docs | Unit |
 | Localization | Implemented | Implemented | Official Docs | Unit |
 | Forums | Implemented | Implemented | Official Docs | Unit |
@@ -349,6 +354,7 @@ All event payloads use Gateway v10. "Intent" is the required intent where releva
    video transport layer yet.
 
 Soundboard, subscriptions, invite target users, application identity profiles,
-`THREAD_MEMBER_UPDATE` and `VOICE_CHANNEL_EFFECT_SEND` were implemented after this
-matrix was first written. Every step must add tests and update this file with the
-audit date and official source.
+computed permission endpoints, public guild widgets, `THREAD_MEMBER_UPDATE` and
+`VOICE_CHANNEL_EFFECT_SEND` were implemented after this matrix was first written.
+Every step must add tests and update this file with the audit date and official
+source.

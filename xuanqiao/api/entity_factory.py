@@ -1125,6 +1125,21 @@ class EntityFactory(abc.ABC):
         """
 
     @abc.abstractmethod
+    def deserialize_guild_widget_snapshot(self, payload: data_binding.JSONObject) -> guild_models.GuildWidgetSnapshot:
+        """Parse a raw payload from Discord into a public guild widget object.
+
+        Parameters
+        ----------
+        payload
+            The JSON payload to deserialize.
+
+        Returns
+        -------
+        xuanqiao.guilds.GuildWidgetSnapshot
+            The deserialized public guild widget object.
+        """
+
+    @abc.abstractmethod
     def deserialize_welcome_screen(self, payload: data_binding.JSONObject) -> guild_models.WelcomeScreen:
         """Parse a raw payload from Discord into a guild welcome screen object.
 

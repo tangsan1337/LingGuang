@@ -45,7 +45,12 @@ Gateway event and voice feature:
   of the default unit suite.
 
 Soundboard, subscriptions, invite target users, application identity profiles
-(game stats), `THREAD_MEMBER_UPDATE`, `VOICE_CHANNEL_EFFECT_SEND` and Gateway
-opcode 31 are implemented with unit tests.
+(game stats), computed permission endpoints, public guild widgets,
+`THREAD_MEMBER_UPDATE`, `VOICE_CHANNEL_EFFECT_SEND` and Gateway opcode 31 are
+implemented with unit tests.
+
+The full endpoint-by-endpoint audit, including the deprecated and
+not-applicable routes, is documented in
+[`docs/audit/official-api-audit.md`](../audit/official-api-audit.md).
 
 These gaps are tracked explicitly so that the project does not overstate coverage.

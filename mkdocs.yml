@@ -32,3 +32,4 @@ nav:
       - Setup: development/setup.md
       - Testing: development/testing.md
   - Compatibility: compatibility/index.md
+  - Audit: audit/official-api-audit.md

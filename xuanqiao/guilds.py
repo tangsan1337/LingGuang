@@ -39,6 +39,10 @@ __all__: typing.Sequence[str] = (
     "GuildSystemChannelFlag",
     "GuildVerificationLevel",
     "GuildWidget",
+    "GuildWidgetChannel",
+    "GuildWidgetMember",
+    "GuildWidgetSnapshot",
+    "GuildWidgetStyle",
     "Integration",
     "IntegrationAccount",
     "IntegrationApplication",
@@ -385,6 +389,98 @@ class GuildWidget:
         assert isinstance(widget_channel, channels_.GuildChannel)
 
         return widget_channel
+
+
+@typing.final
+class GuildWidgetStyle(str, enums.Enum):
+    """The styles that can be used for a guild widget image."""
+
+    SHIELD = "shield"
+    """Shield style widget with the Discord icon and online member count."""
+
+    BANNER1 = "banner1"
+    """Large image with the guild icon, name and online count."""
+
+    BANNER2 = "banner2"
+    """Smaller widget with the guild icon, name and online count."""
+
+    BANNER3 = "banner3"
+    """Large widget with the guild icon, name and online count, plus a "Chat Now" button."""
+
+    BANNER4 = "banner4"
+    """Large Discord logo with the guild icon, name and online count."""
+
+
+@attrs_extensions.with_copy
+@attrs.define(kw_only=True, frozen=True, weakref_slot=False)
+class GuildWidgetChannel:
+    """A voice or stage channel exposed in a guild widget."""
+
+    id: snowflakes.Snowflake = attrs.field()
+    """The ID of the channel."""
+
+    name: str = attrs.field()
+    """The name of the channel."""
+
+    position: int = attrs.field()
+    """The position of the channel in the channel list."""
+
+
+@attrs_extensions.with_copy
+@attrs.define(kw_only=True, frozen=True, weakref_slot=False)
+class GuildWidgetMember:
+    """A member exposed in a guild widget.
+
+    The fields `id`, `discriminator` and `avatar` are anonymized by Discord to
+    prevent abuse.
+    """
+
+    id: snowflakes.Snowflake = attrs.field()
+    """The anonymized ID of the member."""
+
+    username: str = attrs.field()
+    """The anonymized username of the member."""
+
+    discriminator: str = attrs.field()
+    """The anonymized discriminator of the member."""
+
+    avatar_hash: str | None = attrs.field()
+    """The anonymized avatar hash of the member, if they have an avatar."""
+
+    status: presences_.Status = attrs.field()
+    """The presence status of the member."""
+
+    avatar_url: str = attrs.field()
+    """The URL of the member's anonymized widget avatar."""
+
+
+@attrs_extensions.with_copy
+@attrs.define(kw_only=True, frozen=True, weakref_slot=False)
+class GuildWidgetSnapshot:
+    """The public widget data of a guild.
+
+    This is the object returned by the unauthenticated `GET /guilds/{guild}/widget.json`
+    endpoint. It is distinct from [`GuildWidget`][], which holds the widget settings
+    that require the `MANAGE_GUILD` permission.
+    """
+
+    id: snowflakes.Snowflake = attrs.field()
+    """The ID of the guild."""
+
+    name: str = attrs.field()
+    """The name of the guild."""
+
+    instant_invite: str | None = attrs.field()
+    """The instant invite for the widget's invite channel, if one exists."""
+
+    channels: typing.Sequence[GuildWidgetChannel] = attrs.field()
+    """The voice and stage channels that are accessible by `@everyone`."""
+
+    members: typing.Sequence[GuildWidgetMember] = attrs.field()
+    """Up to 100 members currently online in the guild."""
+
+    presence_count: int = attrs.field()
+    """The number of online members in the guild."""
 
 
 @typing.final

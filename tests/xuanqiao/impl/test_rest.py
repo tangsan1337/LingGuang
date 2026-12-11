@@ -2980,6 +2980,24 @@ class TestRESTClientImplAsync:
         await rest_client.delete_permission_overwrite(StubModel(123), StubModel(456), reason="testing")
         rest_client._request.assert_awaited_once_with(expected_route, reason="testing")
 
+    async def test_fetch_channel_member_permissions(self, rest_client):
+        expected_route = routes.GET_CHANNEL_MEMBER_PERMISSIONS.compile(channel=123, user=456)
+        rest_client._request = mock.AsyncMock(return_value={"permissions": "8"})
+
+        returned = await rest_client.fetch_channel_member_permissions(StubModel(123), StubModel(456), implicit=False)
+
+        assert returned == permissions.Permissions(8)
+        rest_client._request.assert_awaited_once_with(expected_route, query={"implicit": "false"})
+
+    async def test_fetch_channel_role_permissions(self, rest_client):
+        expected_route = routes.GET_CHANNEL_ROLE_PERMISSIONS.compile(channel=123, role=456)
+        rest_client._request = mock.AsyncMock(return_value={"permissions": "1024"})
+
+        returned = await rest_client.fetch_channel_role_permissions(StubModel(123), StubModel(456))
+
+        assert returned == permissions.Permissions(1024)
+        rest_client._request.assert_awaited_once_with(expected_route, query={})
+
     async def test_fetch_channel_invites(self, rest_client):
         invite1 = StubModel(456)
         invite2 = StubModel(789)
@@ -6546,6 +6564,24 @@ class TestRESTClientImplAsync:
 
         rest_client._request.assert_awaited_once_with(expected_route)
 
+    async def test_fetch_guild_member_permissions(self, rest_client):
+        expected_route = routes.GET_GUILD_MEMBER_PERMISSIONS.compile(guild=123, user=456)
+        rest_client._request = mock.AsyncMock(return_value={"permissions": "8"})
+
+        returned = await rest_client.fetch_guild_member_permissions(StubModel(123), StubModel(456))
+
+        assert returned == permissions.Permissions(8)
+        rest_client._request.assert_awaited_once_with(expected_route)
+
+    async def test_fetch_guild_role_permissions(self, rest_client):
+        expected_route = routes.GET_GUILD_ROLE_PERMISSIONS.compile(guild=123, role=456)
+        rest_client._request = mock.AsyncMock(return_value={"permissions": "1024"})
+
+        returned = await rest_client.fetch_guild_role_permissions(StubModel(123), StubModel(456))
+
+        assert returned == permissions.Permissions(1024)
+        rest_client._request.assert_awaited_once_with(expected_route)
+
     async def test_estimate_guild_prune_count(self, rest_client):
         expected_route = routes.GET_GUILD_PRUNE.compile(guild=123)
         expected_query = {"days": "1"}
@@ -6701,6 +6737,31 @@ class TestRESTClientImplAsync:
 
         rest_client._request.assert_awaited_once_with(expected_route, json={}, reason=undefined.UNDEFINED)
         rest_client._entity_factory.deserialize_guild_widget.assert_called_once_with({"id": "456"})
+
+    async def test_fetch_guild_widget_snapshot(self, rest_client):
+        expected_route = routes.GET_GUILD_WIDGET_JSON.compile(guild=123)
+        rest_client._request = mock.AsyncMock(return_value={"id": "123"})
+        rest_client._entity_factory.deserialize_guild_widget_snapshot = mock.Mock()
+
+        returned = await rest_client.fetch_guild_widget_snapshot(StubModel(123))
+
+        assert returned is rest_client._entity_factory.deserialize_guild_widget_snapshot.return_value
+        rest_client._request.assert_awaited_once_with(expected_route)
+        rest_client._entity_factory.deserialize_guild_widget_snapshot.assert_called_once_with({"id": "123"})
+
+    async def test_fetch_guild_widget_image(self, rest_client):
+        expected_route = routes.GET_GUILD_WIDGET_IMAGE.compile(guild=123)
+        rest_client._request = mock.AsyncMock(return_value=b"png")
+
+        assert await rest_client.fetch_guild_widget_image(StubModel(123), style="banner1") == b"png"
+        rest_client._request.assert_awaited_once_with(expected_route, query={"style": "banner1"}, raw=True)
+
+    async def test_fetch_guild_widget_image_without_style(self, rest_client):
+        expected_route = routes.GET_GUILD_WIDGET_IMAGE.compile(guild=123)
+        rest_client._request = mock.AsyncMock(return_value=b"png")
+
+        assert await rest_client.fetch_guild_widget_image(StubModel(123)) == b"png"
+        rest_client._request.assert_awaited_once_with(expected_route, query={}, raw=True)
 
     async def test_fetch_welcome_screen(self, rest_client):
         rest_client._request = mock.AsyncMock(return_value={"haha": "funny"})

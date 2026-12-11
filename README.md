@@ -38,7 +38,9 @@ bot.run()
 - **Strict typing** — Pyright `strict`, Ruff `ALL`, `py.typed`, no `Any` escape hatches
   in new code.
 - **Honest coverage** — see [`API_COVERAGE.md`](API_COVERAGE.md) for a feature-by-feature
-  matrix with sources and test status.
+  matrix with sources and test status, and
+  [`docs/audit/official-api-audit.md`](docs/audit/official-api-audit.md) for a
+  reproducible comparison against the official documentation repository.
 
 ## Installation
 

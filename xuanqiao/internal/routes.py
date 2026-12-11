@@ -362,6 +362,8 @@ POST_DELETE_CHANNEL_MESSAGES_BULK: typing.Final[Route] = Route(POST, "/channels/
 
 PUT_CHANNEL_PERMISSIONS: typing.Final[Route] = Route(PUT, "/channels/{channel}/permissions/{overwrite}")
 DELETE_CHANNEL_PERMISSIONS: typing.Final[Route] = Route(DELETE, "/channels/{channel}/permissions/{overwrite}")
+GET_CHANNEL_MEMBER_PERMISSIONS: typing.Final[Route] = Route(GET, "/channels/{channel}/permissions/member/{user}")
+GET_CHANNEL_ROLE_PERMISSIONS: typing.Final[Route] = Route(GET, "/channels/{channel}/permissions/role/{role}")
 
 GET_CHANNEL_PINS: typing.Final[Route] = Route(GET, "/channels/{channel}/messages/pins")
 PUT_CHANNEL_PINS: typing.Final[Route] = Route(PUT, "/channels/{channel}/messages/pins/{message}")
@@ -421,6 +423,8 @@ PATCH_GUILD_CHANNELS: typing.Final[Route] = Route(PATCH, "/guilds/{guild}/channe
 
 GET_GUILD_WIDGET: typing.Final[Route] = Route(GET, "/guilds/{guild}/widget")
 PATCH_GUILD_WIDGET: typing.Final[Route] = Route(PATCH, "/guilds/{guild}/widget")
+GET_GUILD_WIDGET_JSON: typing.Final[Route] = Route(GET, "/guilds/{guild}/widget.json")
+GET_GUILD_WIDGET_IMAGE: typing.Final[Route] = Route(GET, "/guilds/{guild}/widget.png")
 
 GET_GUILD_WELCOME_SCREEN: typing.Final[Route] = Route(GET, "/guilds/{guild}/welcome-screen")
 PATCH_GUILD_WELCOME_SCREEN: typing.Final[Route] = Route(PATCH, "/guilds/{guild}/welcome-screen")
@@ -495,6 +499,8 @@ GET_GUILD_PRUNE: typing.Final[Route] = Route(GET, "/guilds/{guild}/prune")
 POST_GUILD_PRUNE: typing.Final[Route] = Route(POST, "/guilds/{guild}/prune")
 
 GET_GUILD_ROLE: typing.Final[Route] = Route(GET, "/guilds/{guild}/roles/{role}")
+GET_GUILD_MEMBER_PERMISSIONS: typing.Final[Route] = Route(GET, "/guilds/{guild}/permissions/member/{user}")
+GET_GUILD_ROLE_PERMISSIONS: typing.Final[Route] = Route(GET, "/guilds/{guild}/permissions/role/{role}")
 GET_GUILD_ROLE_MEMBER_COUNTS: typing.Final[Route] = Route(GET, "/guilds/{guild}/roles/member-counts")
 PATCH_GUILD_ROLE: typing.Final[Route] = Route(PATCH, "/guilds/{guild}/roles/{role}")
 DELETE_GUILD_ROLE: typing.Final[Route] = Route(DELETE, "/guilds/{guild}/roles/{role}")

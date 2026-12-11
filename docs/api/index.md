@@ -21,6 +21,11 @@ Relevant newer resources:
 - `xuanqiao.application_identity.ApplicationIdentity` — a link between a Discord user
   and an external account, plus `ApplicationIdentityProfile`, `ProfileData`,
   `PrimaryProfileData` and the dynamic field models used by game stats widgets.
+- `xuanqiao.guilds.GuildWidgetSnapshot` — the public guild widget returned by
+  `GET /guilds/{guild}/widget.json`, with `GuildWidgetChannel` and
+  `GuildWidgetMember`. `GuildWidget` remains the widget *settings* object.
+- `fetch_guild_widget_image` returns the raw PNG bytes from
+  `GET /guilds/{guild}/widget.png`.
 
 `RESTClient` exposes matching methods, and the corresponding Gateway events are in
 `xuanqiao.events`.
