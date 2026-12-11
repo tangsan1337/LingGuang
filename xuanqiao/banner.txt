@@ -1,8 +1,15 @@
-  ${bold_white}█    █████ █   █  ████  ████  █   █  ███  █   █  ████     ${reset}${bold_white}玄桥 ${xuanqiao_version} ${thin_white}[${xuanqiao_git_sha1}]${reset}
-  ${bold_white}█      █   ██  █ █     █     █   █ █   █ ██  █ █        ${reset}${bold_white}© ${xuanqiao_copyright}${thin_white} - ${xuanqiao_license} license${reset}
-  ${blue}█      █   █ █ █ █     █     █   █ █   █ █ █ █ █        ${reset}${bold_white}interpreter:   ${thin_white}${python_implementation} ${python_version}${reset}
-  ${blue}█      █   █ █ █ █ ███ █ ███ █   █ █████ █ █ █ ████     ${reset}${bold_white}running on:    ${thin_white}${system_description}${reset}
-  ${blue}█      █   █  ██ █   █ █   █ █   █ █   █ █  ██     █     ${reset}${bold_white}installed at:  ${thin_white}${xuanqiao_install_location}${reset}
-  ${red}█      █   █   █ █   █ █   █ █   █ █   █ █   █ █   █     ${reset}${bold_white}documentation: ${thin_white}${xuanqiao_documentation_url}${reset}
-  ${red}█████ █████ █   █  ████  ████  ███  █   █ █   █  ████     ${reset}${bold_white}author:        ${thin_white}TangSan${reset}
-  ${red}                                                          ${reset}${bold_white}telegram:      ${thin_white}${xuanqiao_telegram}${reset}
+  ${bold_light_white}█     █████ █   █  ███   ███  █   █  ███  █   █  ███${reset}
+  ${bold_light_cyan}█       █   ██  █ █     █     █   █ █   █ ██  █ █${reset}
+  ${bold_cyan}█       █   █ █ █ █  ██ █  ██ █   █ █████ █ █ █ █  ██${reset}
+  ${bold_light_blue}█       █   █  ██ █   █ █   █ █   █ █   █ █  ██ █   █${reset}
+  ${bold_blue}█████ █████ █   █  ███   ███   ███  █   █ █   █  ███${reset}
+
+  ${bold_light_cyan}◆${reset} ${bold_white}玄桥${reset} ${thin_black}·${reset} ${bold_white}XuanQiao${reset} ${thin_black}·${reset} ${thin_white}${xuanqiao_version}${reset}  ${thin_black}[${xuanqiao_git_sha1}]${reset}
+  ${thin_white}© ${xuanqiao_copyright}${reset} ${thin_black}·${reset} ${thin_white}${xuanqiao_license} license${reset}
+  ${thin_black}──────────────────────────────────────────────────────────────────────${reset}
+  ${cyan}interpreter${reset}  ${white}${python_implementation} ${python_version}${reset}
+  ${cyan}platform   ${reset}  ${white}${system_description}${reset}
+  ${cyan}installed  ${reset}  ${white}${xuanqiao_install_location}${reset}
+  ${cyan}docs       ${reset}  ${white}${xuanqiao_documentation_url}${reset}
+  ${cyan}author     ${reset}  ${white}TangSan${reset}
+  ${cyan}telegram   ${reset}  ${white}${xuanqiao_telegram}${reset}
