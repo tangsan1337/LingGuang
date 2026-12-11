@@ -18,11 +18,16 @@ Gateway event and voice feature:
 |---|---|
 | Audit date | 2026-12-11 |
 | Discord REST API | v10 |
-| Gateway | v10 |
+| Gateway (main WebSocket) | v10 |
 | Voice Gateway | v8 |
 | DAVE protocol | v1 |
 | Primary sources | docs.discord.com, discord/discord-api-docs, discord/dave-protocol, discord/libdave |
 | Secondary source | libs.advaith.io comparison table |
+
+The main Gateway/REST version and the Voice Gateway version are separate axes. XuanQiao
+connects to the main Gateway with `?v=10`; the voice WebSocket uses `?v=8`, the highest
+version documented by Discord. Requesting a newer voice version does not upgrade the
+protocol: Discord silently uses the latest available version.
 
 ## Status meanings
 
