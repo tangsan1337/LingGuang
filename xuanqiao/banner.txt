@@ -1,8 +1,8 @@
-  ${bold_light_white}█     █████ █   █  ███   ███  █   █  ███  █   █  ███${reset}
-  ${bold_light_cyan}█       █   ██  █ █     █     █   █ █   █ ██  █ █${reset}
-  ${bold_cyan}█       █   █ █ █ █  ██ █  ██ █   █ █████ █ █ █ █  ██${reset}
-  ${bold_light_blue}█       █   █  ██ █   █ █   █ █   █ █   █ █  ██ █   █${reset}
-  ${bold_blue}█████ █████ █   █  ███   ███   ███  █   █ █   █  ███${reset}
+  ${bold_white}█     █████ █   █  ███   ███  █   █  ███  █   █  ███${reset}
+  ${blue}█       █   ██  █ █     █     █   █ █   █ ██  █ █${reset}
+  ${blue}█       █   █ █ █ █  ██ █  ██ █   █ █████ █ █ █ █  ██${reset}
+  ${red}█       █   █  ██ █   █ █   █ █   █ █   █ █  ██ █   █${reset}
+  ${red}█████ █████ █   █  ███   ███   ███  █   █ █   █  ███${reset}
 
   ${bold_light_cyan}◆${reset} ${bold_white}玄桥${reset} ${thin_black}·${reset} ${bold_white}XuanQiao${reset} ${thin_black}·${reset} ${thin_white}${xuanqiao_version}${reset}  ${thin_black}[${xuanqiao_git_sha1}]${reset}
   ${thin_white}© ${xuanqiao_copyright}${reset} ${thin_black}·${reset} ${thin_white}${xuanqiao_license} license${reset}
