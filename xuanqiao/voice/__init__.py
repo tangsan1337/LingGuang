@@ -25,9 +25,13 @@ from xuanqiao.voice.dave.backend import DaveConfig
 from xuanqiao.voice.encryption import EncryptionMode
 from xuanqiao.voice.encryption import TransportEncryption
 from xuanqiao.voice.encryption import negotiate_mode
+from xuanqiao.voice.gateway import VOICE_GATEWAY_VERSION
 from xuanqiao.voice.gateway import VoiceGateway
 from xuanqiao.voice.rtp import RTPPacket
 from xuanqiao.voice.udp import VoiceUDP
+
+# ``VOICE_GATEWAY_VERSION`` is re-exported from ``xuanqiao.voice.gateway`` so the
+# voice gateway version has a single source of truth.
 
 __all__: tuple[str, ...] = (
     "DAVE_PROTOCOL_VERSION",
@@ -42,9 +46,6 @@ __all__: tuple[str, ...] = (
     "connect",
     "negotiate_mode",
 )
-
-#: Voice gateway version required by Discord (all other versions are deprecated).
-VOICE_GATEWAY_VERSION: int = 8
 
 
 async def connect(
