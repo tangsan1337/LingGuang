@@ -14,6 +14,7 @@ The token is read from ``.env`` next to this file.  Copy ``.env.example`` to
 from __future__ import annotations
 
 import array
+import asyncio
 import datetime
 import logging
 import math
@@ -26,6 +27,7 @@ import dotenv
 
 import xuanqiao as xq
 from xuanqiao import arc
+from xuanqiao.voice.audio import AudioSink
 from xuanqiao.voice.audio import WavFileSource
 from xuanqiao.voice.audio import opus_available
 from xuanqiao.voice.dave import davey_available
@@ -355,6 +357,72 @@ async def tone(
         await connection.wait_for_audio()
 
     await ctx.respond(f"Played a `{seconds:.1f}s` 440 Hz tone.", flags=xq.MessageFlag.EPHEMERAL)
+
+
+class _LevelSink(AudioSink):
+    """Collect per-user frame counts and peak levels from decoded audio."""
+
+    __slots__ = ("frames", "peak")
+
+    def __init__(self) -> None:
+        self.frames: dict[int, int] = {}
+        self.peak: dict[int, int] = {}
+
+    def write(self, user_id: int, pcm: bytes) -> None:
+        """Record one decoded 20 ms frame from ``user_id``."""
+        samples = array.array("h")
+        samples.frombytes(pcm)
+        level = max((abs(sample) for sample in samples), default=0)
+        self.frames[user_id] = self.frames.get(user_id, 0) + 1
+        self.peak[user_id] = max(self.peak.get(user_id, 0), level)
+
+
+@client.include
+@arc.slash_command("listen", "Measure decoded incoming audio for a few seconds.")
+async def listen(
+    ctx: arc.GatewayContext, seconds: arc.Option[float, arc.FloatParams("How long to listen", min=1.0, max=10.0)] = 3.0
+) -> None:
+    """Verify the receive path: RTP decrypt, DAVE decrypt and Opus decode.
+
+    Join with a second client and speak (or run ``/tone`` from another instance)
+    while this command is running.
+    """
+    guild_id = ctx.guild_id
+    connection = bot.voice.connections.get(guild_id) if guild_id is not None else None
+    if connection is None:
+        await ctx.respond("Use `/join` first.", flags=xq.MessageFlag.EPHEMERAL)
+        return
+
+    if not opus_available():
+        await ctx.respond(
+            "libopus is not available, so incoming audio cannot be decoded. "
+            "Put `opus.dll` (or `libopus.so`) in `testbot/vendor/` or set `XUANQIAO_OPUS_PATH`.",
+            flags=xq.MessageFlag.EPHEMERAL,
+        )
+        return
+
+    sink = _LevelSink()
+    connection.add_audio_sink(sink)
+    await ctx.defer()
+    try:
+        await asyncio.sleep(seconds)
+    finally:
+        connection.remove_audio_sink(sink)
+
+    if not sink.frames:
+        await ctx.respond(
+            f"No decoded audio in `{seconds:.1f}s`. Join with a second client and speak, "
+            "or play `/tone` from another bot instance.",
+            flags=xq.MessageFlag.EPHEMERAL,
+        )
+        return
+
+    lines = [f"**Decoded audio over `{seconds:.1f}s`:**"]
+    for user_id, frames in sorted(sink.frames.items(), key=lambda item: item[1], reverse=True):
+        peak = sink.peak.get(user_id, 0)
+        dbfs = 20 * math.log10(peak / 32768) if peak else -math.inf
+        lines.append(f"<@{user_id}>: `{frames}` frames, peak `{dbfs:.1f} dBFS`")
+    await ctx.respond("\n".join(lines), flags=xq.MessageFlag.EPHEMERAL)
 
 
 # --------------------------------------------------------------------------- #
