@@ -40,5 +40,8 @@ def main() -> None:
 
     sys.stderr.write(f"xuanqiao ({version}) [{sha1}]\n")
     sys.stderr.write(f"located at {path}\n")
+    sys.stderr.write(f"author: {_about.__author__} <{_about.__email__}>\n")
+    sys.stderr.write(f"github: {_about.__url__}\n")
+    sys.stderr.write(f"telegram: {_about.__telegram__}\n")
     sys.stderr.write(f"{py_impl} {py_ver} {py_compiler}\n")
     sys.stderr.write(" ".join(frag.strip() for frag in platform.uname() if frag and frag.strip()) + "\n")

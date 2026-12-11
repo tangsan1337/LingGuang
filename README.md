@@ -20,6 +20,16 @@ async def on_message_create(event: xq.MessageCreateEvent) -> None:
 bot.run()
 ```
 
+## Author and maintainer
+
+**XuanQiao (玄桥)** is created and maintained by **TangSan**.
+
+- **Author & Maintainer:** TangSan
+- **GitHub:** https://github.com/tangsan1337
+- **Discord:** tangsan1337
+- **Telegram:** [@tangsan1337](https://t.me/tangsan1337)
+- **Email:** [danya.fominix@yandex.ru](mailto:danya.fominix@yandex.ru)
+
 ## Highlights
 
 - **Full Discord core** — REST, Gateway, sharding, caching, rate limits, interactions,
@@ -142,6 +152,9 @@ python -m venv .venv
 .venv/Scripts/pyright
 ```
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and the checks that
+must pass before a pull request is merged.
+
 ## Attribution and licence
 
 XuanQiao is derived from [Hikari](https://github.com/hikari-py/hikari) by Nekokatt and
@@ -150,4 +163,5 @@ vendors [Alluka](https://github.com/FasterSpeeding/Alluka) by FasterSpeeding. Or
 copyright notices and licence texts are preserved in [`LICENSE`](LICENSE),
 [`NOTICE`](NOTICE) and [`licenses/`](licenses/).
 
-XuanQiao itself is distributed under the MIT licence.
+XuanQiao itself is Copyright © 2026-present TangSan and distributed under the MIT
+licence.

@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible bug in XuanQiao (玄桥).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please provide a minimal reproduction so the issue
+        can be investigated quickly. Maintainer: TangSan.
+  - type: input
+    id: version
+    attributes:
+      label: XuanQiao version
+      description: Output of `python -c "import xuanqiao; print(xuanqiao.__version__)"`.
+      placeholder: "1.0.0.dev0"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.13"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11, Ubuntu 24.04, macOS 15"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: A small, self-contained script or test that reproduces the issue.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Traceback or logs
+      description: Remove tokens and personal data before pasting.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I am using the latest release or the current `main` branch.
+          required: false
+        - label: I removed tokens and personal data from the report.
+          required: true

@@ -29,6 +29,7 @@ sys.stderr.write(
 {TEAL}Install path: {WHITE}{os.path.abspath(os.path.dirname(__file__))}
 {TEAL}XuanQiao version: {WHITE}{xuanqiao.__version__}
 {TEAL}Install path: {WHITE}{os.path.abspath(os.path.dirname(xuanqiao.__file__))}
+{TEAL}Maintainer: {WHITE}{xuanqiao.__maintainer__} - {xuanqiao.__url__}
 {TEAL}Python: {WHITE}{python_details}
 {TEAL}System: {WHITE}{system_details}\n\n"""
 )

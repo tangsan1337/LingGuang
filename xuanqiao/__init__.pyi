@@ -22,6 +22,7 @@ from xuanqiao._about import __git_sha1__ as __git_sha1__
 from xuanqiao._about import __issue_tracker__ as __issue_tracker__
 from xuanqiao._about import __license__ as __license__
 from xuanqiao._about import __maintainer__ as __maintainer__
+from xuanqiao._about import __telegram__ as __telegram__
 from xuanqiao._about import __url__ as __url__
 from xuanqiao._about import __version__ as __version__
 from xuanqiao.application_identity import ApplicationIdentity as ApplicationIdentity

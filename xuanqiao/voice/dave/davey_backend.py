@@ -1,4 +1,4 @@
-# Copyright (c) 2026-present, XuanQiao contributors
+# Copyright (c) 2026-present, TangSan
 # SPDX-License-Identifier: MIT
 
 """DAVE backend backed by the ``davey`` Rust/OpenMLS implementation."""

@@ -4,4 +4,5 @@
   ${blue}█      █   █ █ █ █ ███ █ ███ █   █ █████ █ █ █ ████     ${reset}${bold_white}running on:    ${thin_white}${system_description}${reset}
   ${blue}█      █   █  ██ █   █ █   █ █   █ █   █ █  ██     █     ${reset}${bold_white}installed at:  ${thin_white}${xuanqiao_install_location}${reset}
   ${red}█      █   █   █ █   █ █   █ █   █ █   █ █   █ █   █     ${reset}${bold_white}documentation: ${thin_white}${xuanqiao_documentation_url}${reset}
-  ${red}█████ █████ █   █  ████  ████  ███  █   █ █   █  ████     ${reset}${bold_white}support:       ${thin_white}${xuanqiao_discord_invite}${reset}а
+  ${red}█████ █████ █   █  ████  ████  ███  █   █ █   █  ████     ${reset}${bold_white}author:        ${thin_white}TangSan${reset}
+  ${red}                                                          ${reset}${bold_white}telegram:      ${thin_white}${xuanqiao_telegram}${reset}

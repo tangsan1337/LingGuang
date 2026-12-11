@@ -3,9 +3,9 @@
 To get started, see the following links:
 
 GitHub:
-https://github.com/XuanQiao/XuanQiao
+https://github.com/tangsan1337/XuanQiao
 Documentation:
-https://docs.xuanqiao.dev/en/stable/commands/
+https://github.com/tangsan1337/XuanQiao/tree/main/docs/commands
 """
 from __future__ import annotations
 

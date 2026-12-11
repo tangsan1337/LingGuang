@@ -1,5 +1,9 @@
 site_name: XuanQiao (玄桥)
 site_description: A modern, strictly typed Discord framework for Python
+site_author: TangSan
+copyright: Copyright &copy; 2026-present TangSan
+repo_url: https://github.com/tangsan1337/XuanQiao
+repo_name: tangsan1337/XuanQiao
 docs_dir: docs
 theme:
   name: material
@@ -33,3 +37,15 @@ nav:
       - Testing: development/testing.md
   - Compatibility: compatibility/index.md
   - Audit: audit/official-api-audit.md
+  - Contact: contact.md
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/tangsan1337
+      name: TangSan on GitHub
+    - icon: fontawesome/brands/telegram
+      link: https://t.me/tangsan1337
+      name: TangSan on Telegram
+    - icon: fontawesome/solid/envelope
+      link: mailto:danya.fominix@yandex.ru
+      name: Email TangSan

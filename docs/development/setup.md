@@ -66,3 +66,14 @@ docs/               documentation
 
 `tools/bootstrap_rename.py` documents the mechanical Hikari/Arc → XuanQiao rename. It
 is not part of the runtime and does not need to be run again.
+
+## Project maintainer
+
+**XuanQiao (玄桥)** is created and maintained by **TangSan**.
+
+- **GitHub:** https://github.com/tangsan1337
+- **Discord:** tangsan1337
+- **Telegram:** [@tangsan1337](https://t.me/tangsan1337)
+- **Email:** [danya.fominix@yandex.ru](mailto:danya.fominix@yandex.ru)
+
+See [Contact](../contact.md) for support and security reports.

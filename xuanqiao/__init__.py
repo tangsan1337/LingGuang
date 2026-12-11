@@ -47,6 +47,7 @@ from xuanqiao._about import __git_sha1__
 from xuanqiao._about import __issue_tracker__
 from xuanqiao._about import __license__
 from xuanqiao._about import __maintainer__
+from xuanqiao._about import __telegram__
 from xuanqiao._about import __url__
 from xuanqiao._about import __version__
 from xuanqiao.application_identity import *

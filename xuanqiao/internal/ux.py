@@ -249,7 +249,7 @@ def print_banner(
 
     Inspired by Spring Boot, we display an ASCII logo on startup. This is styled
     to grab the user's attention, and contains info such as the library version,
-    the Python interpreter, the OS, and links to our Discord server and
+    the Python interpreter, the OS, and links to the project source, Telegram and
     documentation. Users can override this by placing a `banner.txt` in some
     package and referencing it in this call.
 
@@ -294,7 +294,7 @@ def print_banner(
         "xuanqiao_license": about.__license__,
         "xuanqiao_install_location": str(pathlib.Path(about.__file__).resolve().parent),
         "xuanqiao_documentation_url": about.__docs__,
-        "xuanqiao_discord_invite": about.__discord_invite__,
+        "xuanqiao_telegram": about.__telegram__,
         "xuanqiao_source_url": about.__url__,
         # Python stuff.
         "python_implementation": platform.python_implementation(),

@@ -1,4 +1,4 @@
-# Copyright (c) 2026-present, XuanQiao contributors
+# Copyright (c) 2026-present, TangSan
 # SPDX-License-Identifier: MIT
 
 """Discord transport encryption (AEAD) for RTP voice packets.

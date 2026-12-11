@@ -277,12 +277,14 @@ class TestPrintBanner:
 
             stack.enter_context(mock.patch.object(_about, "__version__", new="2.2.2"))
             stack.enter_context(mock.patch.object(_about, "__git_sha1__", new="12345678901234567890"))
-            stack.enter_context(mock.patch.object(_about, "__copyright__", new="2020, Nekokatt"))
+            stack.enter_context(mock.patch.object(_about, "__copyright__", new="2026-present, TangSan"))
             stack.enter_context(mock.patch.object(_about, "__license__", new="MIT"))
             stack.enter_context(mock.patch.object(_about, "__file__", new=_about_path))
-            stack.enter_context(mock.patch.object(_about, "__docs__", new="https://nekokatt.github.io/xuanqiao/docs"))
-            stack.enter_context(mock.patch.object(_about, "__discord_invite__", new="https://discord.gg/Jx4cNGG"))
-            stack.enter_context(mock.patch.object(_about, "__url__", new="https://nekokatt.github.io/xuanqiao"))
+            stack.enter_context(
+                mock.patch.object(_about, "__docs__", new="https://github.com/tangsan1337/XuanQiao/tree/main/docs")
+            )
+            stack.enter_context(mock.patch.object(_about, "__telegram__", new="https://t.me/tangsan1337"))
+            stack.enter_context(mock.patch.object(_about, "__url__", new="https://github.com/tangsan1337/XuanQiao"))
 
             yield None
 
@@ -304,12 +306,12 @@ class TestPrintBanner:
             # XuanQiao stuff.
             "xuanqiao_version": "2.2.2",
             "xuanqiao_git_sha1": "12345678",
-            "xuanqiao_copyright": "2020, Nekokatt",
+            "xuanqiao_copyright": "2026-present, TangSan",
             "xuanqiao_license": "MIT",
             "xuanqiao_install_location": str(pathlib.Path("/", "coding", "xuanqiao").resolve()),
-            "xuanqiao_documentation_url": "https://nekokatt.github.io/xuanqiao/docs",
-            "xuanqiao_discord_invite": "https://discord.gg/Jx4cNGG",
-            "xuanqiao_source_url": "https://nekokatt.github.io/xuanqiao",
+            "xuanqiao_documentation_url": "https://github.com/tangsan1337/XuanQiao/tree/main/docs",
+            "xuanqiao_telegram": "https://t.me/tangsan1337",
+            "xuanqiao_source_url": "https://github.com/tangsan1337/XuanQiao",
             "python_implementation": "CPython",
             "python_version": "4.0.0",
             "system_description": "Machine Potato 1.0.0",
@@ -344,12 +346,12 @@ class TestPrintBanner:
             # XuanQiao stuff.
             "xuanqiao_version": "2.2.2",
             "xuanqiao_git_sha1": "12345678",
-            "xuanqiao_copyright": "2020, Nekokatt",
+            "xuanqiao_copyright": "2026-present, TangSan",
             "xuanqiao_license": "MIT",
             "xuanqiao_install_location": str(pathlib.Path("/", "coding", "xuanqiao").resolve()),
-            "xuanqiao_documentation_url": "https://nekokatt.github.io/xuanqiao/docs",
-            "xuanqiao_discord_invite": "https://discord.gg/Jx4cNGG",
-            "xuanqiao_source_url": "https://nekokatt.github.io/xuanqiao",
+            "xuanqiao_documentation_url": "https://github.com/tangsan1337/XuanQiao/tree/main/docs",
+            "xuanqiao_telegram": "https://t.me/tangsan1337",
+            "xuanqiao_source_url": "https://github.com/tangsan1337/XuanQiao",
             "python_implementation": "CPython",
             "python_version": "4.0.0",
             "system_description": "Machine Potato 1.0.0",
@@ -382,12 +384,12 @@ class TestPrintBanner:
             # XuanQiao stuff.
             "xuanqiao_version": "2.2.2",
             "xuanqiao_git_sha1": "12345678",
-            "xuanqiao_copyright": "2020, Nekokatt",
+            "xuanqiao_copyright": "2026-present, TangSan",
             "xuanqiao_license": "MIT",
             "xuanqiao_install_location": str(pathlib.Path("/", "coding", "xuanqiao").resolve()),
-            "xuanqiao_documentation_url": "https://nekokatt.github.io/xuanqiao/docs",
-            "xuanqiao_discord_invite": "https://discord.gg/Jx4cNGG",
-            "xuanqiao_source_url": "https://nekokatt.github.io/xuanqiao",
+            "xuanqiao_documentation_url": "https://github.com/tangsan1337/XuanQiao/tree/main/docs",
+            "xuanqiao_telegram": "https://t.me/tangsan1337",
+            "xuanqiao_source_url": "https://github.com/tangsan1337/XuanQiao",
             "python_implementation": "CPython",
             "python_version": "4.0.0",
             "system_description": "Machine Potato 1.0.0",

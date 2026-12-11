@@ -1,9 +1,14 @@
+# XuanQiao (玄桥) CI — maintained by TangSan.
+# GitHub: https://github.com/tangsan1337
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   lint:

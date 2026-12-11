@@ -1,4 +1,4 @@
-# Copyright (c) 2026-present, XuanQiao contributors
+# Copyright (c) 2026-present, TangSan
 # SPDX-License-Identifier: MIT
 
 """Voice audio engine: Opus, sources, player and receiver."""
