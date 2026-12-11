@@ -86,7 +86,7 @@ finished:
 |---|---|---|
 | Live voice/DAVE interoperability | Missing (release checklist) | Requires two real clients, a test guild, and token access. Unit tests cannot prove SFU interoperability. |
 | Video / Go Live | Missing | DAVE can protect video frames, but there is no video transport pipeline in the media plane. |
-| Voice resume | Partially implemented | Opcode 7 and `RESUMED` are implemented, but the reconnect path re-identifies instead of resuming an existing voice session. |
+| Voice resume | Implemented (live verification pending) | Opcode 7 reuses the original `session_id`, token, `seq_ack`, SSRC, transport key, DAVE group and player; a rejected resume falls back to a fresh identify. |
 | libdave epoch / privacy code | Partially implemented | The official libdave C API used by XuanQiao does not expose epoch or privacy-code data; the `davey` backend provides more. |
 | Guild-scoped role connections | Blocked by Discord | The routes are not present in the official documentation, so there is no verified contract to implement. |
 | Lobbies, RPC, Social commerce | Not Applicable | These are Social SDK / local client APIs, not bot APIs. |
