@@ -32,6 +32,7 @@ from xuanqiao.voice.audio import WavFileSource
 from xuanqiao.voice.audio import opus_available
 from xuanqiao.voice.dave import davey_available
 from xuanqiao.voice.dave import libdave_available
+from testbot import transcribe as stt
 
 _HERE = pathlib.Path(__file__).resolve().parent
 dotenv.load_dotenv(_HERE / ".env")
@@ -64,6 +65,10 @@ LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 TOKEN = os.environ.get("DISCORD_TOKEN", "").strip()
 GUILD_ID = os.environ.get("GUILD_ID", "").strip()
 ENABLE_MESSAGE_CONTENT = os.environ.get("ENABLE_MESSAGE_CONTENT", "false").lower() in {"1", "true", "yes", "on"}
+WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "small").strip() or "small"
+WHISPER_DEVICE = os.environ.get("WHISPER_DEVICE", "cpu").strip() or "cpu"
+WHISPER_COMPUTE_TYPE = os.environ.get("WHISPER_COMPUTE_TYPE", "int8").strip() or "int8"
+WHISPER_LANGUAGE = os.environ.get("WHISPER_LANGUAGE", "").strip() or None
 
 logging.basicConfig(level=LOG_LEVEL, format="%(asctime)s %(levelname)-8s %(name)s: %(message)s", datefmt="%H:%M:%S")
 _LOGGER = logging.getLogger("testbot")
@@ -215,6 +220,7 @@ async def debug(ctx: arc.GatewayContext) -> None:
         f"**Opus available:** `{opus_available()}`",
         f"**libdave available:** `{libdave_available()}`",
         f"**davey available:** `{davey_available()}`",
+        f"**faster-whisper available:** `{stt.faster_whisper_available()}` (`{WHISPER_MODEL}`)",
     ]
     await ctx.respond("\n".join(lines), flags=xq.MessageFlag.EPHEMERAL)
 
@@ -532,6 +538,83 @@ async def tone(
             message = f"Played Morse at `{wpm} WPM` (`{duration:.1f}s`): `{preview}`"
 
     await ctx.respond(message, flags=xq.MessageFlag.EPHEMERAL)
+
+
+def _discord_safe(text: str) -> str:
+    """Neutralise formatting and mentions in transcribed text."""
+    cleaned = " ".join(text.split())
+    return cleaned.replace("`", "").replace("@", "@\u200b")
+
+
+@client.include
+@arc.slash_command("transcribe", "Transcribe speech in the voice channel (local Whisper).")
+async def transcribe(
+    ctx: arc.GatewayContext, seconds: arc.Option[float, arc.FloatParams("How long to listen", min=3.0, max=30.0)] = 8.0
+) -> None:
+    """Capture participants and transcribe them locally.
+
+    Only use this with the consent of everyone in the channel.
+    """
+    guild_id = ctx.guild_id
+    connection = bot.voice.connections.get(guild_id) if guild_id is not None else None
+    if connection is None:
+        await ctx.respond("Use `/join` first.", flags=xq.MessageFlag.EPHEMERAL)
+        return
+
+    if not opus_available():
+        await ctx.respond(
+            "libopus is not available, so incoming audio cannot be decoded.", flags=xq.MessageFlag.EPHEMERAL
+        )
+        return
+
+    if not stt.faster_whisper_available():
+        await ctx.respond(
+            "faster-whisper is not installed. Run `pip install faster-whisper` in the bot's "
+            "environment and restart it.",
+            flags=xq.MessageFlag.EPHEMERAL,
+        )
+        return
+
+    queue: asyncio.Queue[stt.Utterance] = asyncio.Queue()
+    collector = stt.SegmentCollector(queue)
+    connection.add_audio_sink(collector)
+    await ctx.defer()
+    try:
+        await asyncio.sleep(seconds)
+    finally:
+        connection.remove_audio_sink(collector)
+        collector.flush()
+
+    utterances: list[stt.Utterance] = []
+    while not queue.empty():
+        utterances.append(queue.get_nowait())
+
+    if not utterances:
+        await ctx.respond(
+            f"No speech detected in `{seconds:.1f}s`. Speak while the command is running.",
+            flags=xq.MessageFlag.EPHEMERAL,
+        )
+        return
+
+    transcriber = stt.get_transcriber(
+        model_name=WHISPER_MODEL, device=WHISPER_DEVICE, compute_type=WHISPER_COMPUTE_TYPE, language=WHISPER_LANGUAGE
+    )
+    await asyncio.to_thread(transcriber.warm_up)
+
+    lines: list[str] = []
+    for user_id, pcm in utterances:
+        text = await asyncio.to_thread(transcriber.transcribe, pcm)
+        if text:
+            lines.append(f"<@{user_id}>: {_discord_safe(text)}")
+
+    if not lines:
+        await ctx.respond("Speech was detected but nothing could be transcribed.", flags=xq.MessageFlag.EPHEMERAL)
+        return
+
+    body = "\n".join(lines)
+    if len(body) > 1900:
+        body = body[:1897] + "..."
+    await ctx.respond(body, flags=xq.MessageFlag.EPHEMERAL)
 
 
 class _LevelSink(AudioSink):
