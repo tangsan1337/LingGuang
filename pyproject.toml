@@ -63,9 +63,9 @@ docs = [
     "mkdocs-material==9.8.2",
     "mkdocstrings[python]==1.0.8",
     "griffe-inherited-docstrings==1.1.4",
-    "mkdocs-gen-files==0.6.1",
     "mkdocs-literate-nav==0.6.3",
     "mkdocs-minify-plugin==0.8.0",
+    "mkdocs-static-i18n==1.3.1",
 ]
 
 [project.urls]
@@ -86,9 +86,9 @@ mkdocs = [
     "mkdocs-material==9.8.2",
     "mkdocstrings[python]==1.0.8",
     "griffe-inherited-docstrings==1.1.4",
-    "mkdocs-gen-files==0.6.1",
     "mkdocs-literate-nav==0.6.3",
     "mkdocs-minify-plugin==0.8.0",
+    "mkdocs-static-i18n==1.3.1",
 ]
 pyright = ["pyright==1.1.414", { include-group = "types" }]
 pytest = [

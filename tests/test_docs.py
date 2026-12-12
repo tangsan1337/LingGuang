@@ -16,6 +16,10 @@ _NAV_PAGE_RE = re.compile(r"[\w./-]+\.md")
 
 _EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "tel:")
 
+# Every hand-written page is translated into these locales; the generated API
+# reference is English-only because it is rendered from docstrings.
+LOCALES: tuple[str, ...] = ("ru", "zh")
+
 
 def _load_ref_pages() -> t.Any:
     spec = importlib.util.spec_from_file_location("_xuanqiao_ref_pages", ROOT / "tools" / "ref_pages.py")
@@ -27,6 +31,29 @@ def _load_ref_pages() -> t.Any:
 
 def _markdown_pages() -> list[Path]:
     return sorted(DOCS.rglob("*.md"))
+
+
+def _locale_page(page: Path, locale: str) -> Path:
+    return page.with_name(f"{page.name.removesuffix('.md')}.{locale}.md")
+
+
+def _strip_locale(page: Path) -> Path:
+    """Map ``index.ru.md`` back to ``index.md``."""
+    for locale in LOCALES:
+        suffix = f".{locale}.md"
+
+        if page.name.endswith(suffix):
+            return page.with_name(f"{page.name.removesuffix(suffix)}.md")
+
+    return page
+
+
+def _default_pages() -> list[Path]:
+    return sorted(
+        page
+        for page in _markdown_pages()
+        if _strip_locale(page) == page and _REFERENCE_DIR not in page.resolve().parents
+    )
 
 
 def _broken_links(path: Path) -> list[str]:
@@ -83,10 +110,40 @@ def test_every_page_is_in_the_nav() -> None:
 
     unlisted = sorted(
         page.relative_to(DOCS).as_posix()
-        for page in _markdown_pages()
+        for page in _default_pages()
         if page.relative_to(DOCS).as_posix() not in referenced
     )
     assert not unlisted, f"pages missing from the mkdocs nav: {unlisted}"
+
+
+def test_every_page_is_translated() -> None:
+    missing = sorted(
+        f"{page.relative_to(DOCS).as_posix()} -> .{locale}.md"
+        for page in _default_pages()
+        for locale in LOCALES
+        if not _locale_page(page, locale).is_file()
+    )
+    assert not missing, f"pages missing a translation: {missing}"
+
+
+def test_translations_have_a_default_page() -> None:
+    orphans = sorted(
+        page.relative_to(DOCS).as_posix()
+        for page in _markdown_pages()
+        if _strip_locale(page) != page and not _strip_locale(page).is_file()
+    )
+    assert not orphans, f"translations without an English page: {orphans}"
+
+
+@pytest.mark.parametrize("locale", LOCALES)
+@pytest.mark.parametrize("page", _default_pages(), ids=lambda page: page.relative_to(ROOT).as_posix())
+def test_translation_keeps_code_blocks(page: Path, locale: str) -> None:
+    translation = _locale_page(page, locale)
+    source_blocks = _FENCE_RE.findall(page.read_text(encoding="utf-8"))
+    translated_blocks = _FENCE_RE.findall(translation.read_text(encoding="utf-8"))
+
+    assert len(translated_blocks) == len(source_blocks), f"{translation.relative_to(ROOT)}: code block count differs"
+    assert translated_blocks == source_blocks, f"{translation.relative_to(ROOT)}: code blocks were modified"
 
 
 def test_generated_reference_pages_are_unique() -> None:

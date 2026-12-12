@@ -38,11 +38,6 @@ markdown_extensions:
       permalink: true
 plugins:
   - search
-  - gen-files:
-      scripts:
-        - tools/gen_ref_pages.py
-  - literate-nav:
-      nav_file: SUMMARY.md
   - mkdocstrings:
       handlers:
         python:
@@ -62,6 +57,83 @@ plugins:
             show_symbol_type_heading: true
             show_symbol_type_toc: true
             signature_crossrefs: true
+  - i18n:
+      docs_structure: suffix
+      # The API reference is generated from English docstrings only, so pages
+      # without a translation are simply absent from the localized sites instead
+      # of being duplicated under /ru/ and /zh/.
+      fallback_to_default: false
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: ru
+          name: Русский
+          build: true
+          site_description: Современный строго типизированный асинхронный фреймворк для Discord на Python
+          nav:
+            - Главная: index.md
+            - Архитектура: architecture/overview.md
+            - API: api/index.md
+            - Справочник API (English): https://tangsan1337.github.io/XuanQiao/reference/
+            - Компоненты: components/index.md
+            - REST: rest/index.md
+            - Кэш: cache/index.md
+            - Лимиты запросов: rate-limits/index.md
+            - Сервер взаимодействий: interactions/server.md
+            - Шлюз:
+                - Обзор: gateway/index.md
+                - Голосовой шлюз: gateway/voice.md
+            - Команды: commands/index.md
+            - Голос:
+                - Обзор: voice/index.md
+                - DAVE: voice/dave.md
+                - Аудиодвижок: voice/audio.md
+                - Диагностика: voice/troubleshooting.md
+            - Разработка:
+                - Установка: development/setup.md
+                - Тестирование: development/testing.md
+                - Горячая перезагрузка: development/hot-reload.md
+                - CLI: development/cli.md
+            - Совместимость: compatibility/index.md
+            - Аудит: audit/official-api-audit.md
+            - Контакты: contact.md
+        - locale: zh
+          name: 中文
+          build: true
+          site_description: 现代、严格类型化、异步优先的 Python Discord 框架
+          nav:
+            - 首页: index.md
+            - 架构: architecture/overview.md
+            - API: api/index.md
+            - API 参考（English）: https://tangsan1337.github.io/XuanQiao/reference/
+            - 组件: components/index.md
+            - REST: rest/index.md
+            - 缓存: cache/index.md
+            - 速率限制: rate-limits/index.md
+            - 交互服务器: interactions/server.md
+            - 网关:
+                - 概览: gateway/index.md
+                - 语音网关: gateway/voice.md
+            - 命令: commands/index.md
+            - 语音:
+                - 概览: voice/index.md
+                - DAVE: voice/dave.md
+                - 音频引擎: voice/audio.md
+                - 故障排查: voice/troubleshooting.md
+            - 开发:
+                - 环境配置: development/setup.md
+                - 测试: development/testing.md
+                - 热重载: development/hot-reload.md
+                - CLI: development/cli.md
+            - 兼容性: compatibility/index.md
+            - 审计: audit/official-api-audit.md
+            - 联系方式: contact.md
+  - literate-nav:
+      nav_file: SUMMARY.md
 nav:
   - Home: index.md
   - Architecture: architecture/overview.md
@@ -90,6 +162,16 @@ nav:
   - Audit: audit/official-api-audit.md
   - Contact: contact.md
 extra:
+  alternate:
+    - name: English
+      link: https://tangsan1337.github.io/XuanQiao/
+      lang: en
+    - name: Русский
+      link: https://tangsan1337.github.io/XuanQiao/ru/
+      lang: ru
+    - name: 中文
+      link: https://tangsan1337.github.io/XuanQiao/zh/
+      lang: zh
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/tangsan1337

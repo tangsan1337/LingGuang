@@ -21,7 +21,10 @@ bot.run()
 ```
 
 Full documentation, including the generated API reference, lives at
-<https://tangsan1337.github.io/XuanQiao/>.
+<https://tangsan1337.github.io/XuanQiao/> and is available in
+[English](https://tangsan1337.github.io/XuanQiao/),
+[Русский](https://tangsan1337.github.io/XuanQiao/ru/) and
+[中文](https://tangsan1337.github.io/XuanQiao/zh/).
 
 ## Author and maintainer
 

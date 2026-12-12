@@ -45,4 +45,5 @@ Thumbs.db
 
 # MkDocs output
 /site/
+/docs/reference/
 

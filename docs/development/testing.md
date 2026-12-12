@@ -37,7 +37,9 @@ python -m pytest tests/test_docs.py tests/test_snippets.py -q
 `tests/test_docs.py` verifies that every relative link in `README.md` and `docs/`
 resolves, that links into the generated API reference point at a real module, that
 `mkdocs.yml` only references existing pages, and that every page is listed in the
-navigation.
+navigation. It also checks that every English page has a `*.ru.md` and `*.zh.md`
+translation, and that translations keep their code blocks byte-for-byte identical to the
+English source.
 
 `tests/test_snippets.py` compiles every `python` code block in the README and `docs/`, so
 a broken example fails the suite instead of the site. Top-level `await` is accepted by
