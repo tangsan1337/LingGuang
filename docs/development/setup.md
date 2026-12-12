@@ -31,13 +31,12 @@ The `dev` extra installs `watchfiles` for hot reload. Run the CLI with
 `--strict` turns broken internal links, unknown pages and missing navigation entries into
 errors. `tests/test_docs.py` checks the same links without building the site.
 
-The API reference under `docs/reference/` is written by `tools/gen_ref_pages.py` from the
-`on_pre_build` hook in `tools/docs_hooks.py` (the generated files are gitignored and only
-rewritten when a module changes); the module list comes from `tools/ref_pages.py` and
-updates automatically when a public module is added. `mkdocs-literate-nav` turns the
-generated `SUMMARY.md` into the navigation section, and `mkdocstrings` renders the
-docstrings. `tools/docs_hooks.py` only silences cross-reference warnings from inherited
-docstrings.
+The API reference under `docs/reference/` is committed with the rest of the documentation:
+one short `mkdocstrings` directive per public module. `mkdocs-literate-nav` turns
+`docs/reference/SUMMARY.md` into the navigation section and `mkdocstrings` renders the
+docstrings. When a public module is added, add `reference/<group>/<name>.md` and list it in
+`SUMMARY.md`. The root `docs_hooks.py` only silences cross-reference warnings from
+inherited docstrings.
 
 The site is built in three languages with `mkdocs-static-i18n`: English at `/`, Russian at
 `/ru/` and Simplified Chinese at `/zh/`. A translation is a file next to the English page
@@ -82,7 +81,6 @@ xuanqiao/voice/    voice subsystem
 testbot/            local-only integration bot (gitignored)
 examples/           runnable examples
 tests/              unit tests
-tools/              one-off migration scripts
 docs/               documentation
 ```
 
@@ -105,11 +103,6 @@ docs/               documentation
    intent filter.
 4. Export the class from `xuanqiao/events/__init__.py` (and the top-level package).
 5. Add tests and update the coverage matrix.
-
-## Migration script
-
-`tools/bootstrap_rename.py` documents the mechanical Hikari/Arc → XuanQiao rename. It
-is not part of the runtime and does not need to be run again.
 
 ## Project maintainer
 

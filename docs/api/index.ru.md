@@ -99,16 +99,17 @@ import xuanqiao.arc as arc
 
 ## Сгенерированный справочник модулей
 
-`docs/reference/` генерируется во время сборки скриптом `tools/gen_ref_pages.py` из
-публичных модулей пакета: одна страница на модуль, сгруппированная по моделям,
-протоколам API, реализациям, голосу, взаимодействиям и Arc. Каждая страница
-отрисовывается `mkdocstrings` из docstring'ов модуля, поэтому аннотации, сигнатуры и
-docstring'и всегда синхронизированы с кодом.
+`docs/reference/` содержит по странице на каждый публичный модуль, сгруппированной по
+моделям, протоколам API, реализациям, голосу, взаимодействиям и Arc. Каждая страница —
+короткая директива `mkdocstrings`, поэтому аннотации, сигнатуры и docstring'и
+отрисовываются прямо из исходников. Страницы хранятся в репозитории вместе с остальной
+документацией; при добавлении публичного модуля добавьте его страницу и пункт в
+`docs/reference/SUMMARY.md`.
 
 Начните с [`xuanqiao.api.rest`](https://tangsan1337.github.io/XuanQiao/reference/api/rest/),
 [`xuanqiao.channels`](https://tangsan1337.github.io/XuanQiao/reference/channels/) или
-[`xuanqiao.arc.client`](https://tangsan1337.github.io/XuanQiao/reference/arc/client/). Справочник не хранится в
-репозитории; запустите `mkdocs build`, чтобы сгенерировать его.
+[`xuanqiao.arc.client`](https://tangsan1337.github.io/XuanQiao/reference/arc/client/).
+Справочник существует только на английском, потому что собирается из docstring'ов.
 
 ## Сборка документации
 

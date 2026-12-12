@@ -7,7 +7,7 @@
 Установите extra-пакет сервера для проверки подписи Ed25519:
 
 ```bash
-pip install "xuanqiao[server]"
+pip install -e ".[server]"
 ```
 
 ## Запуск REST-бота

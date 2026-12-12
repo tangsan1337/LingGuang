@@ -5,7 +5,7 @@
 Discord требует DAVE. Установите бэкенд:
 
 ```bash
-pip install "xuanqiao[voice]"          # installs davey
+pip install -e ".[voice]"          # installs davey
 # or
 export LIBDAVE_PATH=/path/to/libdave.so
 ```

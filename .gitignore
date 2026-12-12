@@ -37,13 +37,13 @@ Thumbs.db
 .env
 *.local.toml
 
-# Local integration bot (not distributed)
+# Local integration bot and maintenance scripts (not distributed)
 /testbot/
+/tools/
 
 # Logs
 *.log
 
 # MkDocs output
 /site/
-/docs/reference/
 

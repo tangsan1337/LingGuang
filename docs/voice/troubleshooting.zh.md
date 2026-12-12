@@ -5,7 +5,7 @@
 Discord 要求使用 DAVE。请安装一个后端：
 
 ```bash
-pip install "xuanqiao[voice]"          # installs davey
+pip install -e ".[voice]"          # installs davey
 # or
 export LIBDAVE_PATH=/path/to/libdave.so
 ```

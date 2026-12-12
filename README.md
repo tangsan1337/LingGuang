@@ -61,18 +61,28 @@ Full documentation, including the generated API reference, lives at
 
 ## Installation
 
+XuanQiao is not published on PyPI. Install it from the repository:
+
 ```bash
-pip install xuanqiao
+git clone https://github.com/tangsan1337/XuanQiao.git
+cd XuanQiao
+python -m pip install -e ".[voice]"
 ```
 
-Optional extras:
+Extras are selected on the same command line:
 
 ```bash
-pip install "xuanqiao[speedups]"   # orjson, ciso8601, zstd, aiohttp speedups
-pip install "xuanqiao[voice]"      # PyNaCl, cryptography, davey, opus bindings
-pip install "xuanqiao[server]"     # PyNaCl for the interaction server
-pip install "xuanqiao[cron]"       # croniter for cron schedules
-pip install "xuanqiao[dev]"        # watchfiles for hot reload in development
+python -m pip install -e ".[speedups]"   # orjson, ciso8601, zstd, aiohttp speedups
+python -m pip install -e ".[voice]"      # PyNaCl, cryptography, davey, opus bindings
+python -m pip install -e ".[server]"     # PyNaCl for the interaction server
+python -m pip install -e ".[cron]"       # croniter for cron schedules
+python -m pip install -e ".[dev]"        # watchfiles for hot reload in development
+```
+
+For a non-editable install straight from git:
+
+```bash
+python -m pip install "xuanqiao[voice] @ git+https://github.com/tangsan1337/XuanQiao.git"
 ```
 
 libopus is a native dependency for PCM playback and receiving. Install it through your

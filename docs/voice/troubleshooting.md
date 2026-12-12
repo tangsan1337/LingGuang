@@ -5,7 +5,7 @@
 Discord requires DAVE. Install a backend:
 
 ```bash
-pip install "xuanqiao[voice]"          # installs davey
+pip install -e ".[voice]"          # installs davey
 # or
 export LIBDAVE_PATH=/path/to/libdave.so
 ```

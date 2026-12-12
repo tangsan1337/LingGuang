@@ -44,7 +44,8 @@ XuanQiao 不实现任何密码学原语；所有操作都委托给 libdave。
 ### davey
 
 基于 OpenMLS 的持续维护的 Rust 实现，以 wheel 形式分发，支持 Windows、macOS 和 Linux
-上的 CPython 3.8–3.15。通过 `pip install xuanqiao[voice]` 安装。
+上的 CPython 3.8–3.15。它包含在 XuanQiao 的 `voice` extra 中
+（在仓库中执行 `pip install -e ".[voice]"`）。
 
 选择：
 

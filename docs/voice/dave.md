@@ -49,7 +49,8 @@ libdave.
 ### davey
 
 A maintained Rust implementation built on OpenMLS, distributed as wheels for CPython
-3.8–3.15 on Windows, macOS and Linux. Install it through `pip install xuanqiao[voice]`.
+3.8–3.15 on Windows, macOS and Linux. It ships with XuanQiao's `voice` extra
+(`pip install -e ".[voice]"` from the repository).
 
 Selection:
 

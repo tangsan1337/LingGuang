@@ -1,0 +1,3 @@
+# `xuanqiao.capabilities`
+
+::: xuanqiao.capabilities

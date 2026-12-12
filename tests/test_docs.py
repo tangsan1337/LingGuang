@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import importlib.util
 import re
-import typing as t
 from pathlib import Path
 
 import pytest
@@ -13,6 +11,8 @@ DOCS = ROOT / "docs"
 _FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 _LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*([^)\s]+)")
 _NAV_PAGE_RE = re.compile(r"[\w./-]+\.md")
+_SUMMARY_LINK_RE = re.compile(r"\]\(([^)]+\.md)\)")
+_MODULE_HEADING_RE = re.compile(r"^# `([\w.]+)`$", re.MULTILINE)
 
 _EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "tel:")
 
@@ -20,13 +20,11 @@ _EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "tel:")
 # reference is English-only because it is rendered from docstrings.
 LOCALES: tuple[str, ...] = ("ru", "zh")
 
+_REFERENCE_DIR = (DOCS / "reference").resolve()
 
-def _load_ref_pages() -> t.Any:
-    spec = importlib.util.spec_from_file_location("_xuanqiao_ref_pages", ROOT / "tools" / "ref_pages.py")
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+
+def _reference_pages() -> set[Path]:
+    return {page.resolve() for page in (DOCS / "reference").rglob("*.md") if page.name != "SUMMARY.md"}
 
 
 def _markdown_pages() -> list[Path]:
@@ -71,7 +69,7 @@ def _broken_links(path: Path) -> list[str]:
         resolved = (path.parent / target.split("#", 1)[0]).resolve()
 
         if _REFERENCE_DIR in resolved.parents:
-            if resolved not in _GENERATED_PAGES:
+            if resolved not in _reference_pages():
                 broken.append(f"{target} (unknown generated page)")
 
             continue
@@ -80,11 +78,6 @@ def _broken_links(path: Path) -> list[str]:
             broken.append(target)
 
     return broken
-
-
-_REF_PAGES = _load_ref_pages()
-_REFERENCE_DIR = (DOCS / "reference").resolve()
-_GENERATED_PAGES: set[Path] = {(DOCS / page).resolve() for _, page in _REF_PAGES.iter_pages()}
 
 
 @pytest.mark.parametrize("page", _markdown_pages(), ids=lambda page: page.relative_to(ROOT).as_posix())
@@ -146,15 +139,28 @@ def test_translation_keeps_code_blocks(page: Path, locale: str) -> None:
     assert translated_blocks == source_blocks, f"{translation.relative_to(ROOT)}: code blocks were modified"
 
 
-def test_generated_reference_pages_are_unique() -> None:
-    pages = [page for _, page in _REF_PAGES.iter_pages()]
+def test_reference_summary_lists_every_page() -> None:
+    summary = (DOCS / "reference" / "SUMMARY.md").read_text(encoding="utf-8")
+    listed = {(DOCS / "reference" / target).resolve() for target in _SUMMARY_LINK_RE.findall(summary)}
+    pages = _reference_pages()
 
-    assert len(pages) == len(set(pages))
-    assert pages, "no reference pages were generated"
+    assert pages, "the generated API reference is empty"
+    assert not pages - listed, (
+        "reference pages missing from SUMMARY.md: "
+        f"{sorted(page.relative_to(DOCS).as_posix() for page in pages - listed)}"
+    )
+    assert not listed - pages, (
+        f"SUMMARY.md links to missing pages: {sorted(page.relative_to(DOCS).as_posix() for page in listed - pages)}"
+    )
 
 
-def test_every_generated_module_exists() -> None:
-    missing = sorted(module for module, _ in _REF_PAGES.iter_pages() if not _module_file(module).is_file())
+def test_reference_pages_point_at_existing_modules() -> None:
+    missing = sorted(
+        module
+        for page in _reference_pages()
+        for module in _MODULE_HEADING_RE.findall(page.read_text(encoding="utf-8"))
+        if not _module_file(module).is_file()
+    )
     assert not missing, f"reference pages point at missing modules: {missing}"
 
 

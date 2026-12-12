@@ -1,0 +1,3 @@
+# `xuanqiao.embeds`
+
+::: xuanqiao.embeds

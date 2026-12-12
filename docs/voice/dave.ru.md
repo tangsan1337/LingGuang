@@ -48,8 +48,8 @@ libdave.
 ### davey
 
 Поддерживаемая реализация на Rust на основе OpenMLS, распространяемая в виде wheel-пакетов
-для CPython 3.8–3.15 на Windows, macOS и Linux. Устанавливается командой
-`pip install xuanqiao[voice]`.
+для CPython 3.8–3.15 на Windows, macOS и Linux. Он входит в extra-пакет `voice`
+(`pip install -e ".[voice]"` из репозитория).
 
 Выбор:
 

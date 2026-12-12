@@ -238,10 +238,10 @@ class CronLoop(_LoopBase[P]):
     """A simple interval loop that runs a coroutine at a specified interval.
 
     !!! warning
-        To use this loop, you must install arc with the `cron` extra.
+        To use this loop, you must install the optional `croniter` dependency.
 
         ```sh
-        pip install xuanqiao-arc[cron]
+        pip install croniter
         ```
 
     Parameters
@@ -363,10 +363,10 @@ def cron_loop(
     """Decorator to create a [`CronLoop`][xuanqiao.arc.utils.loops.CronLoop] out of a coroutine function.
 
     !!! warning
-        To use this loop, you must install arc with the `cron` extra.
+        To use this loop, you must install the optional `croniter` dependency.
 
         ```sh
-        pip install xuanqiao-arc[cron]
+        pip install croniter
         ```
 
     Parameters

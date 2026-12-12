@@ -93,14 +93,15 @@ import xuanqiao.arc as arc
 
 ## 自动生成的模块参考
 
-`docs/reference/` 在构建时由 `tools/gen_ref_pages.py` 从包的公共模块生成：每个模块
-一页，并按模型、API 协议、实现、语音、交互和 Arc 分组。每页由 `mkdocstrings`
-根据模块 docstring 渲染，因此类型注解、签名与 docstring 始终与代码保持一致。
+`docs/reference/` 为每个公共模块保留一页，并按模型、API 协议、实现、语音、交互和 Arc
+分组。每页都是一行简短的 `mkdocstrings` 指令，因此类型注解、签名与 docstring 都直接
+从源码渲染。这些页面与其他文档一起提交在仓库中；添加公共模块时，请添加对应页面并在
+`docs/reference/SUMMARY.md` 中登记。
 
 可以从 [`xuanqiao.api.rest`](https://tangsan1337.github.io/XuanQiao/reference/api/rest/)、
 [`xuanqiao.channels`](https://tangsan1337.github.io/XuanQiao/reference/channels/) 或
-[`xuanqiao.arc.client`](https://tangsan1337.github.io/XuanQiao/reference/arc/client/) 开始阅读。该参考并未提交到仓库；
-运行 `mkdocs build` 即可生成。
+[`xuanqiao.arc.client`](https://tangsan1337.github.io/XuanQiao/reference/arc/client/) 开始阅读。
+该参考只有英文版，因为它由 docstring 渲染而成。
 
 ## 构建文档
 

@@ -1,7 +1,7 @@
 line-length = 120
 target-version = "py311"
 # Vendored projects keep their upstream formatting to minimise the diff.
-exclude = ["xuanqiao/arc", "xuanqiao/alluka", "tests/arc", "tools/bootstrap_rename.py"]
+exclude = ["xuanqiao/arc", "xuanqiao/alluka", "tests/arc"]
 
 [format]
 docstring-code-format = true
@@ -63,11 +63,6 @@ ignore = [
     "BLE001",   # Native/backend boundaries catch broad exceptions and log or fail closed
     "FBT001",   # Protocol flags (speaking, passthrough) are positional by design
     "PLC0415",  # Optional native backends are imported lazily to keep base installs light
-]
-"tools/**/*.py" = [
-    "D",      # Docstrings rules
-    "INP001", # File is part of an implicit namespace
-    "T201",   # Print used
 ]
 
 [lint.isort]

@@ -199,7 +199,7 @@ class _AesGcmCipher:
         except ImportError as exc:  # pragma: no cover - depends on environment
             msg = (
                 "aead_aes256_gcm_rtpsize requires the 'cryptography' package. "
-                "Install it with `pip install xuanqiao[voice]`."
+                "Install it with `pip install cryptography`."
             )
             raise errors.EncryptionError(msg) from exc
 
@@ -219,10 +219,7 @@ class _XChaChaCipher:
         try:
             from nacl.secret import Aead
         except ImportError as exc:  # pragma: no cover - depends on environment
-            msg = (
-                "aead_xchacha20_poly1305_rtpsize requires the 'pynacl' package. "
-                "Install it with `pip install xuanqiao[voice]`."
-            )
+            msg = "aead_xchacha20_poly1305_rtpsize requires the 'pynacl' package. Install it with `pip install pynacl`."
             raise errors.EncryptionError(msg) from exc
 
         self._cipher: Aead = Aead(key)

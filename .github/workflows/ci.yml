@@ -19,8 +19,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install -U pip ruff
-      - run: ruff check xuanqiao tests examples tools
-      - run: ruff format --check xuanqiao tests examples tools
+      - run: ruff check xuanqiao tests examples docs_hooks.py
+      - run: ruff format --check xuanqiao tests examples docs_hooks.py
 
   typecheck:
     runs-on: ubuntu-latest

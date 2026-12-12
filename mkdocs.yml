@@ -7,7 +7,7 @@ repo_url: https://github.com/tangsan1337/XuanQiao
 repo_name: tangsan1337/XuanQiao
 docs_dir: docs
 hooks:
-  - tools/docs_hooks.py
+  - docs_hooks.py
 theme:
   name: material
   language: en

@@ -379,7 +379,7 @@ def enable_hot_reload(
     ```
     """
     if importlib.util.find_spec("watchfiles") is None:
-        msg = 'Hot reload requires the optional `watchfiles` dependency. Install it with: pip install "xuanqiao[dev]"'
+        msg = "Hot reload requires the optional `watchfiles` dependency. Install it with: pip install watchfiles"
         raise RuntimeError(msg)
 
     watched = tuple(Path(path) for path in paths) or (Path.cwd() / "extensions",)

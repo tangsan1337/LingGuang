@@ -12,7 +12,7 @@ XuanQiao умеет перезагружать расширения Arc, пок�
 ## Установка
 
 ```bash
-pip install "xuanqiao[dev]"
+pip install -e ".[dev]"
 ```
 
 Дополнение устанавливает [`watchfiles`](https://github.com/samuelcolvin/watchfiles) —
@@ -230,7 +230,7 @@ await client.resync_commands(guild=123456789012345678)
 
 | Симптом | Причина |
 | --- | --- |
-| `RuntimeError` с упоминанием `watchfiles` | Установите дополнение: `pip install "xuanqiao[dev]"`. |
+| `RuntimeError` с упоминанием `watchfiles` | Установите дополнение: `pip install -e ".[dev]"`. |
 | `RuntimeError` с упоминанием отсутствующего пути | Элемент `paths` или каталог `--extensions` задан неверно. |
 | Сохранение ничего не делает | Файл находится вне отслеживаемых каталогов, вне рабочего каталога, не является `.py`-файлом или лежит в игнорируемом каталоге. |
 | Сохранение ничего не делает на сетевом диске, в Docker или WSL | Уведомления ОС не доставляются; передайте `--poll` или `force_polling=True`. |

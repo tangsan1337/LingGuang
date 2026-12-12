@@ -7,7 +7,7 @@ XuanQiao (玄桥) 提供了基于 `aiohttp` 的实现，它会校验每个请求
 安装 server extra 以进行 Ed25519 签名校验：
 
 ```bash
-pip install "xuanqiao[server]"
+pip install -e ".[server]"
 ```
 
 ## 启动 REST 机器人

@@ -97,16 +97,16 @@ See [Hot reload](../development/hot-reload.md) and the
 
 ## Generated module reference
 
-`docs/reference/` is generated at build time by `tools/gen_ref_pages.py` from the public
-modules of the package: one page per module, grouped into models, API protocols,
-implementations, voice, interactions and Arc. Each page is rendered by `mkdocstrings` from
-the module docstrings, so annotations, signatures and docstrings are always in sync with
-the code.
+`docs/reference/` contains one page per public module, grouped into models, API protocols,
+implementations, voice, interactions and Arc. Each page is a short `mkdocstrings`
+directive, so annotations, signatures and docstrings are rendered straight from the
+source. The pages are committed with the rest of the documentation; when a public module
+is added, add its page and list it in `docs/reference/SUMMARY.md`.
 
 Start with [`xuanqiao.api.rest`](../reference/api/rest.md),
 [`xuanqiao.channels`](../reference/channels.md) or
-[`xuanqiao.arc.client`](../reference/arc/client.md). The reference is not committed; run
-`mkdocs build` to generate it.
+[`xuanqiao.arc.client`](../reference/arc/client.md). The reference is English-only
+because it is rendered from docstrings.
 
 ## Building the docs
 

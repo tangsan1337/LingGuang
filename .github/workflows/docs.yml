@@ -7,9 +7,7 @@ on:
       - "docs/**"
       - "xuanqiao/**"
       - "mkdocs.yml"
-      - "tools/docs_hooks.py"
-      - "tools/gen_ref_pages.py"
-      - "tools/ref_pages.py"
+      - "docs_hooks.py"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 

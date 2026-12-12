@@ -12,7 +12,7 @@ reloaded in-process; `xuanqiao dev` restarts the whole process instead.
 ## Install
 
 ```bash
-pip install "xuanqiao[dev]"
+pip install -e ".[dev]"
 ```
 
 The extra installs [`watchfiles`](https://github.com/samuelcolvin/watchfiles), the only
@@ -221,7 +221,7 @@ so one broken extension does not stop the watcher.
 
 | Symptom | Cause |
 | --- | --- |
-| `RuntimeError` mentioning `watchfiles` | Install the extra: `pip install "xuanqiao[dev]"`. |
+| `RuntimeError` mentioning `watchfiles` | Install the extra: `pip install -e ".[dev]"`. |
 | `RuntimeError` mentioning a missing path | A `paths` entry or an `--extensions` directory is wrong. |
 | Saving does nothing | The file is outside the watched directories, outside the working directory, not a `.py` file, or in an ignored directory. |
 | Saving does nothing on a network drive, in Docker or WSL | OS notifications are not delivered; pass `--poll` or `force_polling=True`. |

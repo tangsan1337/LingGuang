@@ -1,0 +1,3 @@
+# `xuanqiao.soundboard`
+
+::: xuanqiao.soundboard

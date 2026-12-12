@@ -15,7 +15,7 @@ platform are restricted by Discord's policies.
 | Gateway | v10 |
 | Voice Gateway | v8 |
 | DAVE | v1 |
-| Reproduce | `python tools/audit_official_api.py --docs-root <path-to-discord-api-docs>` |
+| Reproduce | Compare `xuanqiao/internal/routes.py` and the `on_*` handlers in `impl/event_manager.py` with the sources above |
 
 The source of truth is the official documentation repository. Third-party comparison
 tables are not used for status decisions.

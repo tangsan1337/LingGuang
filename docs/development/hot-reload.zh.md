@@ -10,7 +10,7 @@ XuanQiao 可以在机器人运行时重新加载 Arc 扩展。网关连接、缓
 ## 安装
 
 ```bash
-pip install "xuanqiao[dev]"
+pip install -e ".[dev]"
 ```
 
 该扩展会安装 [`watchfiles`](https://github.com/samuelcolvin/watchfiles)，这是唯一的额外
@@ -203,7 +203,7 @@ await client.resync_commands(guild=123456789012345678)
 
 | 症状 | 原因 |
 | --- | --- |
-| 提到 `watchfiles` 的 `RuntimeError` | 安装该扩展：`pip install "xuanqiao[dev]"`。 |
+| 提到 `watchfiles` 的 `RuntimeError` | 安装该扩展：`pip install -e ".[dev]"`。 |
 | 提到缺失路径的 `RuntimeError` | `paths` 条目或 `--extensions` 目录有误。 |
 | 保存没有任何效果 | 文件位于被监视目录之外、工作目录之外、不是 `.py` 文件，或位于被忽略的目录中。 |
 | 在网络驱动器、Docker 或 WSL 中保存没有任何效果 | 操作系统通知未能送达；传入 `--poll` 或 `force_polling=True`。 |

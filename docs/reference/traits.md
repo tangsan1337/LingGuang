@@ -1,0 +1,3 @@
+# `xuanqiao.traits`
+
+::: xuanqiao.traits

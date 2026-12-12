@@ -1,0 +1,3 @@
+# `xuanqiao.templates`
+
+::: xuanqiao.templates

@@ -1,0 +1,3 @@
+# `xuanqiao.errors`
+
+::: xuanqiao.errors

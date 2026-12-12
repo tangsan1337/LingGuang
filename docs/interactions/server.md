@@ -7,7 +7,7 @@ request and dispatches it to typed listeners.
 Install the server extra for Ed25519 signature verification:
 
 ```bash
-pip install "xuanqiao[server]"
+pip install -e ".[server]"
 ```
 
 ## Starting a REST bot

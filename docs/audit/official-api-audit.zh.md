@@ -14,7 +14,7 @@
 | 网关 | v10 |
 | 语音网关 | v8 |
 | DAVE | v1 |
-| 复现方式 | `python tools/audit_official_api.py --docs-root <path-to-discord-api-docs>` |
+| 复现方式 | 将 `xuanqiao/internal/routes.py` 中的路由和`impl/event_manager.py` 中的 `on_*` 处理器与上述来源进行对照 |
 
 事实来源是官方文档仓库。第三方对比表不用于判定状态。
 

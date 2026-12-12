@@ -31,11 +31,11 @@ python -m venv .venv
 `--strict` 会把失效的内部链接、未知页面和缺失的导航条目都变为错误。
 `tests/test_docs.py` 在不构建站点的情况下检查同样的链接。
 
-`docs/reference/` 下的 API 参考由 `tools/docs_hooks.py` 中的 `on_pre_build` 钩子调用
-`tools/gen_ref_pages.py` 写入（生成的页面已加入 `.gitignore`，仅在模块变化时重写）；模块
-列表来自 `tools/ref_pages.py`，在添加公开模块时会自动更新。`mkdocs-literate-nav` 把生成的 `SUMMARY.md` 转换为导航
-区段，`mkdocstrings` 负责渲染文档字符串。`tools/docs_hooks.py` 仅用于屏蔽由继承的文档
-字符串产生的交叉引用警告。
+`docs/reference/` 下的 API 参考与其他文档一起提交在仓库中：每个公共模块对应一条简短的
+`mkdocstrings` 指令。`mkdocs-literate-nav` 把 `docs/reference/SUMMARY.md` 转换为导航
+区段，`mkdocstrings` 负责渲染文档字符串。添加公共模块时，请添加
+`reference/<group>/<name>.md` 并在 `SUMMARY.md` 中登记。根目录的 `docs_hooks.py` 仅用于
+屏蔽由继承的文档字符串产生的交叉引用警告。
 
 站点通过 `mkdocs-static-i18n` 以三种语言构建：英语位于 `/`，俄语位于 `/ru/`，简体中文位于
 `/zh/`。翻译就是与英文页面同名、带语言后缀的文件：`rest/index.md` 对应
@@ -77,7 +77,6 @@ xuanqiao/voice/    voice subsystem
 testbot/            local-only integration bot (gitignored)
 examples/           runnable examples
 tests/              unit tests
-tools/              one-off migration scripts
 docs/               documentation
 ```
 
@@ -100,11 +99,6 @@ docs/               documentation
    条件。
 4. 从 `xuanqiao/events/__init__.py`（以及顶层包）导出该类。
 5. 添加测试并更新覆盖矩阵。
-
-## 迁移脚本
-
-`tools/bootstrap_rename.py` 记录了从 Hikari/Arc 到 XuanQiao 的机械式重命名。它不属于
-运行时的一部分，也无需再次运行。
 
 ## 项目维护者
 
