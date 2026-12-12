@@ -9,7 +9,8 @@ XuanQiao (玄桥) is a strictly typed, async-first Discord framework for Python.
 - [Voice gateway](gateway/voice.md) — voice WebSocket v8, heartbeats and DAVE signalling.
 - [Commands](commands/index.md) — slash/message/user commands, options, hooks, plugins.
 - [Voice](voice/index.md) — UDP/RTP, encryption, audio engine and DAVE.
-- [Development](development/setup.md) — local setup, testing and type checking.
+- [Development](development/setup.md) — local setup, testing, type checking and the CLI,
+  including [hot reload](development/hot-reload.md).
 - [Compatibility](compatibility/index.md) — Discord API coverage and known gaps.
 - [Contact](contact.md) — author, maintainer and support channels.
 

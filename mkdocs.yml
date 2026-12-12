@@ -35,6 +35,8 @@ nav:
   - Development:
       - Setup: development/setup.md
       - Testing: development/testing.md
+      - Hot reload: development/hot-reload.md
+      - CLI: development/cli.md
   - Compatibility: compatibility/index.md
   - Audit: audit/official-api-audit.md
   - Contact: contact.md

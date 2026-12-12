@@ -57,6 +57,7 @@ voice = [
     "davey>=0.2.0",
 ]
 cron = ["croniter==6.2.4"]
+dev = ["watchfiles>=1.0"]
 docs = [
     "mkdocs==1.6.1",
     "mkdocs-material==9.8.2",

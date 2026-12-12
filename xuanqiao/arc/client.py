@@ -161,6 +161,7 @@ class GatewayClientBase(Client[GatewayBotT]):
             The callback to call when the event is dispatched.
         """
         self.app.event_manager.subscribe(event_type, callback)  # pyright: ignore reportGeneralTypeIssues
+        self._track_subscription(lambda: self.unsubscribe(event_type, callback))
 
     def unsubscribe(self, event_type: type[EventT], callback: EventCallbackT[EventT]) -> None:
         """Unsubscribe from an event.

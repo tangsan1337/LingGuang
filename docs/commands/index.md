@@ -105,12 +105,35 @@ overrides are available through `arc.InjectorOverridingContext`.
 
 ## Plugins and extensions
 
-Plugins subclass `arc.GatewayPlugin` / `arc.RESTPlugin`; extensions are Python modules
-with `load`/`unload` functions. Both support hot reload:
+Plugins subclass `arc.GatewayPlugin` / `arc.RESTPlugin`. Extensions are Python modules
+with a loader registered by `@arc.loader`; `@arc.unloader` is optional and only needed for
+cleanup that XuanQiao cannot infer:
 
 ```python
-client.load_extension("my_bot.extensions.admin")
+# extensions/admin.py
+from xuanqiao import arc
+
+plugin = arc.GatewayPlugin("admin")
+
+
+@plugin.include
+@arc.slash_command("ban", "Ban a member")
+async def ban(ctx: arc.GatewayContext) -> None: ...
+
+
+@arc.loader
+def load(client: arc.GatewayClient) -> None:
+    client.add_plugin(plugin)
 ```
+
+```python
+client.load_extension("extensions.admin")   # or load_extensions_from("extensions")
+client.reload_extension("extensions.admin") # manual reload
+```
+
+Reloading removes everything the previous loader registered (plugins, commands,
+listeners, subscriptions, type dependencies and tasks), so an unloader is not required.
+See [Hot reload](../development/hot-reload.md) for the file watcher, CLI and limitations.
 
 ## Error handling
 

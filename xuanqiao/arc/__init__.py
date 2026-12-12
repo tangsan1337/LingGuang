@@ -14,6 +14,7 @@ from xuanqiao.alluka import OverridingContext as InjectorOverridingContext
 from xuanqiao.alluka import inject
 from xuanqiao.arc import abc
 from xuanqiao.arc import command
+from xuanqiao.arc import dev
 from xuanqiao.arc import ext
 from xuanqiao.arc import utils
 
@@ -192,6 +193,7 @@ __all__ = (
     "command",
     "custom_concurrency",
     "custom_limiter",
+    "dev",
     "dm_only",
     "ext",
     "global_concurrency",

@@ -59,6 +59,22 @@ import xuanqiao.arc as arc
 
 See [Commands](../commands/index.md).
 
+### Extensions and reloading
+
+- `Client.load_extension(path)` and
+  `Client.load_extensions_from(dir_path, recursive=False)`.
+- `Client.reload_extension(path, *, modules=())` — unload, purge the module and its
+  private helpers from `sys.modules`, import and load again.
+- `Client.unload_extension(path)` — the `@arc.unloader` callback is optional when
+  XuanQiao tracked the extension's registrations.
+- `Client.resync_commands(*, guild=None)` — sync commands globally, or force every
+  command into one guild.
+- `arc.dev.enable_hot_reload(...)` — watch directories and reload extensions; returns an
+  `arc.dev.HotReloadHandle` with `start()`, `stop()` and `wait()`.
+
+See [Hot reload](../development/hot-reload.md) and the
+[CLI](../development/cli.md) for the watcher, flags and limitations.
+
 ## Auto-generated reference
 
 The MkDocs configuration can generate a complete API reference with

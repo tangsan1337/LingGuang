@@ -65,6 +65,7 @@ pip install "xuanqiao[speedups]"   # orjson, ciso8601, zstd, aiohttp speedups
 pip install "xuanqiao[voice]"      # PyNaCl, cryptography, davey, opus bindings
 pip install "xuanqiao[server]"     # PyNaCl for the interaction server
 pip install "xuanqiao[cron]"       # croniter for cron schedules
+pip install "xuanqiao[dev]"        # watchfiles for hot reload in development
 ```
 
 libopus is a native dependency for PCM playback and receiving. Install it through your
@@ -157,6 +158,15 @@ python -m venv .venv
 .venv/Scripts/ruff check xuanqiao tests examples
 .venv/Scripts/pyright
 ```
+
+Hot reload during development:
+
+```bash
+xuanqiao dev bot.py --extensions extensions --guild-id 123456789012345678
+```
+
+See [Hot reload](docs/development/hot-reload.md) for what is reloaded and its limitations.
+The [CLI reference](docs/development/cli.md) lists every `xuanqiao dev` option.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and the checks that
 must pass before a pull request is merged.

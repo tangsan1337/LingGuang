@@ -299,13 +299,20 @@ async def _perform_command_sync(
             commands[existing.type][existing.name]._register_instance(existing, guild_id)
 
 
-async def _sync_commands(client: Client[AppT]) -> None:
+async def _sync_commands(
+    client: Client[AppT],
+    *,
+    force_guild: xuanqiao.Snowflakeish | None = None,
+) -> None:
     """Add, edit, and delete commands to match the client's slash commands.
 
     Parameters
     ----------
     client : Client[AppT]
         The client to sync commands for.
+    force_guild : xuanqiao.Snowflakeish | None
+        If provided, every command is registered in this guild instead of globally.
+        This is useful for development, where guild commands update instantly.
 
     Raises
     ------
@@ -318,7 +325,18 @@ async def _sync_commands(client: Client[AppT]) -> None:
     commands = _get_all_commands(client)
     _process_localizations(client, commands)
 
-    global_commands = commands.pop(None, _get_empty_mapping())
+    if force_guild is not None:
+        guild_id = xuanqiao.Snowflake(force_guild)
+        forced = _get_empty_mapping()
+
+        for mapping in commands.values():
+            for command_type, local_commands in mapping.items():
+                forced[command_type].update(local_commands)
+
+        commands = {guild_id: forced}
+        global_commands = _get_empty_mapping()
+    else:
+        global_commands = commands.pop(None, _get_empty_mapping())
 
     if commands:
         logger.info("Syncing guild commands...")
@@ -327,9 +345,10 @@ async def _sync_commands(client: Client[AppT]) -> None:
             assert guild_id is not None
             await _perform_command_sync(client, command, guild_id)
 
-    logger.info("Syncing global commands...")
+    if force_guild is None:
+        logger.info("Syncing global commands...")
 
-    await _perform_command_sync(client, global_commands)
+        await _perform_command_sync(client, global_commands)
 
     logger.info("Command syncing complete!")
 

@@ -12,10 +12,13 @@
 ```bash
 python -m venv .venv
 .venv/Scripts/python -m pip install -U pip
-.venv/Scripts/python -m pip install -e ".[voice]" pytest pytest-asyncio pytest-timeout pytest-cov pyright ruff
+.venv/Scripts/python -m pip install -e ".[voice,dev]" pytest pytest-asyncio pytest-timeout pytest-cov pyright ruff
 ```
 
 On Linux/macOS use `.venv/bin/python`.
+
+The `dev` extra installs `watchfiles` for hot reload. Run the CLI with
+`python -m xuanqiao`; see [Command line interface](cli.md).
 
 ## Checks
 

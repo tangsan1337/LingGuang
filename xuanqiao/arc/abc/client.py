@@ -27,6 +27,7 @@ from xuanqiao.arc.context import AutodeferMode
 from xuanqiao.arc.context import Context
 from xuanqiao.arc.errors import ExtensionLoadError
 from xuanqiao.arc.errors import ExtensionUnloadError
+from xuanqiao.arc.internal import reload as reload_
 from xuanqiao.arc.internal.sync import _sync_commands
 from xuanqiao.arc.internal.types import AppT
 from xuanqiao.arc.internal.types import BuilderT
@@ -95,6 +96,7 @@ class Client(t.Generic[AppT], abc.ABC):
     """
 
     __slots__: t.Sequence[str] = (
+        "_active_extension",
         "_app",
         "_application",
         "_autosync",
@@ -104,6 +106,7 @@ class Client(t.Generic[AppT], abc.ABC):
         "_custom_locale_provider",
         "_default_enabled_guilds",
         "_error_handler",
+        "_extension_states",
         "_hooks",
         "_injection_hooks",
         "_injector",
@@ -165,6 +168,8 @@ class Client(t.Generic[AppT], abc.ABC):
         self._injector: alluka.abc.Client = injector or alluka.Client()
         self._plugins: dict[str, PluginBase[te.Self]] = {}
         self._loaded_extensions: list[str] = []
+        self._extension_states: dict[str, reload_.ExtensionState] = {}
+        self._active_extension: str | None = None
         self._hooks: list[HookT[te.Self]] = []
         self._post_hooks: list[PostHookT[te.Self]] = []
         self._injection_hooks: list[InjectionHookT[te.Self]] = []
@@ -285,6 +290,68 @@ class Client(t.Generic[AppT], abc.ABC):
         elif isinstance(command, UserCommand):
             self._user_commands.pop(command.name, None)
 
+    def _active_extension_state(self) -> reload_.ExtensionState | None:
+        """Return the state of the extension that is currently being loaded, if any."""
+        if self._active_extension is None:
+            return None
+
+        return self._extension_states.get(self._active_extension)
+
+    def _track_subscription(self, remover: t.Callable[[], None]) -> None:
+        """Record how to remove a subscription made while an extension is loaded."""
+        if (state := self._active_extension_state()) is not None:
+            state.subscriptions.append(remover)
+
+    def _rollback_extension(self, state: reload_.ExtensionState) -> None:
+        """Undo everything recorded in an extension state."""
+        for task in state.tasks:
+            task.cancel()
+
+        for plugin in reversed(state.plugins):
+            with suppress(Exception):
+                if self._plugins.get(plugin.name) is plugin:
+                    plugin._client_remove_hook()
+
+        for command in reversed(state.commands):
+            with suppress(Exception):
+                if command.plugin is None and self._commands[command.command_type].get(command.name) is command:
+                    command._client_remove_hook(self)
+
+        for remover in state.subscriptions:
+            with suppress(Exception):
+                remover()
+
+        for type_, previous in state.dependencies.items():
+            if previous is reload_.MISSING:
+                with suppress(Exception):
+                    self._injector.remove_type_dependency(type_)
+                continue
+
+            self._injector.set_type_dependency(type_, previous)
+
+    def _purge_extension_modules(
+        self,
+        path: str,
+        state: reload_.ExtensionState | None,
+        *,
+        force: t.Iterable[str] = (),
+    ) -> None:
+        """Remove an extension and its private helper modules from `sys.modules`."""
+        names = {name for name in sys.modules if name == path or name.startswith(path + ".")}
+
+        if state is not None:
+            shared = {
+                name for other, other_state in self._extension_states.items() if other != path for name in other_state.modules
+            }
+            names.update(state.modules - shared)
+
+        names.update(force)
+
+        for name in names:
+            reload_.remove_bytecode(name)
+
+        reload_.purge_modules(names)
+
     async def _on_startup(self) -> None:
         """Called when the client is starting up.
         Fetches application, syncs commands, calls user-defined startup.
@@ -383,6 +450,10 @@ class Client(t.Generic[AppT], abc.ABC):
         task = asyncio.create_task(coro)
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
+
+        if (state := self._active_extension_state()) is not None:
+            state.tasks.add(task)
+
         return task
 
     async def wait_until_started(self) -> None:
@@ -657,6 +728,10 @@ class Client(t.Generic[AppT], abc.ABC):
                 existing._client_remove_hook(self)
 
             command._client_include_hook(self)
+
+            if (state := self._active_extension_state()) is not None:
+                state.commands.append(command)
+
             return command
 
         if command is not None:
@@ -738,6 +813,10 @@ class Client(t.Generic[AppT], abc.ABC):
             is_nsfw=is_nsfw,
         )
         group._client_include_hook(self)
+
+        if (state := self._active_extension_state()) is not None:
+            state.commands.append(group)
+
         return group
 
     def add_plugin(self, plugin: PluginBase[te.Self]) -> te.Self:
@@ -754,6 +833,10 @@ class Client(t.Generic[AppT], abc.ABC):
             The client for chaining calls.
         """
         plugin._client_include_hook(self)
+
+        if (state := self._active_extension_state()) is not None:
+            state.plugins.append(plugin)
+
         return self
 
     def remove_plugin(self, plugin: str | PluginBase[te.Self]) -> te.Self:
@@ -1264,6 +1347,7 @@ class Client(t.Generic[AppT], abc.ABC):
         - [`@arc.loader`][xuanqiao.arc.extension.loader]
         - [`Client.load_extensions_from`][xuanqiao.arc.client.Client.load_extensions_from]
         - [`Client.unload_extension`][xuanqiao.arc.client.Client.unload_extension]
+        - [`Client.reload_extension`][xuanqiao.arc.client.Client.reload_extension]
         """
         parents = path.split(".")
         name = parents.pop()
@@ -1273,6 +1357,10 @@ class Client(t.Generic[AppT], abc.ABC):
         if pkg:
             name = "." + name
 
+        if path in self._loaded_extensions:
+            raise ExtensionLoadError(f"Extension '{path}' is already loaded.")
+
+        before = set(sys.modules)
         module = importlib.import_module(path, package=pkg)
 
         loader = getattr(module, "__arc_extension_loader__", None)
@@ -1280,8 +1368,23 @@ class Client(t.Generic[AppT], abc.ABC):
         if loader is None:
             raise ValueError(f"Module '{path}' does not have a loader.")
 
+        state = reload_.ExtensionState()
+        previous = self._active_extension
+        self._extension_states[path] = state
+        self._active_extension = path
+
+        try:
+            loader(self)
+        except BaseException:
+            self._active_extension = previous
+            self._extension_states.pop(path, None)
+            self._rollback_extension(state)
+            reload_.purge_modules({name for name in sys.modules if name == path or name.startswith(path + ".")})
+            raise
+
+        self._active_extension = previous
+        state.modules = reload_.collect_extension_modules(before) | {path}
         self._loaded_extensions.append(path)
-        loader(self)
         logger.info(f"Loaded extension: '{path}'")
 
         return self
@@ -1362,12 +1465,13 @@ class Client(t.Generic[AppT], abc.ABC):
         Raises
         ------
         ExtensionUnloadError
-            If the module does not have an unloader or is not loaded.
+            If the module is not loaded, or if it has no unloader and no tracked state.
 
         See Also
         --------
         - [`Client.load_extension`][xuanqiao.arc.client.Client.load_extension]
         - [`Client.load_extensions_from`][xuanqiao.arc.client.Client.load_extensions_from]
+        - [`Client.reload_extension`][xuanqiao.arc.client.Client.reload_extension]
         """
         parents = path.split(".")
         name = parents.pop()
@@ -1380,20 +1484,90 @@ class Client(t.Generic[AppT], abc.ABC):
         if path not in self._loaded_extensions:
             raise ExtensionUnloadError(f"Extension '{path}' is not loaded.")
 
-        module = importlib.import_module(path, package=pkg)
+        module = sys.modules.get(path) or importlib.import_module(path, package=pkg)
 
         unloader = getattr(module, "__arc_extension_unloader__", None)
+        state = self._extension_states.pop(path, None)
 
-        if unloader is None:
+        if unloader is None and state is None:
             raise ExtensionUnloadError(f"Module '{path}' does not have an unloader.")
 
-        unloader(self)
-        self._loaded_extensions.remove(path)
+        try:
+            if unloader is not None:
+                unloader(self)
+        finally:
+            if state is not None:
+                self._rollback_extension(state)
 
-        if module.__name__ in sys.modules:
-            del sys.modules[module.__name__]
+            self._loaded_extensions.remove(path)
+            self._purge_extension_modules(path, state)
+
+        logger.info(f"Unloaded extension: '{path}'")
 
         return self
+
+    def reload_extension(self, path: str, *, modules: t.Iterable[str] = ()) -> te.Self:
+        """Reload a python module with path `path` as an extension.
+
+        The module is unloaded, purged from `sys.modules` together with its private
+        helper modules, imported again and loaded. Everything the previous load
+        registered (plugins, commands, listeners, type dependencies and tasks) is
+        removed in the process.
+
+        If the new source has a syntax error the old extension is left untouched, since
+        the files are compiled before anything is unloaded.
+
+        Parameters
+        ----------
+        path : str
+            The path to the module to reload. If it is not loaded it is simply loaded.
+        modules : t.Iterable[str]
+            Additional modules to purge before importing, for example a helper module
+            that is shared with another extension. Only modules belonging to this
+            extension are taken into account.
+
+        Returns
+        -------
+        te.Self
+            The client for chaining calls.
+
+        Example
+        --------
+        ```py
+        client.reload_extension("extensions.music")
+        ```
+
+        See Also
+        --------
+        - [`Client.load_extension`][xuanqiao.arc.client.Client.load_extension]
+        - [`Client.unload_extension`][xuanqiao.arc.client.Client.unload_extension]
+        """
+        if path not in self._loaded_extensions:
+            return self.load_extension(path)
+
+        state = self._extension_states.get(path)
+        module_names: set[str] = set(state.modules) if state is not None else set()
+        module_names.add(path)
+
+        # Compile first so a typo does not take the running extension down.
+        for module_name in module_names:
+            module = sys.modules.get(module_name)
+            file = getattr(module, "__file__", None)
+
+            if not file or not file.endswith(".py"):
+                continue
+
+            compile(pathlib.Path(file).read_bytes(), file, "exec")
+
+        forced = {
+            module
+            for module in modules
+            if module == path or module.startswith(path + ".") or (state is not None and module in state.modules)
+        }
+
+        self.unload_extension(path)
+        self._purge_extension_modules(path, state, force=forced)
+        return self.load_extension(path)
 
     def set_type_dependency(self, type_: type[T], instance: T) -> te.Self:
         """Set a type dependency for this client. This can then be injected into all arc callbacks.
@@ -1433,6 +1607,9 @@ class Client(t.Generic[AppT], abc.ABC):
         - [`Client.inject_dependencies`][xuanqiao.arc.client.Client.inject_dependencies]
             A decorator to inject dependencies into arbitrary functions.
         """
+        if (state := self._active_extension_state()) is not None and type_ not in state.dependencies:
+            state.dependencies[type_] = self._injector.get_type_dependency(type_, default=reload_.MISSING)
+
         self._injector.set_type_dependency(type_, instance)
         return self
 
@@ -1526,7 +1703,7 @@ class Client(t.Generic[AppT], abc.ABC):
 
         return decorator
 
-    async def resync_commands(self) -> None:
+    async def resync_commands(self, *, guild: xuanqiao.Snowflakeish | None = None) -> None:
         """Synchronize the commands registered in this client with Discord.
 
         !!! warning
@@ -1534,13 +1711,19 @@ class Client(t.Generic[AppT], abc.ABC):
             The client automatically syncs commands on startup, unless the `autosync` parameter
             is set to `False` when creating the client.
 
+        Parameters
+        ----------
+        guild : xuanqiao.Snowflakeish | None
+            If provided, every command is registered in this guild instead of globally.
+            Guild commands update instantly, which is useful during development.
+
         Raises
         ------
         RuntimeError
             If `Client.application` is `None`.
             This usually only happens if `Client.resync_commands` is called before `Client.on_startup`.
         """
-        await _sync_commands(self)
+        await _sync_commands(self, force_guild=guild)
 
     async def purge_all_commands(self, guild: xuanqiao.SnowflakeishOr[xuanqiao.PartialGuild] | None = None) -> None:
         """Purge all commands registered on Discord. This can be used to clean up commands.
