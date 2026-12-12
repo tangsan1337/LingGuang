@@ -306,7 +306,7 @@ async def test_watcher_reloads_shared_helper_owners(module: str, tmp_path: Path)
             plugin = arc.GatewayPlugin("{plugin_name}")
 
             @plugin.include
-            @arc.slash_command(helper.NAME, "Shared helper command")
+            @arc.slash_command(f"{suffix}_{{helper.NAME}}", "Shared helper command")
             async def command(ctx: arc.GatewayContext) -> None:
                 await ctx.respond(helper.NAME)
 
@@ -320,7 +320,7 @@ async def test_watcher_reloads_shared_helper_owners(module: str, tmp_path: Path)
     client.load_extension(f"{module}_a")
     client.load_extension(f"{module}_b")
 
-    assert set(client._slash_commands) == {"one"}
+    assert set(client._slash_commands) == {"a_one", "b_one"}
 
     handle = HotReloadHandle(
         client,
@@ -335,7 +335,7 @@ async def test_watcher_reloads_shared_helper_owners(module: str, tmp_path: Path)
     _write(helper, 'NAME = "two"\n')
     await handle._handle_changes({(1, str(helper))})
 
-    assert set(client._slash_commands) == {"two"}
+    assert set(client._slash_commands) == {"a_two", "b_two"}
 
 
 def test_unload_without_unloader(module: str, tmp_path: Path) -> None:
@@ -386,3 +386,203 @@ def test_enable_hot_reload_requires_existing_path(tmp_path: Path) -> None:
 
     with pytest.raises(RuntimeError, match="does not exist"):
         enable_hot_reload(_client(), paths=[tmp_path / "missing"], sync_commands=False)
+
+
+def _handle(
+    client: MockClient,
+    path: Path,
+    *,
+    restart_on_unknown: bool = False,
+    restart_argv: t.Sequence[str] | None = None,
+    load_new_extensions: bool = True,
+    force_polling: bool = False,
+) -> HotReloadHandle:
+    return HotReloadHandle(
+        client,
+        (path,),
+        debounce=0.01,
+        guild_id=None,
+        sync_commands=False,
+        restart_on_unknown=restart_on_unknown,
+        restart_argv=restart_argv,
+        load_new_extensions=load_new_extensions,
+        force_polling=force_polling,
+    )
+
+
+def _shared_extension_source(module: str, suffix: str, plugin_name: str) -> str:
+    return f"""
+    from xuanqiao import arc
+
+    import {module}_helper as helper
+
+    plugin = arc.GatewayPlugin("{plugin_name}")
+
+    @plugin.include
+    @arc.slash_command(f"{suffix}_{{helper.NAME}}", "Shared helper command")
+    async def command(ctx: arc.GatewayContext) -> None:
+        await ctx.respond(helper.NAME)
+
+    @arc.loader
+    def loader(client: arc.GatewayClient) -> None:
+        client.add_plugin(plugin)
+    """
+
+
+def test_reload_extensions_imports_shared_helper_once(module: str, tmp_path: Path) -> None:
+    _write(
+        tmp_path / f"{module}_helper.py",
+        """
+        import pathlib
+
+        with pathlib.Path("imports.log").open("a", encoding="utf-8") as log:
+            log.write("x")
+
+        NAME = "one"
+        """,
+    )
+
+    for suffix, plugin_name in (("a", "plugin_a"), ("b", "plugin_b")):
+        _write(tmp_path / f"{module}_{suffix}.py", _shared_extension_source(module, suffix, plugin_name))
+
+    client = _client()
+    client.load_extension(f"{module}_a")
+    client.load_extension(f"{module}_b")
+
+    assert set(client._slash_commands) == {"a_one", "b_one"}
+    assert (tmp_path / "imports.log").read_text(encoding="utf-8") == "x"
+
+    _write(
+        tmp_path / f"{module}_helper.py",
+        """
+        import pathlib
+
+        with pathlib.Path("imports.log").open("a", encoding="utf-8") as log:
+            log.write("x")
+
+        NAME = "two"
+        """,
+    )
+    client.reload_extensions([f"{module}_a", f"{module}_b"], modules=[f"{module}_helper"])
+
+    assert set(client._slash_commands) == {"a_two", "b_two"}
+    assert (tmp_path / "imports.log").read_text(encoding="utf-8") == "xx"
+
+
+@pytest.mark.asyncio
+async def test_watcher_unloads_deleted_extension(module: str, tmp_path: Path) -> None:
+    path = tmp_path / f"{module}.py"
+    _write(
+        path,
+        """
+        from xuanqiao import arc
+
+        plugin = arc.GatewayPlugin("test_plugin")
+
+        @plugin.include
+        @arc.slash_command("one", "First version")
+        async def one(ctx: arc.GatewayContext) -> None:
+            await ctx.respond("one")
+
+        @arc.loader
+        def loader(client: arc.GatewayClient) -> None:
+            client.add_plugin(plugin)
+        """,
+    )
+
+    client = _client()
+    client.load_extension(module)
+    handle = _handle(client, tmp_path)
+
+    path.unlink()
+    await handle._handle_changes({(3, str(path))})
+
+    assert client._loaded_extensions == []
+    assert client.plugins == {}
+    assert client._slash_commands == {}
+    assert module not in sys.modules
+
+
+@pytest.mark.asyncio
+async def test_watcher_loads_new_extension(module: str, tmp_path: Path) -> None:
+    client = _client()
+    handle = _handle(client, tmp_path)
+
+    path = tmp_path / f"{module}.py"
+    _write(
+        path,
+        """
+        from xuanqiao import arc
+
+        plugin = arc.GatewayPlugin("test_plugin")
+
+        @plugin.include
+        @arc.slash_command("one", "First version")
+        async def one(ctx: arc.GatewayContext) -> None:
+            await ctx.respond("one")
+
+        @arc.loader
+        def loader(client: arc.GatewayClient) -> None:
+            client.add_plugin(plugin)
+        """,
+    )
+
+    await handle._handle_changes({(1, str(path))})
+
+    assert client._loaded_extensions == [module]
+    assert set(client._slash_commands) == {"one"}
+
+
+@pytest.mark.asyncio
+async def test_watcher_does_not_load_new_extensions_when_disabled(module: str, tmp_path: Path) -> None:
+    client = _client()
+    handle = _handle(client, tmp_path, load_new_extensions=False)
+
+    path = tmp_path / f"{module}.py"
+    _write(
+        path,
+        """
+        from xuanqiao import arc
+
+        @arc.loader
+        def loader(client: arc.GatewayClient) -> None:
+            pass
+        """,
+    )
+
+    await handle._handle_changes({(1, str(path))})
+
+    assert client._loaded_extensions == []
+
+
+@pytest.mark.asyncio
+async def test_watcher_ignores_new_file_without_loader(module: str, tmp_path: Path) -> None:
+    client = _client()
+    handle = _handle(client, tmp_path)
+
+    path = tmp_path / f"{module}_helper.py"
+    _write(path, "VALUE = 1\n")
+
+    await handle._handle_changes({(1, str(path))})
+
+    assert client._loaded_extensions == []
+
+
+@pytest.mark.asyncio
+async def test_watcher_restarts_on_unknown_change(
+    module: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[str, list[str]]] = []
+    monkeypatch.setattr("xuanqiao.arc.dev.os.execv", lambda file, argv: calls.append((file, argv)))
+
+    client = _client()
+    restart_argv = ["python", "-m", "xuanqiao", "dev", "bot.py"]
+    handle = _handle(client, tmp_path, restart_on_unknown=True, restart_argv=restart_argv)
+
+    path = tmp_path / f"{module}_config.py"
+    _write(path, "VALUE = 1\n")
+
+    await handle._handle_changes({(2, str(path))})
+    await asyncio.sleep(0)
+
+    assert calls == [(restart_argv[0], restart_argv)]

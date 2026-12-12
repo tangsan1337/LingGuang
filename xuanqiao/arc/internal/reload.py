@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import builtins
 import importlib
 import importlib.util
 import sys
 import typing as t
+from contextlib import contextmanager
 from contextlib import suppress
 from pathlib import Path
 
@@ -12,10 +14,100 @@ if t.TYPE_CHECKING:
     from xuanqiao.arc.abc.command import CommandBase
     from xuanqiao.arc.abc.plugin import PluginBase
 
-__all__ = ("MISSING", "ExtensionState", "collect_extension_modules", "purge_modules", "remove_bytecode")
+__all__ = (
+    "MISSING",
+    "ExtensionState",
+    "collect_extension_modules",
+    "filter_project_modules",
+    "purge_modules",
+    "remove_bytecode",
+    "track_imports",
+)
 
 # Sentinel used to represent a dependency that did not exist before an extension set it.
 MISSING: t.Final[t.Any] = object()
+
+
+def _project_root() -> Path | None:
+    try:
+        return Path.cwd().resolve()
+    except OSError:
+        return None
+
+
+def filter_project_modules(names: t.Iterable[str]) -> set[str]:
+    """Keep only module names whose files live inside the current working directory."""
+    root = _project_root()
+
+    if root is None:
+        return set()
+
+    result: set[str] = set()
+
+    for name in names:
+        module = sys.modules.get(name)
+
+        if module is None:
+            continue
+
+        file = getattr(module, "__file__", None)
+
+        if not file:
+            continue
+
+        try:
+            path = Path(file).resolve()
+        except (OSError, ValueError):
+            continue
+
+        if root in path.parents:
+            result.add(name)
+
+    return result
+
+
+@contextmanager
+def track_imports() -> t.Generator[set[str], None, None]:
+    """Record the absolute names of every module imported inside the block.
+
+    `sys.modules` alone cannot attribute a module that is already cached: if two
+    extensions share a helper, only the first one to import it would be recorded as its
+    owner. Every `import` statement goes through `builtins.__import__` even when the
+    module is cached, so wrapping it gives each extension its own view of its imports.
+    """
+    names: set[str] = set()
+    original = builtins.__import__
+
+    def tracked(  # noqa: ANN401
+        name: str,
+        globals: t.Mapping[str, t.Any] | None = None,
+        locals: t.Mapping[str, t.Any] | None = None,
+        fromlist: t.Sequence[str] = (),
+        level: int = 0,
+    ) -> t.Any:
+        package: str | None = None
+
+        if globals is not None:
+            package = t.cast("str | None", globals.get("__package__") or globals.get("__name__"))
+
+        try:
+            absolute = importlib.util.resolve_name("." * level + name, package)
+        except (ImportError, ValueError):
+            absolute = name
+
+        names.add(absolute)
+
+        if fromlist:
+            names.update(f"{absolute}.{item}" for item in fromlist if item != "*")
+
+        return original(name, globals, locals, fromlist, level)
+
+    builtins.__import__ = tracked
+
+    try:
+        yield names
+    finally:
+        builtins.__import__ = original
 
 
 class ExtensionState:

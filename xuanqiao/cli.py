@@ -53,7 +53,15 @@ def _print_info() -> None:
 
 
 def _install_hot_reload(
-    *, paths: t.Sequence[str], guild_id: int | None, debounce: float, sync_commands: bool, restart_argv: t.Sequence[str]
+    *,
+    paths: t.Sequence[str],
+    guild_id: int | None,
+    debounce: float,
+    sync_commands: bool,
+    restart_on_unknown: bool,
+    load_new_extensions: bool,
+    force_polling: bool,
+    restart_argv: t.Sequence[str],
 ) -> None:
     original: t.Callable[..., None] = t.cast("t.Callable[..., None]", t.cast("t.Any", Client).__init__)
     enabled = False
@@ -74,8 +82,10 @@ def _install_hot_reload(
             guild_id=guild_id,
             debounce=debounce,
             sync_commands=sync_commands,
-            restart_on_unknown=True,
+            restart_on_unknown=restart_on_unknown,
             restart_argv=restart_argv,
+            load_new_extensions=load_new_extensions,
+            force_polling=force_polling,
         )
 
     t.cast("t.Any", Client).__init__ = patched_init
@@ -96,6 +106,9 @@ def _run_dev(args: argparse.Namespace) -> None:
         guild_id=args.guild_id,
         debounce=args.debounce,
         sync_commands=not args.no_sync,
+        restart_on_unknown=not args.no_restart,
+        load_new_extensions=not args.no_new_extensions,
+        force_polling=args.poll,
         restart_argv=restart_argv,
     )
 
@@ -133,6 +146,15 @@ def main() -> None:
         help="How long to wait for additional file changes before reloading (default: 0.3).",
     )
     dev.add_argument("--no-sync", action="store_true", help="Do not sync commands after a reload.")
+    dev.add_argument(
+        "--no-restart",
+        action="store_true",
+        help="Do not restart the process when a file outside of a loaded extension changes.",
+    )
+    dev.add_argument("--no-new-extensions", action="store_true", help="Do not automatically load new extension files.")
+    dev.add_argument(
+        "--poll", action="store_true", help="Poll the filesystem instead of relying on OS change notifications."
+    )
 
     args = parser.parse_args()
 

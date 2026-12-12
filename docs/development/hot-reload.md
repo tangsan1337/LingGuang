@@ -36,10 +36,14 @@ xuanqiao dev bot.py --extensions extensions --guild-id 123456789012345678
 | `--guild-id ID` | none | Register every command in this guild after a reload. |
 | `--debounce SECONDS` | `0.3` | Delay used to group rapid saves into one reload. |
 | `--no-sync` | off | Do not sync commands after a reload. |
+| `--no-restart` | off | Do not restart the process for changes outside extensions. |
+| `--no-new-extensions` | off | Do not load new extension files automatically. |
+| `--poll` | off | Poll the filesystem instead of using OS change notifications. |
 
 The process restarts automatically when a watched `.py` file that does not belong to a
-loaded extension changes, for example the entry point or a config module. Only the first
-client created by the entry point is managed; create additional clients with
+loaded extension changes, for example the entry point or a config module. The client is
+closed first, so shutdown hooks and connection pools run before the process is replaced.
+Only the first client created by the entry point is managed; create additional clients with
 [`enable_hot_reload`](#library-api) if needed.
 
 Run `xuanqiao` or `xuanqiao info` to print package and interpreter information. See
@@ -82,6 +86,8 @@ handle.stop()          # stop watching
 | `sync_commands` | `True` | Sync commands after each successful reload. |
 | `restart_on_unknown` | `False` | Re-exec the process when a changed file is not part of a loaded extension. |
 | `restart_argv` | `[sys.executable, *sys.argv]` | Argv used for the restart. |
+| `load_new_extensions` | `True` | Load new files that declare an `@arc.loader`. |
+| `force_polling` | `False` | Poll for changes instead of using OS notifications. |
 
 `enable_hot_reload` raises `RuntimeError` if `watchfiles` is not installed or a watched
 path does not exist.
@@ -102,8 +108,18 @@ A changed file is matched to its owning extensions:
 - any project module imported while that extension's loader ran, kept in a per-extension
   module set.
 
-All owners are reloaded. A helper imported by several extensions is therefore reloaded
-for each of them.
+All owners are reloaded together: every owner is unloaded first and loaded again
+afterwards, so a helper shared by several extensions is purged and imported once, and all
+of them keep using the same module object.
+
+Saving a new file inside a watched directory loads it as an extension when it declares an
+`@arc.loader` callback. The file is parsed to find the decorator, never imported just to
+check it, so a config or helper file does not accidentally run application code. Pass
+`load_new_extensions=False` or `--no-new-extensions` to disable this.
+
+Deleting a file that is itself a loaded extension unloads it and removes its commands.
+Deleting a helper or a submodule reloads the owning extension, which fails gracefully if
+the code still imports the missing file.
 
 With `restart_on_unknown=True` (the CLI default) a change that matches no extension
 re-execs the process. With the default `False` the change is ignored.
@@ -143,13 +159,17 @@ You can reload without the watcher:
 ```python
 client.reload_extension("extensions.music")
 
-# Also purge a helper shared with another extension:
-client.reload_extension("extensions.music", modules=["shared.database"])
+# Reload several extensions and their shared helper in one pass:
+client.reload_extensions(
+    ["extensions.music", "extensions.queue"],
+    modules=["shared.database"],
+)
 ```
 
-`reload_extension` compiles the current source before unloading anything. If the module is
-not loaded it is simply loaded. Only modules that belong to the extension are purged, even
-when they are passed in `modules`.
+`reload_extension` and `reload_extensions` compile the current source before unloading
+anything. If a module is not loaded it is simply loaded. Only modules that belong to the
+reloaded extensions are purged; a module still used by another loaded extension is kept so
+that both keep sharing one module object.
 
 ## Command syncing
 
@@ -173,8 +193,9 @@ await client.resync_commands(guild=123456789012345678)
 
 ## Failure handling
 
-Before unloading anything, every source file of the extension is compiled. A syntax error
-is logged and the old extension keeps running.
+Before unloading anything, every source file of the extension is compiled. A batch reload
+is all-or-nothing: if any owner has a syntax error the watcher falls back to reloading the
+owners one by one, so the broken file is reported and the other extensions still update.
 
 If the new module fails while it is being imported or loaded, the partially registered
 state is rolled back, the extension stays unloaded, and the error is logged. Fix the file
@@ -194,8 +215,6 @@ so one broken extension does not stop the watcher.
   back. Configure them once in the entry point.
 - In-flight command invocations finish on the old code objects. New events use the new
   plugin.
-- A helper module imported by several extensions is reloaded for every extension that
-  imported it.
 - Files outside the current working directory and non-`.py` files are never reloaded.
 
 ## Troubleshooting
@@ -205,5 +224,8 @@ so one broken extension does not stop the watcher.
 | `RuntimeError` mentioning `watchfiles` | Install the extra: `pip install "xuanqiao[dev]"`. |
 | `RuntimeError` mentioning a missing path | A `paths` entry or an `--extensions` directory is wrong. |
 | Saving does nothing | The file is outside the watched directories, outside the working directory, not a `.py` file, or in an ignored directory. |
+| Saving does nothing on a network drive, in Docker or WSL | OS notifications are not delivered; pass `--poll` or `force_polling=True`. |
+| The process restarts on every save | The file is not part of a loaded extension; fix the import path or pass `--no-restart`. |
+| A new extension file is ignored | It has no `@arc.loader` callback or `--no-new-extensions` is set. |
 | Old code still runs | The new code raised a syntax or import error; check the log, the old version stays active. |
 | Discord shows old command names | Syncing is disabled or the global sync has not propagated; use `--guild-id`. |

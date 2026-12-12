@@ -83,6 +83,8 @@ See [Commands](../commands/index.md).
   `Client.load_extensions_from(dir_path, recursive=False)`.
 - `Client.reload_extension(path, *, modules=())` — unload, purge the module and its
   private helpers from `sys.modules`, import and load again.
+- `Client.reload_extensions(paths, *, modules=())` — reload several extensions in one
+  pass, so a shared helper module is imported once and used by all of them.
 - `Client.unload_extension(path)` — the `@arc.unloader` callback is optional when
   XuanQiao tracked the extension's registrations.
 - `Client.resync_commands(*, guild=None)` — sync commands globally, or force every

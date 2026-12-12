@@ -333,8 +333,6 @@ class Client(t.Generic[AppT], abc.ABC):
         self,
         path: str,
         state: reload_.ExtensionState | None,
-        *,
-        force: t.Iterable[str] = (),
     ) -> None:
         """Remove an extension and its private helper modules from `sys.modules`."""
         names = {name for name in sys.modules if name == path or name.startswith(path + ".")}
@@ -344,8 +342,6 @@ class Client(t.Generic[AppT], abc.ABC):
                 name for other, other_state in self._extension_states.items() if other != path for name in other_state.modules
             }
             names.update(state.modules - shared)
-
-        names.update(force)
 
         for name in names:
             reload_.remove_bytecode(name)
@@ -1361,29 +1357,33 @@ class Client(t.Generic[AppT], abc.ABC):
             raise ExtensionLoadError(f"Extension '{path}' is already loaded.")
 
         before = set(sys.modules)
-        module = importlib.import_module(path, package=pkg)
 
-        loader = getattr(module, "__arc_extension_loader__", None)
+        with reload_.track_imports() as imported:
+            module = importlib.import_module(path, package=pkg)
 
-        if loader is None:
-            raise ValueError(f"Module '{path}' does not have a loader.")
+            loader = getattr(module, "__arc_extension_loader__", None)
 
-        state = reload_.ExtensionState()
-        previous = self._active_extension
-        self._extension_states[path] = state
-        self._active_extension = path
+            if loader is None:
+                raise ValueError(f"Module '{path}' does not have a loader.")
 
-        try:
-            loader(self)
-        except BaseException:
-            self._active_extension = previous
-            self._extension_states.pop(path, None)
-            self._rollback_extension(state)
-            reload_.purge_modules({name for name in sys.modules if name == path or name.startswith(path + ".")})
-            raise
+            state = reload_.ExtensionState()
+            previous = self._active_extension
+            self._extension_states[path] = state
+            self._active_extension = path
+
+            try:
+                loader(self)
+            except BaseException:
+                self._active_extension = previous
+                self._extension_states.pop(path, None)
+                self._rollback_extension(state)
+                reload_.purge_modules({name for name in sys.modules if name == path or name.startswith(path + ".")})
+                raise
 
         self._active_extension = previous
-        state.modules = reload_.collect_extension_modules(before) | {path}
+        state.modules = (
+            reload_.collect_extension_modules(before) | reload_.filter_project_modules(imported) | {path}
+        )
         self._loaded_extensions.append(path)
         logger.info(f"Loaded extension: '{path}'")
 
@@ -1506,6 +1506,20 @@ class Client(t.Generic[AppT], abc.ABC):
 
         return self
 
+    def _compile_extension_sources(self, path: str, state: reload_.ExtensionState | None) -> None:
+        """Compile the source of an extension before it is unloaded."""
+        module_names: set[str] = set(state.modules) if state is not None else set()
+        module_names.add(path)
+
+        for module_name in module_names:
+            module = sys.modules.get(module_name)
+            file = getattr(module, "__file__", None)
+
+            if not file or not file.endswith(".py"):
+                continue
+
+            compile(pathlib.Path(file).read_bytes(), file, "exec")
+
     def reload_extension(self, path: str, *, modules: t.Iterable[str] = ()) -> te.Self:
         """Reload a python module with path `path` as an extension.
 
@@ -1524,7 +1538,8 @@ class Client(t.Generic[AppT], abc.ABC):
         modules : t.Iterable[str]
             Additional modules to purge before importing, for example a helper module
             that is shared with another extension. Only modules belonging to this
-            extension are taken into account.
+            extension are taken into account, and modules still used by another loaded
+            extension are kept.
 
         Returns
         -------
@@ -1539,35 +1554,99 @@ class Client(t.Generic[AppT], abc.ABC):
 
         See Also
         --------
+        - [`Client.reload_extensions`][xuanqiao.arc.client.Client.reload_extensions]
         - [`Client.load_extension`][xuanqiao.arc.client.Client.load_extension]
         - [`Client.unload_extension`][xuanqiao.arc.client.Client.unload_extension]
         """
-        if path not in self._loaded_extensions:
-            return self.load_extension(path)
+        return self.reload_extensions([path], modules=modules)
 
-        state = self._extension_states.get(path)
-        module_names: set[str] = set(state.modules) if state is not None else set()
-        module_names.add(path)
+    def reload_extensions(self, paths: t.Iterable[str], *, modules: t.Iterable[str] = ()) -> te.Self:
+        """Reload several extensions in one pass.
 
-        # Compile first so a typo does not take the running extension down.
-        for module_name in module_names:
-            module = sys.modules.get(module_name)
-            file = getattr(module, "__file__", None)
+        All extensions are unloaded before any of them is loaded again. A helper module
+        shared by several extensions is therefore purged and imported once, and every
+        extension ends up sharing the same new module object.
 
-            if not file or not file.endswith(".py"):
-                continue
+        Sources are compiled first: if any of them has a syntax error the method raises
+        and no extension is unloaded, so the running code stays alive.
 
-            compile(pathlib.Path(file).read_bytes(), file, "exec")
+        Parameters
+        ----------
+        paths : t.Iterable[str]
+            The modules to reload. Modules that are not loaded are simply loaded.
+        modules : t.Iterable[str]
+            Additional modules to purge, for example the helper that was just edited.
+            Only modules belonging to the reloaded extensions are taken into account.
 
-        forced = {
+        Returns
+        -------
+        te.Self
+            The client for chaining calls.
+
+        Raises
+        ------
+        SyntaxError
+            If any source file of the reloaded extensions cannot be compiled.
+
+        Example
+        --------
+        ```py
+        client.reload_extensions(["extensions.music", "extensions.queue"])
+        ```
+
+        See Also
+        --------
+        - [`Client.reload_extension`][xuanqiao.arc.client.Client.reload_extension]
+        """
+        unique = list(dict.fromkeys(paths))
+        reloadable: list[str] = []
+        new: list[str] = []
+
+        for path in unique:
+            if path in self._loaded_extensions:
+                self._compile_extension_sources(path, self._extension_states.get(path))
+                reloadable.append(path)
+            else:
+                new.append(path)
+
+        for path in new:
+            self.load_extension(path)
+
+        if not reloadable:
+            return self
+
+        owned = set(reloadable)
+        live: set[str] = set()
+
+        for path, state in self._extension_states.items():
+            if path in reloadable:
+                owned.update(state.modules)
+            else:
+                live.update(state.modules)
+
+        # Modules used by an extension that is not reloading are left alone, so both
+        # extensions keep sharing a single module object.
+        extras = {
             module
             for module in modules
-            if module == path or module.startswith(path + ".") or (state is not None and module in state.modules)
+            if module not in live
+            and module not in owned
+            and any(module == path or module.startswith(path + ".") for path in reloadable)
         }
 
-        self.unload_extension(path)
-        self._purge_extension_modules(path, state, force=forced)
-        return self.load_extension(path)
+        for path in reloadable:
+            self.unload_extension(path)
+
+        for module in extras:
+            reload_.remove_bytecode(module)
+
+        reload_.purge_modules(extras)
+
+        for path in reloadable:
+            self.load_extension(path)
+
+        return self
+
 
     def set_type_dependency(self, type_: type[T], instance: T) -> te.Self:
         """Set a type dependency for this client. This can then be injected into all arc callbacks.
