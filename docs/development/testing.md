@@ -28,6 +28,27 @@ Some tests are skipped unless native dependencies are available:
 CI installs the Python dependencies and runs the pure-Python tests. Native integration
 jobs are expected to provide libopus/libdave.
 
+## Documentation tests
+
+```bash
+python -m pytest tests/test_docs.py -q
+```
+
+`tests/test_docs.py` verifies that every relative link in `README.md` and `docs/`
+resolves, that `mkdocs.yml` only references existing pages, and that every page is listed
+in the navigation. CI additionally runs `mkdocs build --strict`.
+
+## Hot reload tests
+
+`tests/arc/test_watchfiles_e2e.py` starts a real bot process, edits an extension and
+checks that the running process reloads it. It is skipped unless the `dev` extra is
+installed:
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest tests/arc -q
+```
+
 ## Live Discord integration
 
 A complete voice test needs a real guild and two clients:

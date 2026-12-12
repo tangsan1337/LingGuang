@@ -52,10 +52,21 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install opus-tools --no-progress -y
       - run: python -m pip install -U pip
-      - run: python -m pip install -e ".[voice]" pytest pytest-asyncio pytest-timeout pytest-cov
+      - run: python -m pip install -e ".[voice,dev]" pytest pytest-asyncio pytest-timeout pytest-cov
       - run: python -m pytest tests -q --cov=xuanqiao --cov-report=xml
       - uses: codecov/codecov-action@v4
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
         with:
           files: coverage.xml
           fail_ci_if_error: false
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -U pip
+      - run: python -m pip install -e ".[docs]"
+      - run: mkdocs build --strict

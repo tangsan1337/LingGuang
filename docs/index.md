@@ -16,7 +16,8 @@ XuanQiao (玄桥) is a strictly typed, async-first Discord framework for Python.
 - [Compatibility](compatibility/index.md) — Discord API coverage and known gaps.
 - [Contact](contact.md) — author, maintainer and support channels.
 
-The authoritative feature matrix lives in [`API_COVERAGE.md`](../API_COVERAGE.md).
+The authoritative feature matrix lives in
+[`API_COVERAGE.md`](https://github.com/tangsan1337/XuanQiao/blob/master/API_COVERAGE.md).
 
 ## Author and maintainer
 

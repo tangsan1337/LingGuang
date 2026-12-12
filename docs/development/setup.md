@@ -20,6 +20,16 @@ On Linux/macOS use `.venv/bin/python`.
 The `dev` extra installs `watchfiles` for hot reload. Run the CLI with
 `python -m xuanqiao`; see [Command line interface](cli.md).
 
+## Docs
+
+```bash
+.venv/Scripts/python -m pip install -e ".[docs]"
+.venv/Scripts/mkdocs build --strict
+```
+
+`--strict` turns broken internal links, unknown pages and missing navigation entries into
+errors. `tests/test_docs.py` checks the same links without building the site.
+
 ## Checks
 
 ```bash

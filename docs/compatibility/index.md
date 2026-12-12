@@ -4,7 +4,7 @@ XuanQiao aims to cover the Discord developer platform, not just the subset imple
 by Hikari.
 
 The authoritative, continuously updated matrix is
-[`API_COVERAGE.md`](../../API_COVERAGE.md). It records, for every REST resource,
+[`API_COVERAGE.md`](https://github.com/tangsan1337/XuanQiao/blob/master/API_COVERAGE.md). It records, for every REST resource,
 Gateway event and voice feature:
 
 - whether Hikari implements it,

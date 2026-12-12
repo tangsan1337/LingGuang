@@ -79,7 +79,8 @@ documentation. They are kept for compatibility and are not counted as coverage:
 
 ## Features that are not complete
 
-These are tracked in [`API_COVERAGE.md`](../../API_COVERAGE.md) and are not claimed as
+These are tracked in
+[`API_COVERAGE.md`](https://github.com/tangsan1337/XuanQiao/blob/master/API_COVERAGE.md) and are not claimed as
 finished:
 
 | Area | Status | Detail |
@@ -123,7 +124,9 @@ matter for a bot framework:
 The following official capabilities are implemented and permitted for bots:
 
 - REST and Gateway with all documented events and opcodes.
-- Interactions, application commands, components, modals, and webhooks.
+- Interactions, application commands, components, modals, and webhooks, including the
+  Components V2 and modal-only types (`Label`, file upload, radio/checkbox groups,
+  checkbox).
 - Voice Gateway v8, UDP/RTP, Opus, transport encryption, and DAVE E2EE.
 - Monetization (SKUs, entitlements, subscriptions).
 - Soundboard, invite target users, application emojis, and application identity
