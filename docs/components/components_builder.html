@@ -127,7 +127,7 @@
 
   .workspace {
     display: grid;
-    grid-template-columns: 210px minmax(220px, 0.8fr) minmax(330px, 1.2fr) minmax(280px, 1fr);
+    grid-template-columns: 210px minmax(220px, 0.8fr) minmax(420px, 1.45fr) minmax(260px, 0.8fr);
     gap: 10px;
     padding: 10px;
     height: calc(100vh - 145px);
@@ -218,37 +218,11 @@
   }
   .discord-preview-wrapper { font-family: var(--font-sans); }
   .discord-preview-stage {
-    width: 100%; max-width: 560px;
+    width: 100%; max-width: 620px;
     display: flex; flex-direction: column; align-items: stretch;
     font-family: var(--font-sans);
   }
   .discord-preview-stage.is-modal { max-width: 480px; }
-  .dc-message {
-    width: 100%;
-    display: flex; align-items: flex-start; gap: 16px;
-    color: var(--dc-text);
-    font-size: 16px; line-height: 1.375;
-  }
-  .dc-avatar {
-    width: 40px; height: 40px; flex: none; border-radius: 50%;
-    display: grid; place-items: center;
-    margin-top: 2px;
-    background: linear-gradient(135deg, #5865f2, #a855f7);
-    color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -.5px;
-    user-select: none;
-  }
-  .dc-message-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-  .dc-message-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
-  .dc-username { color: var(--dc-header); font-size: 16px; font-weight: 500; line-height: 1.25; }
-  .dc-bot-tag {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 15px; padding: 2px 4px; border-radius: 3px;
-    background: var(--blurple); color: #fff;
-    font-size: 10px; font-weight: 600; line-height: 1;
-    letter-spacing: .02em; text-transform: uppercase;
-  }
-  .dc-timestamp { color: #949ba4; font-size: 12px; line-height: 1.25; }
-  .dc-message-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .dc-modal-preview {
     width: 100%; max-width: 480px; box-sizing: border-box;
     background: var(--dc-modal);
@@ -437,6 +411,185 @@
   .spoiler.revealed { filter: none; }
   .dc-container.is-spoiler > *:not(.spoiler-overlay) { filter: blur(6px); }
   .dc-container.is-spoiler.revealed > * { filter: none; }
+
+  /* ------------------------------------------------------------------ */
+  /* Discord message preview                                            */
+  /* Mirrors embed-generator's message renderer, with XuanQiao data.    */
+  /* ------------------------------------------------------------------ */
+
+  .discord-messages {
+    color: #fff;
+    background: transparent;
+    display: block;
+    font-size: 16px;
+    font-family: var(--font-sans);
+    line-height: 170%;
+  }
+  .discord-message {
+    color: #dcddde;
+    display: flex;
+    flex-direction: column;
+    font-size: .9em;
+    font-family: var(--font-sans);
+    position: relative;
+    word-wrap: break-word;
+    user-select: text;
+    flex: 0 0 auto;
+    min-height: 1.375rem;
+    margin-top: 1.0625rem;
+  }
+  .discord-message:first-child { margin-top: .5rem; }
+  .discord-message:last-child { margin-bottom: .5rem; border-bottom-width: 0; }
+  .discord-message-inner { display: flex; position: relative; flex: 0 0 auto; }
+  .discord-author-avatar { margin-right: 16px; margin-top: 5px; min-width: 40px; z-index: 1; }
+  .discord-author-avatar img { width: 40px; height: 40px; border-radius: 50%; }
+  .discord-avatar-fallback {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #5865f2, #a855f7);
+    color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -.5px;
+  }
+  .discord-message-content { width: 100%; line-height: 160%; font-weight: normal; padding-top: 2px; }
+  .discord-author-info { display: inline-flex; align-items: center; font-size: 16px; }
+  .discord-author-username { color: #fff; font-size: 1em; font-weight: 500; }
+  .discord-application-tag {
+    background-color: #5865f2; color: #fff;
+    font-size: .625em; margin-left: 4px; border-radius: 3px;
+    line-height: 100%; text-transform: uppercase;
+    display: flex; align-items: center;
+    height: .9375rem; padding: 0 .275rem; margin-top: .075em;
+  }
+  .discord-message-timestamp { color: #72767d; font-size: 12px; margin-left: 4px; }
+  .discord-message-markup {
+    font-size: 1rem; line-height: 1.375rem;
+    word-wrap: break-word; user-select: text; font-weight: 400;
+  }
+  .discord-message .discord-message-markup h1 { font-size: 1.5rem; font-weight: 700; margin: 16px 0 8px; color: #f2f3f5; }
+  .discord-message .discord-message-markup h2 { font-size: 1.25rem; font-weight: 700; margin: 16px 0 8px; color: #f2f3f5; }
+  .discord-message .discord-message-markup h3 { font-size: 1rem; font-weight: 700; margin: 16px 0 8px; color: #f2f3f5; }
+  .discord-message a { color: #00aff4; font-weight: normal; text-decoration: none; }
+  .discord-message a:hover { text-decoration: underline; }
+  .discord-message .discord-message-markup code {
+    background: #202225; padding: .2em; border-radius: 3px;
+    font-size: 85%; white-space: pre-wrap;
+    font-family: Consolas, Andale Mono WT, Andale Mono, Lucida Console, Lucida Sans Typewriter,
+      DejaVu Sans Mono, Bitstream Vera Sans Mono, Liberation Mono, Nimbus Mono L, Monaco,
+      Courier New, Courier, monospace;
+  }
+  .discord-message pre { margin: 6px 0 0; background: #202225; border: 1px solid #18191c; border-radius: 4px; }
+  .discord-message pre code {
+    display: block; padding: .5em; background: transparent; border: 0;
+    font-size: .875rem; line-height: 1.125rem; white-space: pre;
+  }
+  .discord-spoiler {
+    background-color: #202225; color: transparent;
+    cursor: pointer; border-radius: 5px;
+  }
+  .discord-spoiler:hover { background-color: rgba(32, 34, 37, .8); }
+  .discord-spoiler.revealed { color: inherit; background-color: hsla(0, 0%, 100%, .1); }
+
+  .discord-components { margin-bottom: 8px; margin-top: 8px; max-width: 600px; }
+  .discord-components > * + * { margin-top: 8px; }
+  .discord-action-row { display: flex; flex-wrap: wrap; width: 100%; }
+  .discord-button {
+    display: flex; justify-content: center; align-items: center;
+    cursor: pointer; margin: 4px 8px 4px 0; padding: 2px 16px;
+    width: auto; height: 32px; min-width: 60px; min-height: 32px;
+    transition: background-color .17s ease, color .17s ease;
+    border-radius: 3px; font-size: 14px; font-weight: 500; line-height: 16px;
+    text-decoration: none !important; color: #fff;
+  }
+  .discord-button.discord-button-primary { background-color: #5865f2; }
+  .discord-button.discord-button-primary.discord-button-hoverable:hover { background-color: #4752c4; }
+  .discord-button.discord-button-secondary { background-color: #4e5058; }
+  .discord-button.discord-button-secondary.discord-button-hoverable:hover { background-color: #6d6f78; }
+  .discord-button.discord-button-success { background-color: #248046; }
+  .discord-button.discord-button-success.discord-button-hoverable:hover { background-color: #1a6334; }
+  .discord-button.discord-button-destructive { background-color: #da373c; }
+  .discord-button.discord-button-destructive.discord-button-hoverable:hover { background-color: #a12828; }
+  .discord-button.discord-button-disabled { cursor: not-allowed; opacity: .5; }
+  .discord-button .discord-button-launch { margin-left: 8px; }
+  .discord-button .discord-button-emoji {
+    margin-right: 4px; object-fit: contain;
+    width: 1.375em; height: 1.375em; vertical-align: bottom;
+  }
+  span.discord-button-emoji { display: inline-flex; align-items: center; justify-content: center; font-size: 1.2em; }
+  .discord-select-menu {
+    background-color: #1e1f22;
+    width: 400px; max-width: 100%;
+    padding: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; border-radius: 4px;
+    font-size: 16px; font-weight: 400; line-height: 16px;
+    text-decoration: none !important;
+  }
+  .discord-select-menu-placeholder {
+    color: #949ba4; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  }
+  .discord-select-menu-icon { flex: none; }
+  .discord-select-menu-disabled { cursor: not-allowed; opacity: .5; }
+
+  .discord-component-container {
+    background-color: #2b2d31;
+    border: 1px solid rgba(46, 48, 54, .6);
+    border-radius: 8px;
+    color: #dcddde;
+    font-size: 13px;
+    line-height: 150%;
+    max-width: 520px;
+    padding: 8px 12px;
+  }
+  .discord-component-container > .discord-components { margin: 0; }
+  .discord-component-spoiler > .discord-components { margin: 0; }
+  .discord-component-section { display: flex; gap: 8px; justify-content: space-between; }
+  .discord-component-section-content { flex: 1 1 auto; min-width: 0; }
+  .discord-component-section-accessory { flex: 0 0 auto; }
+  .discord-component-thumbnail {
+    border-radius: 8px; max-height: 80px; max-width: 80px; object-fit: cover;
+  }
+  .discord-component-gallery { display: grid; gap: 4px; }
+  .discord-component-gallery-item {
+    aspect-ratio: 16 / 9; border-radius: 8px; height: 100%;
+    object-fit: cover; width: 100%;
+  }
+  .discord-component-gallery-single .discord-component-gallery-item {
+    aspect-ratio: auto; max-height: 350px; max-width: 100%; object-fit: contain; width: auto;
+  }
+  .discord-component-file {
+    align-items: center; background-color: #2b2d31; border: 1px solid #1e1f22;
+    border-radius: 8px; color: #dcddde; display: flex; gap: 8px; padding: 8px 12px;
+  }
+  .discord-component-file-size { color: #949ba4; font-size: 12px; }
+  .discord-component-separator-large { padding: 8px 0; }
+  .discord-component-divider { background-color: #3f4147; height: 1px; }
+  .discord-component-spoiler {
+    background-color: #3e4048; border: 0; padding: 0; border-radius: 8px;
+    display: inline-block; max-width: 100%; overflow: hidden; position: relative;
+    vertical-align: top; color: inherit; font: inherit; cursor: pointer;
+  }
+  .discord-component-spoiler::after {
+    background-color: rgba(62, 64, 72, .84); content: "";
+    inset: 0; pointer-events: none; position: absolute;
+  }
+  .discord-component-gallery > .discord-component-spoiler,
+  .discord-component-container > .discord-component-spoiler { width: 100%; }
+  .discord-component-spoiler > *:not(.discord-component-spoiler-label) {
+    filter: blur(44px); transform: scale(1.3);
+  }
+  .discord-component-spoiler-label {
+    background-color: rgba(0, 0, 0, .8); border-radius: 20px; color: #f2f3f5;
+    font-size: 15px; font-weight: 700; left: 50%; padding: 6px 14px;
+    position: absolute; text-transform: uppercase; top: 50%;
+    transform: translate(-50%, -50%); z-index: 1;
+  }
+  .discord-component-spoiler.is-revealed {
+    background: transparent; overflow: visible; display: block;
+  }
+  .discord-component-spoiler.is-revealed::after { display: none; }
+  .discord-component-spoiler.is-revealed > *:not(.discord-component-spoiler-label) {
+    filter: none; transform: none;
+  }
+  .discord-component-spoiler.is-revealed .discord-component-spoiler-label { display: none; }
 
   .output-panel {
     height: 34vh; min-height: 220px;
@@ -1803,9 +1956,9 @@
 
   function renderMarkdown(value) {
     let text = esc(value);
-    text = text.replace(/```([\s\S]*?)```/g, (_, code) => `<pre>${code.trim()}</pre>`);
+    text = text.replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`);
     text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
-    text = text.replace(/\|\|([\s\S]*?)\|\|/g, '<span class="spoiler">$1</span>');
+    text = text.replace(/\|\|([\s\S]*?)\|\|/g, '<span class="discord-spoiler">$1</span>');
     text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
     text = text.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
@@ -1938,6 +2091,166 @@
     }
   }
 
+  const MESSAGE_BUTTON_CLASSES = {
+    1: 'discord-button-primary',
+    2: 'discord-button-secondary',
+    3: 'discord-button-success',
+    4: 'discord-button-destructive',
+    5: 'discord-button-secondary',
+  };
+
+  function messageEmoji(value) {
+    const emoji = parseEmoji(value);
+    if (!emoji) return '';
+    if (emoji.id) {
+      return `<img class="discord-button-emoji" src="https://cdn.discordapp.com/emojis/${encodeURIComponent(emoji.id)}.png" alt="">`;
+    }
+    return `<span class="discord-button-emoji" aria-hidden="true">${esc(emoji.name)}</span>`;
+  }
+
+  function messageButton(node) {
+    const style = node.style || 1;
+    const colorClass = MESSAGE_BUTTON_CLASSES[style] || 'discord-button-secondary';
+    const disabled = node.disabled ? ' discord-button-disabled' : '';
+    const emoji = node.emoji ? messageEmoji(node.emoji) : '';
+    const label = style === 6 ? 'Premium' : (node.label || (style === 5 ? 'Link' : 'Button'));
+
+    if (style === 5) {
+      return `<a class="discord-button discord-button-hoverable ${colorClass}${disabled}" href="${esc(node.url || '#')}" target="_blank" rel="noreferrer">
+        ${emoji}<span>${esc(label)}</span>
+        <svg class="discord-button-launch" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M10 5V3H5.375C4.06519 3 3 4.06519 3 5.375V18.625C3 19.936 4.06519 21 5.375 21H18.625C19.936 21 20 19.936 20 18.625V14H19V19H5V5H10Z"></path>
+          <path fill="currentColor" d="M21 2.99902H14V4.99902H17.586L9.29297 13.292L10.707 14.706L19 6.41302V9.99902H21V2.99902Z"></path>
+        </svg>
+      </a>`;
+    }
+
+    return `<div class="discord-button discord-button-hoverable ${colorClass}${disabled}">${emoji}<span>${esc(label)}</span></div>`;
+  }
+
+  function messageSelect(node) {
+    return `<div class="discord-select-menu discord-select-menu-hoverable${node.disabled ? ' discord-select-menu-disabled' : ''}">
+      <span class="discord-select-menu-placeholder">${esc(node.placeholder || 'Make a selection')}</span>
+      <svg class="discord-select-menu-icon" aria-hidden="true" role="img" width="24" height="24" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M16.59 8.59003L12 13.17L7.41 8.59003L6 10L12 16L18 10L16.59 8.59003Z"></path>
+      </svg>
+    </div>`;
+  }
+
+  function messageActionRow(node) {
+    return `<div class="discord-action-row">${node.components.map((child) => {
+      if (child.type === 'BUTTON') return messageButton(child);
+      if (SELECT_TYPES.has(child.type)) return messageSelect(child);
+      return '';
+    }).join('')}</div>`;
+  }
+
+  function messageMarkup(content) {
+    return `<div class="discord-message-markup">${renderMarkdown(content || '')}</div>`;
+  }
+
+  function messageSpoiler(spoiler, content) {
+    if (!spoiler) return content;
+    return `<div class="discord-component-spoiler" role="button" tabindex="0" aria-label="Reveal spoiler">
+      ${content}
+      <span class="discord-component-spoiler-label">Spoiler</span>
+    </div>`;
+  }
+
+  function messageThumbnail(node) {
+    if (!node.media) return '';
+    return messageSpoiler(
+      node.spoiler,
+      `<img src="${esc(node.media)}" alt="${esc(node.description || '')}" class="discord-component-thumbnail">`,
+    );
+  }
+
+  function messageSection(node) {
+    const content = node.components.map((child) => messageMarkup(child.content || '')).join('');
+    const accessory = node.accessory
+      ? `<div class="discord-component-section-accessory">${node.accessory.type === 'THUMBNAIL'
+        ? messageThumbnail(node.accessory) : messageButton(node.accessory)}</div>`
+      : '';
+    return `<div class="discord-component-section">
+      <div class="discord-component-section-content">${content}</div>
+      ${accessory}
+    </div>`;
+  }
+
+  function galleryColumns(count) {
+    if (count === 1) return 1;
+    if (count === 2 || count === 4) return 2;
+    return 3;
+  }
+
+  function messageGallery(node) {
+    const items = node.items.filter((item) => item.media);
+    if (!items.length) return '';
+    const columns = galleryColumns(items.length);
+    const single = items.length === 1 ? ' discord-component-gallery-single' : '';
+    return `<div class="discord-component-gallery${single}" style="grid-template-columns:repeat(${columns},1fr)">${items.map((item) => messageSpoiler(
+      item.spoiler,
+      `<img src="${esc(item.media)}" alt="${esc(item.description || '')}" class="discord-component-gallery-item">`,
+    )).join('')}</div>`;
+  }
+
+  function fileNameFromUrl(value) {
+    const raw = String(value || '');
+    if (raw.startsWith('attachment://')) return raw.slice('attachment://'.length) || 'file';
+    try {
+      const path = new URL(raw).pathname;
+      return decodeURIComponent(path.slice(path.lastIndexOf('/') + 1)) || 'file';
+    } catch {
+      return raw || 'file';
+    }
+  }
+
+  function messageFile(node) {
+    const name = fileNameFromUrl(node.file);
+    const row = `<div class="discord-component-file">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M13 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V9L13 2ZM13 10V3.5L18.5 10H13Z"></path>
+      </svg>
+      <span>${esc(name)}</span>
+    </div>`;
+    return messageSpoiler(node.spoiler, row);
+  }
+
+  function messageSeparator(node) {
+    const large = node.spacing === 2 ? ' discord-component-separator-large' : '';
+    const divider = node.divider ? '<div class="discord-component-divider"></div>' : '';
+    return `<div class="discord-component-separator${large}">${divider}</div>`;
+  }
+
+  function messageContainer(node) {
+    const accent = node.accent_color && hexToInt(node.accent_color) !== null
+      ? ` style="border-left-color:${esc(node.accent_color)};border-left-width:4px"`
+      : '';
+    const children = `<div class="discord-components">${node.components.map((child) => messageNode(child)).join('')}</div>`;
+    return `<div class="discord-component-container"${accent}>${messageSpoiler(node.spoiler, children)}</div>`;
+  }
+
+  function messageNode(node) {
+    switch (node.type) {
+      case 'CONTAINER':
+        return messageContainer(node);
+      case 'ACTION_ROW':
+        return messageActionRow(node);
+      case 'TEXT_DISPLAY':
+        return messageMarkup(node.content || '');
+      case 'SECTION':
+        return messageSection(node);
+      case 'MEDIA_GALLERY':
+        return messageGallery(node);
+      case 'FILE':
+        return messageFile(node);
+      case 'SEPARATOR':
+        return messageSeparator(node);
+      default:
+        return '';
+    }
+  }
+
   function bindPreviewInteractivity(root) {
     root.querySelectorAll('.dc-choice-input').forEach((input) => {
       const sync = () => {
@@ -1956,8 +2269,19 @@
       sync();
     });
 
-    root.querySelectorAll('[data-spoiler], .spoiler').forEach((element) => {
+    root.querySelectorAll('[data-spoiler], .spoiler, .discord-spoiler').forEach((element) => {
       element.addEventListener('click', () => element.classList.toggle('revealed'));
+    });
+
+    root.querySelectorAll('.discord-component-spoiler').forEach((element) => {
+      const reveal = () => element.classList.add('is-revealed');
+      element.addEventListener('click', reveal);
+      element.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          reveal();
+        }
+      });
     });
   }
 
@@ -1984,17 +2308,23 @@
     } else {
       const now = new Date();
       const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      preview.innerHTML = `<article class="dc-message">
-        <div class="dc-avatar" aria-hidden="true">XQ</div>
-        <div class="dc-message-content">
-          <header class="dc-message-head">
-            <span class="dc-username">XuanQiao</span>
-            <span class="dc-bot-tag">BOT</span>
-            <time class="dc-timestamp" datetime="${now.toISOString()}">Today at ${esc(time)}</time>
-          </header>
-          <div class="dc-message-body">${state.components.map((node) => previewNode(node, 'MESSAGE')).join('')}</div>
+      preview.innerHTML = `<div class="discord-messages">
+        <div class="discord-message">
+          <div class="discord-message-inner">
+            <div class="discord-author-avatar"><div class="discord-avatar-fallback" aria-hidden="true">XQ</div></div>
+            <div class="discord-message-content">
+              <span class="discord-author-info">
+                <span class="discord-author-username">XuanQiao</span>
+                <span class="discord-application-tag">Bot</span>
+              </span>
+              <span class="discord-message-timestamp" title="${esc(now.toISOString())}">Today at ${esc(time)}</span>
+              <div class="discord-message-compact-indent">
+                <div class="discord-components">${state.components.map((node) => messageNode(node)).join('')}</div>
+              </div>
+            </div>
+          </div>
         </div>
-      </article>`;
+      </div>`;
     }
 
     bindPreviewInteractivity(preview);
