@@ -12,14 +12,27 @@
     --panel-3: #383a40;
     --line: #3f4147;
     --text: #dbdee1;
-    --muted: #949ba4;
-    --faint: #6d6f78;
+    --muted: #b5bac1;
+    --faint: #87898c;
     --blurple: #5865f2;
-    --green: #23a55a;
+    --green: #248046;
     --yellow: #f0b232;
-    --red: #f23f43;
+    --red: #da373c;
     --link: #00a8fc;
     --radius: 10px;
+
+    --font-sans: "gg sans", "Noto Sans", Helvetica, Arial, sans-serif;
+    --dc-modal: #313338;
+    --dc-secondary: #2b2d31;
+    --dc-input: #1e1f22;
+    --dc-text: #dbdee1;
+    --dc-muted: #b5bac1;
+    --dc-header: #f2f3f5;
+    --dc-grey: #4e5058;
+    --dc-placeholder: #87898c;
+    --dc-success: #248046;
+    --dc-danger: #da373c;
+    --dc-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
   }
 
   * { box-sizing: border-box; }
@@ -31,7 +44,7 @@
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font: 14px/1.45 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font: 14px/1.45 var(--font-sans);
   }
 
   button, input, select, textarea {
@@ -58,6 +71,7 @@
     color: var(--text);
     outline: none;
   }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--blurple); }
   input:focus, select:focus, textarea:focus { border-color: var(--blurple); }
   textarea { resize: vertical; min-height: 76px; }
 
@@ -199,94 +213,200 @@
       #232428;
     display: flex; justify-content: center; align-items: flex-start;
   }
-  .dc-message {
+  .discord-preview-wrapper { font-family: var(--font-sans); }
+  .discord-preview-stage {
     width: 100%; max-width: 560px;
+    display: flex; flex-direction: column; align-items: stretch;
+    font-family: var(--font-sans);
+  }
+  .discord-preview-stage.is-modal { max-width: 480px; }
+  .dc-message {
+    width: 100%;
     background: var(--panel-2);
     border-radius: 8px;
     padding: 14px;
-    box-shadow: 0 8px 28px #0005;
+    box-shadow: var(--dc-shadow);
     display: flex; flex-direction: column; gap: 9px;
+    color: var(--dc-text);
   }
-  .dc-empty { color: var(--faint); text-align: center; padding: 30px 10px; }
+  .dc-modal-preview {
+    width: 100%; max-width: 480px; box-sizing: border-box;
+    background: var(--dc-modal);
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: var(--dc-shadow);
+    color: var(--dc-text);
+  }
+  .dc-modal-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .dc-modal-title {
+    margin: 0; color: var(--dc-header);
+    font-size: 20px; font-weight: 600; line-height: 1.25;
+  }
+  .dc-modal-close {
+    flex: none; border: 0; background: transparent;
+    color: var(--dc-muted); font-size: 20px; line-height: 1;
+    padding: 2px 4px; border-radius: 4px;
+    transition: color .17s ease, background-color .17s ease;
+  }
+  .dc-modal-close:hover { color: var(--dc-header); background: rgba(255, 255, 255, .06); }
+  .dc-modal-body { display: flex; flex-direction: column; gap: 16px; }
+  .dc-empty { color: var(--dc-muted); text-align: center; padding: 30px 10px; }
 
   .dc-container {
     border-left: 4px solid var(--accent, var(--blurple));
-    background: #2b2d31;
+    background: var(--dc-secondary);
     border-radius: 7px;
     padding: 11px 12px;
     display: flex; flex-direction: column; gap: 9px;
   }
   .dc-container.no-accent { border-left-color: transparent; }
-  .dc-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: stretch; }
+  .dc-container-inner { display: flex; flex-direction: column; gap: 9px; }
+  .dc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
   .dc-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-height: 32px; padding: 6px 13px;
-    border: 0; border-radius: 5px;
-    font-weight: 600; font-size: 13px; color: #fff;
-    white-space: nowrap;
+    height: 32px; min-height: 32px; padding: 2px 16px;
+    border: 0; border-radius: 3px;
+    font-family: var(--font-sans);
+    font-size: 14px; font-weight: 500; line-height: 16px; color: #fff;
+    white-space: nowrap; cursor: pointer;
+    transition: background-color .17s ease, color .17s ease;
   }
-  .dc-btn.s1 { background: #5865f2; }
-  .dc-btn.s2 { background: #4e5058; }
-  .dc-btn.s3 { background: #248046; }
-  .dc-btn.s4 { background: #da373c; }
-  .dc-btn.s5, .dc-btn.s6 { background: #4e5058; }
+  .dc-btn.s1 { background: var(--blurple); }
+  .dc-btn.s1:hover { background: #4752c4; }
+  .dc-btn.s2 { background: var(--dc-grey); }
+  .dc-btn.s2:hover { background: #6d6f78; }
+  .dc-btn.s3 { background: var(--dc-success); }
+  .dc-btn.s3:hover { background: #1a6334; }
+  .dc-btn.s4 { background: var(--dc-danger); }
+  .dc-btn.s4:hover { background: #a12828; }
+  .dc-btn.s5, .dc-btn.s6 { background: var(--dc-grey); }
+  .dc-btn.s5:hover, .dc-btn.s6:hover { background: #6d6f78; }
   .dc-btn.s5::after { content: "↗"; font-size: 11px; opacity: .8; }
-  .dc-btn:disabled { cursor: default; opacity: 1; }
+  .dc-btn:active { transform: translateY(1px); }
   .dc-select {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: #1e1f22; border: 1px solid #4b4d55; border-radius: 5px;
-    color: var(--muted); padding: 7px 10px; font-size: 13px; flex: 1 1 190px;
+    position: relative;
+    display: flex; align-items: center; justify-content: flex-start;
+    width: 100%; flex: 1 1 190px; min-height: 40px;
+    background: var(--dc-input); color: var(--dc-text);
+    border: 0; border-radius: 4px;
+    padding: 10px 36px 10px 10px;
+    font-family: var(--font-sans); font-size: 14px; text-align: left;
+    cursor: pointer;
   }
-  .dc-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .dc-text h1, .dc-text h2, .dc-text h3 { margin: 4px 0; line-height: 1.2; }
+  .dc-select::after {
+    content: ""; position: absolute; right: 14px; top: 50%;
+    width: 8px; height: 8px;
+    border-right: 2px solid var(--dc-muted);
+    border-bottom: 2px solid var(--dc-muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .dc-text { color: var(--dc-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dc-text h1, .dc-text h2, .dc-text h3 { margin: 4px 0; line-height: 1.2; color: var(--dc-header); }
   .dc-text pre {
-    background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px;
+    background: var(--dc-input); border: 1px solid var(--line); border-radius: 6px;
     padding: 8px; overflow: auto; font-size: 12px;
   }
-  .dc-text code { background: #1e1f22; border-radius: 4px; padding: 1px 4px; font-size: .92em; }
+  .dc-text code { background: var(--dc-input); border-radius: 4px; padding: 1px 4px; font-size: .92em; }
   .dc-text a { color: var(--link); text-decoration: none; }
   .dc-text a:hover { text-decoration: underline; }
   .dc-section { display: flex; gap: 12px; align-items: flex-start; }
   .dc-section-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
-  .dc-thumb { width: 78px; height: 78px; border-radius: 7px; object-fit: cover; flex: none; background: #1e1f22; }
+  .dc-thumb { width: 78px; height: 78px; border-radius: 7px; object-fit: cover; flex: none; background: var(--dc-input); }
   .dc-media-placeholder {
-    width: 78px; height: 78px; border-radius: 7px; background: #1e1f22;
+    width: 78px; height: 78px; border-radius: 7px; background: var(--dc-input);
     display: grid; place-items: center; color: var(--faint); font-size: 20px;
-    border: 1px dashed #4a4d55; flex: none;
+    border: 1px dashed var(--dc-grey); flex: none;
   }
   .dc-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
   .dc-gallery .dc-media {
-    min-height: 90px; border-radius: 7px; overflow: hidden; background: #1e1f22;
+    min-height: 90px; border-radius: 7px; overflow: hidden; background: var(--dc-input);
     display: flex; flex-direction: column;
   }
-  .dc-gallery img { width: 100%; height: 100px; object-fit: cover; display: block; background: #1e1f22; }
-  .dc-gallery .g-cap { padding: 5px 7px; font-size: 11px; color: var(--muted); }
-  .dc-sep { border: 0; border-top: 1px solid #3f4147; margin: 2px 0; }
+  .dc-gallery img { width: 100%; height: 100px; object-fit: cover; display: block; background: var(--dc-input); }
+  .dc-gallery .g-cap { padding: 5px 7px; font-size: 11px; color: var(--dc-muted); }
+  .dc-sep { border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
   .dc-sep.large { margin: 10px 0; }
   .dc-sep.noline { border-color: transparent; }
   .dc-file {
     display: flex; align-items: center; gap: 9px; padding: 9px 11px;
-    background: #1e1f22; border: 1px solid #3f4147; border-radius: 7px; font-size: 12px;
+    background: var(--dc-input); border: 1px solid var(--line); border-radius: 7px; font-size: 12px;
   }
   .dc-file .f-icon { font-size: 20px; }
-  .dc-label { display: flex; flex-direction: column; gap: 5px; }
-  .dc-label-text { font-size: 12px; font-weight: 600; color: #e6e8ea; }
-  .dc-label-desc { font-size: 11px; color: var(--muted); }
+
+  .dc-label { display: flex; flex-direction: column; gap: 0; }
+  .dc-label-text {
+    display: block; color: var(--dc-muted);
+    font-size: 12px; font-weight: 700; letter-spacing: .02em;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .dc-label-desc { color: var(--dc-muted); font-size: 12px; line-height: 1.35; margin-top: 8px; }
   .dc-input {
-    padding: 8px 10px; border-radius: 5px; border: 1px solid #4b4d55;
-    background: #1e1f22; color: var(--muted); font-size: 13px;
-    width: 100%;
+    width: 100%; background: var(--dc-input); color: var(--dc-text);
+    border: 0; border-radius: 3px; padding: 10px;
+    font-family: var(--font-sans); font-size: 16px; line-height: 1.25;
+    outline: none; transition: box-shadow .17s ease;
   }
+  .dc-input::placeholder { color: var(--dc-placeholder); }
+  .dc-input:focus { box-shadow: 0 0 0 2px var(--blurple); }
+  .dc-input[readonly] { cursor: text; }
   .dc-drop {
-    border: 1px dashed #5c5f67; border-radius: 7px; padding: 17px;
-    text-align: center; color: var(--muted); font-size: 12px;
-    display: flex; flex-direction: column; gap: 4px;
+    border: 2px dashed var(--dc-grey);
+    background: var(--dc-secondary);
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    color: var(--dc-muted);
+    font-size: 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
-  .dc-drop b { color: var(--text); font-size: 12px; }
-  .dc-choice { display: flex; flex-direction: column; gap: 6px; }
-  .dc-choice-row { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
-  .dc-choice-row input { width: auto; margin-top: 2px; }
-  .dc-choice-row small { display: block; color: var(--muted); font-size: 11px; }
+  .dc-drop b { color: var(--dc-muted); font-size: 14px; font-weight: 600; }
+
+  .dc-choice { display: flex; flex-direction: column; gap: 10px; }
+  .dc-choice-row {
+    position: relative;
+    display: flex; align-items: flex-start;
+    color: var(--dc-text); font-size: 16px; line-height: 1.35;
+    cursor: pointer; user-select: none;
+  }
+  .dc-choice-input {
+    position: absolute; width: 20px; height: 20px;
+    margin: 0; opacity: 0; pointer-events: none;
+    appearance: none; -webkit-appearance: none;
+  }
+  .dc-choice-box {
+    width: 20px; height: 20px; flex: none;
+    display: grid; place-items: center;
+    margin-top: 1px;
+    border: 2px solid var(--dc-muted);
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color .12s ease, border-color .12s ease;
+  }
+  .dc-choice-input[type="checkbox"] + .dc-choice-box { border-radius: 4px; }
+  .dc-choice-icon {
+    width: 12px; height: 12px; color: #fff;
+    opacity: 0; transform: scale(.6);
+    transition: opacity .12s ease, transform .12s ease;
+  }
+  .dc-choice-input:checked + .dc-choice-box {
+    background: var(--blurple); border-color: var(--blurple);
+  }
+  .dc-choice-input:checked + .dc-choice-box .dc-choice-icon {
+    opacity: 1; transform: scale(1);
+  }
+  .dc-choice-input:focus-visible + .dc-choice-box {
+    box-shadow: 0 0 0 2px var(--dc-modal), 0 0 0 4px var(--blurple);
+  }
+  .dc-choice-text { color: var(--dc-text); font-size: 16px; margin-left: 8px; }
+  .dc-choice-text small {
+    display: block; color: var(--dc-muted);
+    font-size: 13px; line-height: 1.35; margin-top: 2px;
+  }
+
   .spoiler { filter: blur(4px); cursor: pointer; }
   .spoiler.revealed { filter: none; }
   .dc-container.is-spoiler > *:not(.spoiler-overlay) { filter: blur(6px); }
@@ -421,7 +541,7 @@
 
   <section class="panel preview-panel">
     <div class="panel-head"><h2>Preview</h2><span>Discord-like · click spoilers to reveal</span></div>
-    <div class="preview-wrap"><div class="dc-message" id="preview"></div></div>
+    <div class="preview-wrap discord-preview-wrapper"><div class="discord-preview-stage" id="preview"></div></div>
   </section>
 
   <aside class="panel inspector-panel">
@@ -776,7 +896,7 @@
 
   function makeModalExample() {
     const intro = makeNode('TEXT_DISPLAY');
-    intro.content = '## XuanQiao modal\nEvery modal input must be wrapped in a **Label**.';
+    intro.content = 'Every modal input is wrapped in a **Label**. Pick a class, schedule and optional attachments.';
 
     const name = makeNode('LABEL');
     name.label = 'Your name';
@@ -1677,6 +1797,23 @@
       onerror="this.outerHTML='<div class=&quot;dc-media-placeholder ${sizeClass}&quot;>▧</div>'" />`;
   }
 
+  const CHOICE_ICONS = {
+    radio: '<circle cx="12" cy="12" r="6" fill="currentColor"></circle>',
+    checkbox: '<path d="M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6L20.4 8.2 19 6.8z" fill="currentColor"></path>',
+  };
+
+  function choiceRow(option, type, name) {
+    const checked = option.is_default ? ' checked' : '';
+    return `<label class="dc-choice-row">
+      <input class="dc-choice-input" type="${type}" name="${esc(name)}"${checked} aria-label="${esc(option.label)}">
+      <span class="dc-choice-box" aria-hidden="true">
+        <svg class="dc-choice-icon" viewBox="0 0 24 24" focusable="false">${CHOICE_ICONS[type]}</svg>
+      </span>
+      <span class="dc-choice-text">${esc(option.label)}${option.description
+        ? `<small>${esc(option.description)}</small>` : ''}</span>
+    </label>`;
+  }
+
   function previewNode(node, parentType = null) {
     switch (node.type) {
       case 'CONTAINER': {
@@ -1697,7 +1834,7 @@
         const label = node.style === 6
           ? 'Premium'
           : (node.label || (node.style === 5 ? 'Link' : 'Button'));
-        return `<button class="dc-btn s${style}" disabled>${emoji}<span>${esc(label)}</span></button>`;
+        return `<button class="dc-btn s${style}" type="button" aria-disabled="true" title="${esc(label)}">${emoji}<span>${esc(label)}</span></button>`;
       }
 
       case 'TEXT_SELECT_MENU':
@@ -1705,7 +1842,7 @@
       case 'ROLE_SELECT_MENU':
       case 'MENTIONABLE_SELECT_MENU':
       case 'CHANNEL_SELECT_MENU':
-        return `<div class="dc-select"><span>${esc(node.placeholder || 'Make a selection')}</span><span>▾</span></div>`;
+        return `<div class="dc-select" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false"><span>${esc(node.placeholder || 'Make a selection')}</span></div>`;
 
       case 'TEXT_DISPLAY':
         return `<div class="dc-text">${renderMarkdown(node.content || '')}</div>`;
@@ -1748,46 +1885,79 @@
       }
 
       case 'TEXT_INPUT':
-        return `<input class="dc-input" type="text" placeholder="${esc(node.placeholder || node.label || '')}" disabled>`;
+        return `<input class="dc-input" type="text" value="${esc(node.value || '')}" placeholder="${esc(node.placeholder || node.label || '')}" aria-label="${esc(node.label || 'Text input')}" readonly>`;
 
       case 'FILE_UPLOAD':
-        return `<div class="dc-drop"><b>${esc(node.custom_id || 'files')}</b><span>Drag and drop files here · ${node.min_values}–${node.max_values}</span></div>`;
+        return `<div class="dc-drop"><b>Drag and drop files here</b><span>${esc(node.custom_id || 'files')} · ${node.min_values}–${node.max_values} file(s)</span></div>`;
 
       case 'RADIO_GROUP':
-        return `<div class="dc-choice">${node.options.map((option) => `
-          <div class="dc-choice-row"><input type="radio" disabled ${option.is_default ? 'checked' : ''}>
-            <span>${esc(option.label)}${option.description ? `<small>${esc(option.description)}</small>` : ''}</span>
-          </div>
-        `).join('')}</div>`;
+        return `<div class="dc-choice" role="radiogroup" aria-label="${esc(node.custom_id || 'Radio group')}">${node.options.map(
+          (option) => choiceRow(option, 'radio', `radio-${node.id}`),
+        ).join('')}</div>`;
 
       case 'CHECKBOX_GROUP':
-        return `<div class="dc-choice">${node.options.map((option) => `
-          <div class="dc-choice-row"><input type="checkbox" disabled ${option.is_default ? 'checked' : ''}>
-            <span>${esc(option.label)}${option.description ? `<small>${esc(option.description)}</small>` : ''}</span>
-          </div>
-        `).join('')}</div>`;
+        return `<div class="dc-choice" role="group" aria-label="${esc(node.custom_id || 'Checkbox group')}">${node.options.map(
+          (option, index) => choiceRow(option, 'checkbox', `checkbox-${node.id}-${index}`),
+        ).join('')}</div>`;
 
       case 'CHECKBOX':
-        return `<div class="dc-choice"><div class="dc-choice-row">
-          <input type="checkbox" disabled ${node.is_default ? 'checked' : ''}><span>${esc(node.custom_id || 'checkbox')}</span>
-        </div></div>`;
+        return `<div class="dc-choice">${choiceRow(
+          { label: node.custom_id || 'checkbox', description: '', is_default: node.is_default },
+          'checkbox',
+          `checkbox-${node.id}`,
+        )}</div>`;
 
       default:
         return '';
     }
   }
 
+  function bindPreviewInteractivity(root) {
+    root.querySelectorAll('.dc-choice-input').forEach((input) => {
+      const sync = () => {
+        const row = input.closest('.dc-choice-row');
+        if (row) row.classList.toggle('is-selected', input.checked);
+        if (input.type === 'radio' && input.checked) {
+          root.querySelectorAll('input[type="radio"]').forEach((other) => {
+            if (other !== input && other.name === input.name) {
+              const otherRow = other.closest('.dc-choice-row');
+              if (otherRow) otherRow.classList.remove('is-selected');
+            }
+          });
+        }
+      };
+      input.addEventListener('change', sync);
+      sync();
+    });
+
+    root.querySelectorAll('[data-spoiler], .spoiler').forEach((element) => {
+      element.addEventListener('click', () => element.classList.toggle('revealed'));
+    });
+  }
+
   function renderPreview() {
     const preview = $('#preview');
+    preview.classList.toggle('is-modal', state.mode === 'modal');
+
     if (state.components.length === 0) {
       preview.innerHTML = '<div class="dc-empty">Nothing to preview yet.</div>';
       return;
     }
-    preview.innerHTML = state.components.map((node) => previewNode(node, null)).join('');
 
-    preview.querySelectorAll('[data-spoiler], .spoiler').forEach((element) => {
-      element.addEventListener('click', () => element.classList.toggle('revealed'));
-    });
+    if (state.mode === 'modal') {
+      const title = state.modal.title || 'XuanQiao modal';
+      preview.innerHTML = `<section class="dc-modal-preview" role="dialog" aria-modal="true" aria-labelledby="dc-modal-title">
+        <header class="dc-modal-head">
+          <h2 class="dc-modal-title" id="dc-modal-title">${esc(title)}</h2>
+          <button class="dc-modal-close" type="button" aria-label="Close">✕</button>
+        </header>
+        <div class="dc-modal-body">${state.components.map((node) => previewNode(node, 'MODAL')).join('')}</div>
+      </section>`;
+    } else {
+      preview.innerHTML = `<article class="dc-message">${state.components.map((node) => previewNode(node, 'MESSAGE')).join('')}</article>`;
+    }
+
+    bindPreviewInteractivity(preview);
   }
 
   /* ------------------------------------------------------------------ */
