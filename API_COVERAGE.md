@@ -142,6 +142,7 @@ enough for "Implemented": payload construction/parsing and tests are required.
 | Command permissions | Get/set guild command permissions | Implemented | Implemented | Official Docs | Unit |
 | Components V2 | Layout components in messages/modals | Implemented | Implemented | Official Docs | Unit |
 | Buttons / select menus / text inputs | All component types | Implemented | Implemented | Official Docs | Unit |
+| Modal components | Label, File Upload, Radio Group, Checkbox Group, Checkbox, Text Display | Implemented | Implemented | Official Docs | Unit |
 
 ### Stage, voice, invites, gateway
 

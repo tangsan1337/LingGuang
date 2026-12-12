@@ -2181,6 +2181,7 @@ class TestEntityFactoryImpl:
                 "last_pin_timestamp": None,
                 "parent_id": None,
                 "application_id": None,
+                "default_auto_archive_duration": None,
             }
         )
         assert guild_text_channel.topic is None
@@ -2188,6 +2189,7 @@ class TestEntityFactoryImpl:
         assert guild_text_channel.last_pin_timestamp is None
         assert guild_text_channel.parent_id is None
         assert guild_text_channel.application_id is None
+        assert guild_text_channel.default_auto_archive_duration == datetime.timedelta(minutes=1440)
 
     def test_deserialize_guild_news_channel(
         self, entity_factory_impl, mock_app, guild_news_channel_payload, permission_overwrite_payload
@@ -5735,6 +5737,61 @@ class TestEntityFactoryImpl:
         interaction = entity_factory_impl.deserialize_modal_interaction(modal_interaction_payload)
         assert len(interaction.components) == 0
 
+    def test_deserialize_modal_interaction_with_labels(self, entity_factory_impl, modal_interaction_payload):
+        modal_interaction_payload["data"]["components"] = [
+            {
+                "type": 18,
+                "id": 1,
+                "label": "Your name",
+                "description": "Please tell us your name",
+                "component": {"type": 4, "id": 2, "custom_id": "name", "value": "Wumpus"},
+            },
+            {
+                "type": 18,
+                "id": 3,
+                "label": "Files",
+                "component": {"type": 19, "id": 4, "custom_id": "files", "values": ["123"]},
+            },
+            {
+                "type": 18,
+                "id": 5,
+                "label": "Class",
+                "component": {"type": 21, "id": 6, "custom_id": "class", "value": "warrior"},
+            },
+            {
+                "type": 18,
+                "id": 7,
+                "label": "Days",
+                "component": {"type": 22, "id": 8, "custom_id": "days", "values": ["mon"]},
+            },
+            {
+                "type": 18,
+                "id": 9,
+                "label": "Agree",
+                "component": {"type": 23, "id": 10, "custom_id": "agree", "value": True},
+            },
+            {
+                "type": 18,
+                "id": 11,
+                "label": "Favorite",
+                "component": {"type": 3, "id": 12, "custom_id": "favorite", "values": ["ant", "butterfly"]},
+            },
+        ]
+
+        interaction = entity_factory_impl.deserialize_modal_interaction(modal_interaction_payload)
+
+        labels = [
+            component for component in interaction.components if isinstance(component, component_models.LabelComponent)
+        ]
+        assert len(labels) == 6
+        assert labels[0].component.custom_id == "name"
+        assert labels[0].component.value == "Wumpus"
+        assert labels[1].component.values == ["123"]
+        assert labels[2].component.value == "warrior"
+        assert labels[3].component.values == ["mon"]
+        assert labels[4].component.value is True
+        assert labels[5].component.values == ["ant", "butterfly"]
+
     ##################
     # STICKER MODELS #
     ##################
@@ -6308,6 +6365,17 @@ class TestEntityFactoryImpl:
         assert button.custom_id is None
         assert button.url is None
         assert button.is_disabled is False
+        assert button.sku_id is None
+
+    def test__deserialize_premium_button(self, entity_factory_impl):
+        button = entity_factory_impl._deserialize_button(
+            {"id": 9173653, "type": 2, "style": 6, "sku_id": "123456789012345678"}
+        )
+
+        assert button.style is component_models.ButtonStyle.PREMIUM
+        assert button.sku_id == snowflakes.Snowflake(123456789012345678)
+        assert button.custom_id is None
+        assert button.url is None
 
     @pytest.fixture
     def select_menu_payload(self, custom_emoji_payload):
@@ -6384,6 +6452,96 @@ class TestEntityFactoryImpl:
         assert text_input.value == "Wumpus"
 
         assert isinstance(text_input, component_models.TextInputComponent)
+
+    @pytest.fixture
+    def file_upload_payload(self):
+        return {"type": 19, "id": 8192837, "custom_id": "files", "values": ["123", "456"]}
+
+    def test__deserialize_file_upload(self, entity_factory_impl, file_upload_payload):
+        file_upload = entity_factory_impl._deserialize_file_upload(file_upload_payload)
+
+        assert file_upload.type == component_models.ComponentType.FILE_UPLOAD
+        assert file_upload.id == 8192837
+        assert file_upload.custom_id == "files"
+        assert file_upload.values == ["123", "456"]
+
+        assert isinstance(file_upload, component_models.FileUploadComponent)
+
+    @pytest.fixture
+    def radio_group_payload(self):
+        return {"type": 21, "id": 3827481, "custom_id": "class", "value": "warrior"}
+
+    def test__deserialize_radio_group(self, entity_factory_impl, radio_group_payload):
+        radio_group = entity_factory_impl._deserialize_radio_group(radio_group_payload)
+
+        assert radio_group.type == component_models.ComponentType.RADIO_GROUP
+        assert radio_group.id == 3827481
+        assert radio_group.custom_id == "class"
+        assert radio_group.value == "warrior"
+
+        assert isinstance(radio_group, component_models.RadioGroupComponent)
+
+    def test__deserialize_radio_group_without_value(self, entity_factory_impl, radio_group_payload):
+        del radio_group_payload["value"]
+
+        radio_group = entity_factory_impl._deserialize_radio_group(radio_group_payload)
+
+        assert radio_group.value is None
+
+    @pytest.fixture
+    def checkbox_group_payload(self):
+        return {"type": 22, "id": 9182736, "custom_id": "days", "values": ["mon", "tue"]}
+
+    def test__deserialize_checkbox_group(self, entity_factory_impl, checkbox_group_payload):
+        checkbox_group = entity_factory_impl._deserialize_checkbox_group(checkbox_group_payload)
+
+        assert checkbox_group.type == component_models.ComponentType.CHECKBOX_GROUP
+        assert checkbox_group.id == 9182736
+        assert checkbox_group.custom_id == "days"
+        assert checkbox_group.values == ["mon", "tue"]
+
+        assert isinstance(checkbox_group, component_models.CheckboxGroupComponent)
+
+    @pytest.fixture
+    def checkbox_payload(self):
+        return {"type": 23, "id": 1029384, "custom_id": "agree", "value": True}
+
+    def test__deserialize_checkbox(self, entity_factory_impl, checkbox_payload):
+        checkbox = entity_factory_impl._deserialize_checkbox(checkbox_payload)
+
+        assert checkbox.type == component_models.ComponentType.CHECKBOX
+        assert checkbox.id == 1029384
+        assert checkbox.custom_id == "agree"
+        assert checkbox.value is True
+
+        assert isinstance(checkbox, component_models.CheckboxComponent)
+
+    @pytest.fixture
+    def label_payload(self, text_input_payload):
+        return {
+            "type": 18,
+            "id": 9182736,
+            "label": "Your name",
+            "description": "Please tell us your name",
+            "component": text_input_payload,
+        }
+
+    def test__deserialize_label_component(self, entity_factory_impl, label_payload, text_input_payload):
+        label = entity_factory_impl._deserialize_label_component(label_payload)
+
+        assert label is not None
+        assert label.type == component_models.ComponentType.LABEL
+        assert label.id == 9182736
+        assert label.label == "Your name"
+        assert label.description == "Please tell us your name"
+        assert label.component == entity_factory_impl._deserialize_text_input(text_input_payload)
+
+        assert isinstance(label, component_models.LabelComponent)
+
+    def test__deserialize_label_component_with_unknown_child(self, entity_factory_impl, label_payload):
+        label_payload["component"] = {"type": 9999}
+
+        assert entity_factory_impl._deserialize_label_component(label_payload) is None
 
     @pytest.fixture
     def media_payload(self):
@@ -6659,6 +6817,13 @@ class TestEntityFactoryImpl:
 
         assert container.accent_color is None
 
+    def test__deserialize_container_component_with_black_accent_color(self, entity_factory_impl, container_payload):
+        container_payload["accent_color"] = 0
+
+        container = entity_factory_impl._deserialize_container_component(container_payload)
+
+        assert container.accent_color == color_models.Color.from_int(0)
+
     def test__deserialize_container_component_with_unknown_component_type(self, entity_factory_impl, container_payload):
         container_payload["components"] = [{"type": 9999}]
 
@@ -6723,6 +6888,15 @@ class TestEntityFactoryImpl:
         modal_components = entity_factory_impl._deserialize_modal_components([{"type": 9999}])
 
         assert len(modal_components) == 0
+
+    def test__deserialize_modal_components_with_text_display(self, entity_factory_impl):
+        modal_components = entity_factory_impl._deserialize_modal_components([{"type": 10, "id": 9840745}])
+
+        assert modal_components == [
+            component_models.TextDisplayComponent(
+                type=component_models.ComponentType.TEXT_DISPLAY, id=9840745, content=None
+            )
+        ]
 
     @pytest.mark.skip("Pending removal.")
     @pytest.mark.parametrize(
@@ -8395,6 +8569,13 @@ class TestEntityFactoryImpl:
         assert template.source_guild.afk_channel_id is None
         assert template.source_guild.system_channel_id is None
         assert template.is_unsynced is False
+
+    def test_deserialize_template_with_null_auto_archive_duration(self, entity_factory_impl, template_payload):
+        template_payload["serialized_source_guild"]["channels"][0]["default_auto_archive_duration"] = None
+        template = entity_factory_impl.deserialize_template(template_payload)
+
+        channel = next(iter(template.source_guild.channels.values()))
+        assert channel.default_auto_archive_duration == datetime.timedelta(minutes=1440)
 
     ###############
     # USER MODELS #

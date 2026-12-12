@@ -37,15 +37,20 @@ __all__: typing.Sequence[str] = (
     "AutoModTimeoutActionBuilder",
     "AutocompleteChoiceBuilder",
     "ChannelSelectMenuBuilder",
+    "CheckboxComponentBuilder",
+    "CheckboxGroupComponentBuilder",
+    "CheckboxGroupOptionBuilder",
     "CommandBuilder",
     "ContainerComponentBuilder",
     "ContextMenuCommandBuilder",
     "FileComponentBuilder",
+    "FileUploadComponentBuilder",
     "InteractionAutocompleteBuilder",
     "InteractionDeferredBuilder",
     "InteractionMessageBuilder",
     "InteractionModalBuilder",
     "InteractiveButtonBuilder",
+    "LabelComponentBuilder",
     "LinkButtonBuilder",
     "MediaGalleryComponentBuilder",
     "MediaGalleryItemBuilder",
@@ -54,6 +59,8 @@ __all__: typing.Sequence[str] = (
     "PollAnswerBuilder",
     "PollBuilder",
     "PremiumButtonBuilder",
+    "RadioGroupComponentBuilder",
+    "RadioGroupOptionBuilder",
     "SectionComponentBuilder",
     "SelectMenuBuilder",
     "SelectOptionBuilder",
@@ -1489,12 +1496,19 @@ class InteractionModalBuilder(special_endpoints.InteractionModalBuilder):
     def build(
         self, entity_factory: entity_factory_.EntityFactory, /
     ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
+        components_payload: list[typing.MutableMapping[str, typing.Any]] = []
+        attachments: list[files.Resource[files.AsyncReader]] = []
+        for component in self._components:
+            component_payload, component_attachments = component.build()
+            components_payload.append(component_payload)
+            attachments.extend(component_attachments)
+
         data = data_binding.JSONObjectBuilder()
         data.put("title", self._title)
         data.put("custom_id", self._custom_id)
-        data.put_array("components", self._components, conversion=lambda component: component.build())
+        data["components"] = components_payload
 
-        return {"type": self.type, "data": data}, ()
+        return {"type": self.type, "data": data}, attachments
 
 
 @attrs.define(kw_only=False, weakref_slot=False)
@@ -1753,7 +1767,7 @@ def _build_emoji(
         emoji's string representation (index 1).
     """
     # Since these builder classes may be reused, this method should be called when the builder is being constructed.
-    if emoji is not undefined.UNDEFINED:
+    if emoji is not undefined.UNDEFINED and emoji is not None:
         if isinstance(emoji, (int, emojis.CustomEmoji)):
             return str(int(emoji)), undefined.UNDEFINED
 
@@ -2029,6 +2043,10 @@ class SelectMenuBuilder(special_endpoints.SelectMenuBuilder):
     _min_values: int = attrs.field(alias="min_values", default=0)
     _max_values: int = attrs.field(alias="max_values", default=1)
     _is_disabled: bool = attrs.field(alias="is_disabled", default=False)
+    _required: undefined.UndefinedOr[bool] = attrs.field(alias="required", default=undefined.UNDEFINED, kw_only=True)
+    _default_values: list[component_models.SelectDefaultValue] = attrs.field(
+        alias="default_values", factory=list, kw_only=True
+    )
 
     @property
     @typing_extensions.override
@@ -2065,6 +2083,23 @@ class SelectMenuBuilder(special_endpoints.SelectMenuBuilder):
     def max_values(self) -> int:
         return self._max_values
 
+    @property
+    @typing_extensions.override
+    def is_required(self) -> undefined.UndefinedOr[bool]:
+        return self._required
+
+    @property
+    @typing_extensions.override
+    def default_values(self) -> typing.Sequence[component_models.SelectDefaultValue]:
+        return self._default_values.copy()
+
+    @typing_extensions.override
+    def add_default_value(
+        self, id: snowflakes.Snowflakeish, type_: component_models.SelectDefaultValueType | str, /
+    ) -> Self:
+        self._default_values.append(component_models.SelectDefaultValue(id=snowflakes.Snowflake(id), type=type_))
+        return self
+
     @typing_extensions.override
     def set_custom_id(self, custom_id: str, /) -> Self:
         self._custom_id = custom_id
@@ -2091,6 +2126,11 @@ class SelectMenuBuilder(special_endpoints.SelectMenuBuilder):
         return self
 
     @typing_extensions.override
+    def set_is_required(self, required: undefined.UndefinedOr[bool], /) -> Self:
+        self._required = required
+        return self
+
+    @typing_extensions.override
     def build(
         self,
     ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
@@ -2102,7 +2142,14 @@ class SelectMenuBuilder(special_endpoints.SelectMenuBuilder):
         data.put("placeholder", self._placeholder)
         data.put("min_values", self._min_values)
         data.put("max_values", self._max_values)
-        data.put("disabled", self._is_disabled)
+        data.put("required", self._required)
+
+        if self._default_values:
+            data["default_values"] = [{"id": str(value.id), "type": value.type} for value in self._default_values]
+
+        if self._is_disabled:
+            data["disabled"] = True
+
         return data, []
 
 
@@ -2131,6 +2178,7 @@ class TextSelectMenuBuilder(SelectMenuBuilder, special_endpoints.TextSelectMenuB
         min_values: int = 0,
         max_values: int = 1,
         is_disabled: bool = False,
+        required: undefined.UndefinedOr[bool] = undefined.UNDEFINED,
     ) -> None: ...
 
     @typing.overload
@@ -2144,6 +2192,7 @@ class TextSelectMenuBuilder(SelectMenuBuilder, special_endpoints.TextSelectMenuB
         min_values: int = 0,
         max_values: int = 1,
         is_disabled: bool = False,
+        required: undefined.UndefinedOr[bool] = undefined.UNDEFINED,
     ) -> None: ...
 
     def __init__(
@@ -2157,6 +2206,7 @@ class TextSelectMenuBuilder(SelectMenuBuilder, special_endpoints.TextSelectMenuB
         min_values: int = 0,
         max_values: int = 1,
         is_disabled: bool = False,
+        required: undefined.UndefinedOr[bool] = undefined.UNDEFINED,
     ) -> None:
         super().__init__(
             type=component_models.ComponentType.TEXT_SELECT_MENU,
@@ -2166,6 +2216,7 @@ class TextSelectMenuBuilder(SelectMenuBuilder, special_endpoints.TextSelectMenuB
             min_values=min_values,
             max_values=max_values,
             is_disabled=is_disabled,
+            required=required,
         )
         self._options = list(options)
         self._parent = parent
@@ -3065,6 +3116,454 @@ class ContainerComponentBuilder(special_endpoints.ContainerComponentBuilder):
         payload.put_array("components", components_payload)
 
         return payload, attachments
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class LabelComponentBuilder(special_endpoints.LabelComponentBuilder):
+    """Standard implementation of [`xuanqiao.api.special_endpoints.LabelComponentBuilder`][]."""
+
+    _id: undefined.UndefinedOr[int] = attrs.field(alias="id", default=undefined.UNDEFINED)
+    _label: str = attrs.field(alias="label")
+    _description: undefined.UndefinedOr[str] = attrs.field(alias="description", default=undefined.UNDEFINED)
+    _component: special_endpoints.LabelBuilderComponentsT = attrs.field(alias="component")
+
+    @property
+    @typing_extensions.override
+    def type(self) -> typing.Literal[component_models.ComponentType.LABEL]:
+        return component_models.ComponentType.LABEL
+
+    @property
+    @typing_extensions.override
+    def id(self) -> undefined.UndefinedOr[int]:
+        return self._id
+
+    @property
+    @typing_extensions.override
+    def label(self) -> str:
+        return self._label
+
+    @property
+    @typing_extensions.override
+    def description(self) -> undefined.UndefinedOr[str]:
+        return self._description
+
+    @property
+    @typing_extensions.override
+    def component(self) -> special_endpoints.LabelBuilderComponentsT:
+        return self._component
+
+    @typing_extensions.override
+    def set_label(self, label: str, /) -> Self:
+        self._label = label
+        return self
+
+    @typing_extensions.override
+    def set_description(self, description: undefined.UndefinedOr[str], /) -> Self:
+        self._description = description
+        return self
+
+    @typing_extensions.override
+    def set_component(self, component: special_endpoints.LabelBuilderComponentsT, /) -> Self:
+        self._component = component
+        return self
+
+    @typing_extensions.override
+    def build(
+        self,
+    ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
+        component_payload, attachments = self._component.build()
+
+        if self._component.type is component_models.ComponentType.TEXT_INPUT:
+            # Discord does not allow a text input inside a label to also set its own label.
+            component_payload.pop("label", None)
+
+        payload = data_binding.JSONObjectBuilder()
+        payload["type"] = self.type
+        payload["label"] = self._label
+        payload["component"] = component_payload
+        payload.put("description", self._description)
+        payload.put("id", self._id)
+
+        return payload, attachments
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class FileUploadComponentBuilder(special_endpoints.FileUploadComponentBuilder):
+    """Standard implementation of [`xuanqiao.api.special_endpoints.FileUploadComponentBuilder`][]."""
+
+    _id: undefined.UndefinedOr[int] = attrs.field(alias="id", default=undefined.UNDEFINED)
+    _custom_id: str = attrs.field(alias="custom_id")
+    _min_values: int = attrs.field(alias="min_values", default=1)
+    _max_values: int = attrs.field(alias="max_values", default=1)
+    _required: bool = attrs.field(alias="required", default=True)
+    _file_types: typing.Sequence[str] = attrs.field(alias="file_types", factory=tuple)
+
+    @property
+    @typing_extensions.override
+    def type(self) -> typing.Literal[component_models.ComponentType.FILE_UPLOAD]:
+        return component_models.ComponentType.FILE_UPLOAD
+
+    @property
+    @typing_extensions.override
+    def id(self) -> undefined.UndefinedOr[int]:
+        return self._id
+
+    @property
+    @typing_extensions.override
+    def custom_id(self) -> str:
+        return self._custom_id
+
+    @property
+    @typing_extensions.override
+    def min_values(self) -> int:
+        return self._min_values
+
+    @property
+    @typing_extensions.override
+    def max_values(self) -> int:
+        return self._max_values
+
+    @property
+    @typing_extensions.override
+    def is_required(self) -> bool:
+        return self._required
+
+    @property
+    @typing_extensions.override
+    def file_types(self) -> typing.Sequence[str]:
+        return self._file_types
+
+    @typing_extensions.override
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        self._custom_id = custom_id
+        return self
+
+    @typing_extensions.override
+    def set_min_values(self, value: int, /) -> Self:
+        self._min_values = value
+        return self
+
+    @typing_extensions.override
+    def set_max_values(self, value: int, /) -> Self:
+        self._max_values = value
+        return self
+
+    @typing_extensions.override
+    def set_required(self, required: bool, /) -> Self:
+        self._required = required
+        return self
+
+    @typing_extensions.override
+    def set_file_types(self, value: typing.Sequence[str], /) -> Self:
+        self._file_types = value
+        return self
+
+    @typing_extensions.override
+    def build(
+        self,
+    ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
+        payload = data_binding.JSONObjectBuilder()
+        payload["type"] = self.type
+        payload["custom_id"] = self._custom_id
+        payload["min_values"] = self._min_values
+        payload["max_values"] = self._max_values
+        payload["required"] = self._required
+        payload.put("id", self._id)
+
+        if self._file_types:
+            payload["file_types"] = list(self._file_types)
+
+        return payload, ()
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class RadioGroupOptionBuilder(special_endpoints.RadioGroupOptionBuilder):
+    """Standard implementation of [`xuanqiao.api.special_endpoints.RadioGroupOptionBuilder`][]."""
+
+    _label: str = attrs.field(alias="label")
+    _value: str = attrs.field(alias="value")
+    _description: undefined.UndefinedOr[str] = attrs.field(alias="description", default=undefined.UNDEFINED)
+    _is_default: bool = attrs.field(alias="is_default", default=False)
+
+    @property
+    @typing_extensions.override
+    def label(self) -> str:
+        return self._label
+
+    @property
+    @typing_extensions.override
+    def value(self) -> str:
+        return self._value
+
+    @property
+    @typing_extensions.override
+    def description(self) -> undefined.UndefinedOr[str]:
+        return self._description
+
+    @property
+    @typing_extensions.override
+    def is_default(self) -> bool:
+        return self._is_default
+
+    @typing_extensions.override
+    def set_label(self, label: str, /) -> Self:
+        self._label = label
+        return self
+
+    @typing_extensions.override
+    def set_value(self, value: str, /) -> Self:
+        self._value = value
+        return self
+
+    @typing_extensions.override
+    def set_description(self, description: undefined.UndefinedOr[str], /) -> Self:
+        self._description = description
+        return self
+
+    @typing_extensions.override
+    def set_is_default(self, state: bool, /) -> Self:
+        self._is_default = state
+        return self
+
+    @typing_extensions.override
+    def build(self) -> typing.MutableMapping[str, typing.Any]:
+        payload = data_binding.JSONObjectBuilder()
+        payload["label"] = self._label
+        payload["value"] = self._value
+        payload["default"] = self._is_default
+        payload.put("description", self._description)
+        return payload
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class CheckboxGroupOptionBuilder(RadioGroupOptionBuilder, special_endpoints.CheckboxGroupOptionBuilder):
+    """Standard implementation of [`xuanqiao.api.special_endpoints.CheckboxGroupOptionBuilder`][]."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class RadioGroupComponentBuilder(special_endpoints.RadioGroupComponentBuilder):
+    """Standard implementation of [`xuanqiao.api.special_endpoints.RadioGroupComponentBuilder`][]."""
+
+    _id: undefined.UndefinedOr[int] = attrs.field(alias="id", default=undefined.UNDEFINED)
+    _custom_id: str = attrs.field(alias="custom_id")
+    _options: list[special_endpoints.RadioGroupOptionBuilder] = attrs.field(alias="options", factory=list)
+    _required: bool = attrs.field(alias="required", default=True)
+
+    @property
+    @typing_extensions.override
+    def type(self) -> typing.Literal[component_models.ComponentType.RADIO_GROUP]:
+        return component_models.ComponentType.RADIO_GROUP
+
+    @property
+    @typing_extensions.override
+    def id(self) -> undefined.UndefinedOr[int]:
+        return self._id
+
+    @property
+    @typing_extensions.override
+    def custom_id(self) -> str:
+        return self._custom_id
+
+    @property
+    @typing_extensions.override
+    def options(self) -> typing.Sequence[special_endpoints.RadioGroupOptionBuilder]:
+        return self._options.copy()
+
+    @property
+    @typing_extensions.override
+    def is_required(self) -> bool:
+        return self._required
+
+    @typing_extensions.override
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        self._custom_id = custom_id
+        return self
+
+    @typing_extensions.override
+    def set_required(self, required: bool, /) -> Self:
+        self._required = required
+        return self
+
+    @typing_extensions.override
+    def add_option(
+        self,
+        label: str,
+        value: str,
+        /,
+        *,
+        description: undefined.UndefinedOr[str] = undefined.UNDEFINED,
+        is_default: bool = False,
+    ) -> Self:
+        return self.add_raw_option(
+            RadioGroupOptionBuilder(label=label, value=value, description=description, is_default=is_default)
+        )
+
+    @typing_extensions.override
+    def add_raw_option(self, option: special_endpoints.RadioGroupOptionBuilder, /) -> Self:
+        self._options.append(option)
+        return self
+
+    @typing_extensions.override
+    def build(
+        self,
+    ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
+        payload = data_binding.JSONObjectBuilder()
+        payload["type"] = self.type
+        payload["custom_id"] = self._custom_id
+        payload["options"] = [option.build() for option in self._options]
+        payload["required"] = self._required
+        payload.put("id", self._id)
+        return payload, ()
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class CheckboxGroupComponentBuilder(special_endpoints.CheckboxGroupComponentBuilder):
+    """Standard implementation of [`xuanqiao.api.special_endpoints.CheckboxGroupComponentBuilder`][]."""
+
+    _id: undefined.UndefinedOr[int] = attrs.field(alias="id", default=undefined.UNDEFINED)
+    _custom_id: str = attrs.field(alias="custom_id")
+    _options: list[special_endpoints.CheckboxGroupOptionBuilder] = attrs.field(alias="options", factory=list)
+    _min_values: int = attrs.field(alias="min_values", default=1)
+    _max_values: undefined.UndefinedOr[int] = attrs.field(alias="max_values", default=undefined.UNDEFINED)
+    _required: bool = attrs.field(alias="required", default=True)
+
+    @property
+    @typing_extensions.override
+    def type(self) -> typing.Literal[component_models.ComponentType.CHECKBOX_GROUP]:
+        return component_models.ComponentType.CHECKBOX_GROUP
+
+    @property
+    @typing_extensions.override
+    def id(self) -> undefined.UndefinedOr[int]:
+        return self._id
+
+    @property
+    @typing_extensions.override
+    def custom_id(self) -> str:
+        return self._custom_id
+
+    @property
+    @typing_extensions.override
+    def options(self) -> typing.Sequence[special_endpoints.CheckboxGroupOptionBuilder]:
+        return self._options.copy()
+
+    @property
+    @typing_extensions.override
+    def min_values(self) -> int:
+        return self._min_values
+
+    @property
+    @typing_extensions.override
+    def max_values(self) -> undefined.UndefinedOr[int]:
+        return self._max_values
+
+    @property
+    @typing_extensions.override
+    def is_required(self) -> bool:
+        return self._required
+
+    @typing_extensions.override
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        self._custom_id = custom_id
+        return self
+
+    @typing_extensions.override
+    def set_min_values(self, value: int, /) -> Self:
+        self._min_values = value
+        return self
+
+    @typing_extensions.override
+    def set_max_values(self, value: undefined.UndefinedOr[int], /) -> Self:
+        self._max_values = value
+        return self
+
+    @typing_extensions.override
+    def set_required(self, required: bool, /) -> Self:
+        self._required = required
+        return self
+
+    @typing_extensions.override
+    def add_option(
+        self,
+        label: str,
+        value: str,
+        /,
+        *,
+        description: undefined.UndefinedOr[str] = undefined.UNDEFINED,
+        is_default: bool = False,
+    ) -> Self:
+        return self.add_raw_option(
+            CheckboxGroupOptionBuilder(label=label, value=value, description=description, is_default=is_default)
+        )
+
+    @typing_extensions.override
+    def add_raw_option(self, option: special_endpoints.CheckboxGroupOptionBuilder, /) -> Self:
+        self._options.append(option)
+        return self
+
+    @typing_extensions.override
+    def build(
+        self,
+    ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
+        payload = data_binding.JSONObjectBuilder()
+        payload["type"] = self.type
+        payload["custom_id"] = self._custom_id
+        payload["options"] = [option.build() for option in self._options]
+        payload["min_values"] = self._min_values
+        payload["required"] = self._required
+        payload.put("max_values", self._max_values)
+        payload.put("id", self._id)
+        return payload, ()
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class CheckboxComponentBuilder(special_endpoints.CheckboxComponentBuilder):
+    """Standard implementation of [`xuanqiao.api.special_endpoints.CheckboxComponentBuilder`][]."""
+
+    _id: undefined.UndefinedOr[int] = attrs.field(alias="id", default=undefined.UNDEFINED)
+    _custom_id: str = attrs.field(alias="custom_id")
+    _is_default: bool = attrs.field(alias="is_default", default=False)
+
+    @property
+    @typing_extensions.override
+    def type(self) -> typing.Literal[component_models.ComponentType.CHECKBOX]:
+        return component_models.ComponentType.CHECKBOX
+
+    @property
+    @typing_extensions.override
+    def id(self) -> undefined.UndefinedOr[int]:
+        return self._id
+
+    @property
+    @typing_extensions.override
+    def custom_id(self) -> str:
+        return self._custom_id
+
+    @property
+    @typing_extensions.override
+    def is_default(self) -> bool:
+        return self._is_default
+
+    @typing_extensions.override
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        self._custom_id = custom_id
+        return self
+
+    @typing_extensions.override
+    def set_is_default(self, state: bool, /) -> Self:
+        self._is_default = state
+        return self
+
+    @typing_extensions.override
+    def build(
+        self,
+    ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
+        payload = data_binding.JSONObjectBuilder()
+        payload["type"] = self.type
+        payload["custom_id"] = self._custom_id
+        payload["default"] = self._is_default
+        payload.put("id", self._id)
+        return payload, ()
 
 
 @attrs.define(kw_only=True, weakref_slot=False)

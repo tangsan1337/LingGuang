@@ -1466,14 +1466,13 @@ class TestInteractionModalBuilder:
 
     def test_build(self):
         component = mock.Mock()
+        attachment = mock.Mock()
+        component.build.return_value = ({"type": 4}, [attachment])
         builder = special_endpoints.InteractionModalBuilder("title", "custom_id").add_component(component)
 
         result, attachments = builder.build(mock.Mock())
-        assert result == {
-            "type": 9,
-            "data": {"title": "title", "custom_id": "custom_id", "components": [component.build.return_value]},
-        }
-        assert attachments == ()
+        assert result == {"type": 9, "data": {"title": "title", "custom_id": "custom_id", "components": [{"type": 4}]}}
+        assert attachments == [attachment]
 
 
 class TestCommandBuilder:
@@ -1884,6 +1883,37 @@ class TestInteractiveButtonBuilder:
         }
         assert attachments == []
 
+    def test_build_with_none_emoji(self):
+        button = special_endpoints.InteractiveButtonBuilder(
+            style=components.ButtonStyle.SECONDARY, custom_id="no-emoji", label="No emoji", emoji=None
+        )
+
+        payload, attachments = button.build()
+
+        assert "emoji" not in payload
+        assert attachments == []
+
+
+class TestPremiumButtonBuilder:
+    def test_sku_id_property(self):
+        button = special_endpoints.PremiumButtonBuilder(sku_id=123456789012345678)
+
+        assert button.sku_id == 123456789012345678
+
+    def test_build(self):
+        button = special_endpoints.PremiumButtonBuilder(id=5855932, sku_id=123456789012345678)
+
+        payload, attachments = button.build()
+
+        assert payload == {
+            "id": 5855932,
+            "style": components.ButtonStyle.PREMIUM,
+            "type": components.ComponentType.BUTTON,
+            "disabled": False,
+            "sku_id": 123456789012345678,
+        }
+        assert attachments == []
+
 
 class TestSelectOptionBuilder:
     @pytest.fixture
@@ -2001,6 +2031,36 @@ class TestSelectMenuBuilder:
         assert menu.set_max_values(25) is menu
         assert menu.max_values == 25
 
+    def test_set_is_required(self, menu):
+        assert menu.set_is_required(False) is menu
+        assert menu.is_required is False
+
+    def test_add_default_value(self, menu):
+        assert menu.add_default_value(123, "user") is menu
+        assert len(menu.default_values) == 1
+        assert menu.default_values[0].id == 123
+        assert menu.default_values[0].type is components.SelectDefaultValueType.USER
+
+    def test_build_with_required(self):
+        menu = special_endpoints.SelectMenuBuilder(
+            custom_id="o2o2o2", type=components.ComponentType.TEXT_SELECT_MENU, required=True
+        )
+
+        payload, _ = menu.build()
+
+        assert payload["required"] is True
+
+    def test_build_with_default_values(self):
+        menu = special_endpoints.SelectMenuBuilder(
+            custom_id="o2o2o2",
+            type=components.ComponentType.USER_SELECT_MENU,
+            default_values=[components.SelectDefaultValue(id=123, type="user")],
+        )
+
+        payload, _ = menu.build()
+
+        assert payload["default_values"] == [{"id": "123", "type": "user"}]
+
     def test_build(self):
         menu = special_endpoints.SelectMenuBuilder(
             id=5855932,
@@ -2034,7 +2094,6 @@ class TestSelectMenuBuilder:
         assert payload == {
             "type": components.ComponentType.ROLE_SELECT_MENU,
             "custom_id": "o2o2o2",
-            "disabled": False,
             "min_values": 0,
             "max_values": 1,
         }
@@ -2116,7 +2175,6 @@ class TestTextSelectMenuBuilder:
             "custom_id": "fds  qw",
             "min_values": 0,
             "max_values": 1,
-            "disabled": False,
             "options": [],
         }
 
@@ -2171,7 +2229,6 @@ class TestChannelSelectMenuBuilder:
             "custom_id": "42312312",
             "min_values": 0,
             "max_values": 1,
-            "disabled": False,
             "channel_types": [],
         }
 
@@ -2671,6 +2728,132 @@ class TestFileComponentBuilder:
             "spoiler": False,
         }
         assert attachments == (files.ensure_resource("some-test-file.png"),)
+
+
+class TestModalV2Components:
+    def test_label_type_property(self):
+        label = special_endpoints.LabelComponentBuilder(
+            label="Name", component=special_endpoints.TextInputBuilder(custom_id="name", label="Name")
+        )
+
+        assert label.type is components.ComponentType.LABEL
+
+    def test_label_setters(self):
+        label = special_endpoints.LabelComponentBuilder(
+            label="Name", component=special_endpoints.TextInputBuilder(custom_id="name", label="Name")
+        )
+        text_input = special_endpoints.TextInputBuilder(custom_id="other", label="Other")
+
+        assert label.set_label("New") is label
+        assert label.set_description("Description") is label
+        assert label.set_component(text_input) is label
+        assert label.label == "New"
+        assert label.description == "Description"
+        assert label.component is text_input
+
+    def test_label_build(self):
+        label = special_endpoints.LabelComponentBuilder(
+            id=5,
+            label="Name",
+            description="A description",
+            component=special_endpoints.TextInputBuilder(custom_id="name", label="Name"),
+        )
+
+        payload, attachments = label.build()
+
+        assert payload["type"] == components.ComponentType.LABEL
+        assert payload["id"] == 5
+        assert payload["label"] == "Name"
+        assert payload["description"] == "A description"
+        assert payload["component"]["type"] == components.ComponentType.TEXT_INPUT
+        assert "label" not in payload["component"]
+        assert attachments == []
+
+    def test_file_upload_build(self):
+        file_upload = special_endpoints.FileUploadComponentBuilder(
+            id=10, custom_id="files", min_values=1, max_values=3, required=False, file_types=["image", ".pdf"]
+        )
+
+        payload, attachments = file_upload.build()
+
+        assert payload == {
+            "type": components.ComponentType.FILE_UPLOAD,
+            "id": 10,
+            "custom_id": "files",
+            "min_values": 1,
+            "max_values": 3,
+            "required": False,
+            "file_types": ["image", ".pdf"],
+        }
+        assert attachments == ()
+
+    def test_file_upload_setters(self):
+        file_upload = special_endpoints.FileUploadComponentBuilder(custom_id="files")
+
+        assert file_upload.set_custom_id("other") is file_upload
+        assert file_upload.set_min_values(0) is file_upload
+        assert file_upload.set_max_values(5) is file_upload
+        assert file_upload.set_required(False) is file_upload
+        assert file_upload.set_file_types(["audio"]) is file_upload
+        assert file_upload.custom_id == "other"
+        assert file_upload.min_values == 0
+        assert file_upload.max_values == 5
+        assert file_upload.is_required is False
+        assert file_upload.file_types == ["audio"]
+
+    def test_radio_group_option_build(self):
+        option = special_endpoints.RadioGroupOptionBuilder(
+            label="Warrior", value="warrior", description="Strong", is_default=True
+        )
+
+        assert option.build() == {"label": "Warrior", "value": "warrior", "description": "Strong", "default": True}
+
+    def test_radio_group_build(self):
+        radio = special_endpoints.RadioGroupComponentBuilder(id=15, custom_id="class", required=False)
+        option = special_endpoints.RadioGroupOptionBuilder(label="Warrior", value="warrior")
+
+        assert radio.set_custom_id("job") is radio
+        assert radio.set_required(True) is radio
+        assert radio.add_option("Rogue", "rogue", description="Squishy") is radio
+        assert radio.add_raw_option(option) is radio
+
+        payload, attachments = radio.build()
+
+        assert payload["type"] == components.ComponentType.RADIO_GROUP
+        assert payload["id"] == 15
+        assert payload["custom_id"] == "job"
+        assert payload["required"] is True
+        assert len(payload["options"]) == 2
+        assert payload["options"][0]["label"] == "Rogue"
+        assert payload["options"][1]["label"] == "Warrior"
+        assert attachments == ()
+
+    def test_checkbox_group_build(self):
+        checkbox_group = special_endpoints.CheckboxGroupComponentBuilder(
+            id=20, custom_id="days", min_values=1, max_values=2
+        )
+
+        checkbox_group.add_option("Monday", "mon")
+        checkbox_group.add_option("Tuesday", "tue", description="Second day", is_default=True)
+
+        payload, attachments = checkbox_group.build()
+
+        assert payload["type"] == components.ComponentType.CHECKBOX_GROUP
+        assert payload["id"] == 20
+        assert payload["custom_id"] == "days"
+        assert payload["min_values"] == 1
+        assert payload["max_values"] == 2
+        assert len(payload["options"]) == 2
+        assert payload["options"][1]["default"] is True
+        assert attachments == ()
+
+    def test_checkbox_build(self):
+        checkbox = special_endpoints.CheckboxComponentBuilder(id=25, custom_id="agree", is_default=True)
+
+        payload, attachments = checkbox.build()
+
+        assert payload == {"type": components.ComponentType.CHECKBOX, "id": 25, "custom_id": "agree", "default": True}
+        assert attachments == ()
 
 
 class TestMessageContainerBuilder:

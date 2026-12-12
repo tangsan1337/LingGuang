@@ -48,6 +48,24 @@ from xuanqiao.voice.dave import LibdaveBackend, DaveyBackend
 
 See [Voice](../voice/index.md) for usage.
 
+## Components
+
+```python
+import xuanqiao as xq
+
+container = xq.impl.ContainerComponentBuilder(
+    components=[xq.impl.TextDisplayComponentBuilder(content="Hello")],
+)
+await ctx.respond(components=[container], flags=xq.MessageFlag.IS_COMPONENTS_V2)
+```
+
+`xuanqiao.components` contains the received models and `ComponentType` enum;
+`xuanqiao.impl` contains the builders for all 19 Components V2 types, including
+`Label`, `File Upload`, `Radio Group`, `Checkbox Group` and `Checkbox`.
+See [Components and modals](../components/index.md) for the full builder guide
+and [`docs/components/components_builder.html`](../components/components_builder.html) for a
+standalone visual builder.
+
 ## Commands
 
 ```python
@@ -75,10 +93,11 @@ See [Commands](../commands/index.md).
 See [Hot reload](../development/hot-reload.md) and the
 [CLI](../development/cli.md) for the watcher, flags and limitations.
 
-## Auto-generated reference
+## Building the docs
 
-The MkDocs configuration can generate a complete API reference with
-`mkdocstrings`. Run:
+`docs/` contains the hand-written reference. Docstrings on every public model,
+builder and REST method are the source of truth. The `docs` extra installs
+`mkdocstrings` so you can add generated pages when needed:
 
 ```bash
 pip install -e ".[docs]"

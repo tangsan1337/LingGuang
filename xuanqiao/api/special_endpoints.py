@@ -37,17 +37,22 @@ __all__: typing.Sequence[str] = (
     "AutocompleteChoiceBuilder",
     "ButtonBuilder",
     "ChannelSelectMenuBuilder",
+    "CheckboxComponentBuilder",
+    "CheckboxGroupComponentBuilder",
+    "CheckboxGroupOptionBuilder",
     "CommandBuilder",
     "ComponentBuilder",
     "ContainerComponentBuilder",
     "ContextMenuCommandBuilder",
     "FileComponentBuilder",
+    "FileUploadComponentBuilder",
     "InteractionAutocompleteBuilder",
     "InteractionDeferredBuilder",
     "InteractionMessageBuilder",
     "InteractionModalBuilder",
     "InteractionResponseBuilder",
     "InteractiveButtonBuilder",
+    "LabelComponentBuilder",
     "LinkButtonBuilder",
     "MediaGalleryComponentBuilder",
     "MediaGalleryItemBuilder",
@@ -55,6 +60,8 @@ __all__: typing.Sequence[str] = (
     "ModalActionRowBuilder",
     "PollAnswerBuilder",
     "PollBuilder",
+    "RadioGroupComponentBuilder",
+    "RadioGroupOptionBuilder",
     "SectionComponentBuilder",
     "SelectMenuBuilder",
     "SelectOptionBuilder",
@@ -1761,6 +1768,46 @@ class SelectMenuBuilder(ComponentBuilder, abc.ABC):
         less than or equal to 25.
         """
 
+    @property
+    @abc.abstractmethod
+    def is_required(self) -> undefined.UndefinedOr[bool]:
+        """Whether this select menu is required to be answered in a modal.
+
+        This is ignored in messages.
+        """
+
+    @property
+    @abc.abstractmethod
+    def default_values(self) -> typing.Sequence[components_.SelectDefaultValue]:
+        """Default values for auto-populated select menus.
+
+        This is only valid for user, role, mentionable and channel select menus.
+        """
+
+    @abc.abstractmethod
+    def add_default_value(
+        self, id: snowflakes.Snowflakeish, type_: components_.SelectDefaultValueType | str, /
+    ) -> Self:
+        """Add a default value to this select menu.
+
+        Parameters
+        ----------
+        id
+            ID of the user, role or channel.
+        type_
+            Type of value that `id` represents.
+        """
+
+    @abc.abstractmethod
+    def set_is_required(self, required: undefined.UndefinedOr[bool], /) -> Self:
+        """Set whether this select menu is required to be answered in a modal.
+
+        Parameters
+        ----------
+        required
+            Whether this select menu is required to be answered in a modal.
+        """
+
     @abc.abstractmethod
     def set_custom_id(self, custom_id: str, /) -> Self:
         """Set the custom ID used for identifying this menu.
@@ -2874,6 +2921,307 @@ class ContainerComponentBuilder(ComponentBuilder, abc.ABC):
         """
 
 
+class LabelComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for label components used in modals."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.LABEL]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def label(self) -> str:
+        """The label text; max 45 characters."""
+
+    @property
+    @abc.abstractmethod
+    def description(self) -> undefined.UndefinedOr[str]:
+        """An optional description text for the label; max 100 characters."""
+
+    @property
+    @abc.abstractmethod
+    def component(self) -> LabelBuilderComponentsT:
+        """The component wrapped by this label."""
+
+    @abc.abstractmethod
+    def set_label(self, label: str, /) -> Self:
+        """Set the label text."""
+
+    @abc.abstractmethod
+    def set_description(self, description: undefined.UndefinedOr[str], /) -> Self:
+        """Set the optional description text."""
+
+    @abc.abstractmethod
+    def set_component(self, component: LabelBuilderComponentsT, /) -> Self:
+        """Set the component wrapped by this label."""
+
+
+class FileUploadComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for file upload components used in modals."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.FILE_UPLOAD]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def custom_id(self) -> str:
+        """Developer set custom ID used for identifying interactions with this file upload."""
+
+    @property
+    @abc.abstractmethod
+    def min_values(self) -> int:
+        """Minimum number of files which must be uploaded, between 0 and 10."""
+
+    @property
+    @abc.abstractmethod
+    def max_values(self) -> int:
+        """Maximum number of files which can be uploaded, between 1 and 10."""
+
+    @property
+    @abc.abstractmethod
+    def is_required(self) -> bool:
+        """Whether files must be uploaded before submitting the modal."""
+
+    @property
+    @abc.abstractmethod
+    def file_types(self) -> typing.Sequence[str]:
+        """File types to filter for, such as `image`, `video`, `audio` or `.pdf`."""
+
+    @abc.abstractmethod
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        """Set the custom ID used for identifying this file upload."""
+
+    @abc.abstractmethod
+    def set_min_values(self, value: int, /) -> Self:
+        """Set the minimum number of files which must be uploaded."""
+
+    @abc.abstractmethod
+    def set_max_values(self, value: int, /) -> Self:
+        """Set the maximum number of files which can be uploaded."""
+
+    @abc.abstractmethod
+    def set_required(self, required: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether files must be uploaded before submitting the modal."""
+
+    @abc.abstractmethod
+    def set_file_types(self, value: typing.Sequence[str], /) -> Self:
+        """Set the file types to filter for."""
+
+
+class RadioGroupOptionBuilder(abc.ABC):
+    """Builder class for radio group options."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    def label(self) -> str:
+        """User-facing label of the option, max 100 characters."""
+
+    @property
+    @abc.abstractmethod
+    def value(self) -> str:
+        """Dev-defined value of the option, max 100 characters."""
+
+    @property
+    @abc.abstractmethod
+    def description(self) -> undefined.UndefinedOr[str]:
+        """Optional description of the option, max 100 characters."""
+
+    @property
+    @abc.abstractmethod
+    def is_default(self) -> bool:
+        """Whether this option is selected by default."""
+
+    @abc.abstractmethod
+    def set_label(self, label: str, /) -> Self:
+        """Set the option's label."""
+
+    @abc.abstractmethod
+    def set_value(self, value: str, /) -> Self:
+        """Set the option's value."""
+
+    @abc.abstractmethod
+    def set_description(self, description: undefined.UndefinedOr[str], /) -> Self:
+        """Set the option's description."""
+
+    @abc.abstractmethod
+    def set_is_default(self, state: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether this option is selected by default."""
+
+    @abc.abstractmethod
+    def build(self) -> typing.MutableMapping[str, typing.Any]:
+        """Build a JSON object from this builder."""
+
+
+class RadioGroupComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for radio group components used in modals."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.RADIO_GROUP]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def custom_id(self) -> str:
+        """Developer set custom ID used for identifying interactions with this radio group."""
+
+    @property
+    @abc.abstractmethod
+    def options(self) -> typing.Sequence[RadioGroupOptionBuilder]:
+        """Sequence of the options set for this radio group."""
+
+    @property
+    @abc.abstractmethod
+    def is_required(self) -> bool:
+        """Whether a selection is required to submit the modal."""
+
+    @abc.abstractmethod
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        """Set the custom ID used for identifying this radio group."""
+
+    @abc.abstractmethod
+    def set_required(self, required: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether a selection is required to submit the modal."""
+
+    @abc.abstractmethod
+    def add_option(
+        self,
+        label: str,
+        value: str,
+        /,
+        *,
+        description: undefined.UndefinedOr[str] = undefined.UNDEFINED,
+        is_default: bool = False,
+    ) -> Self:
+        """Add an option to this radio group."""
+
+    @abc.abstractmethod
+    def add_raw_option(self, option: RadioGroupOptionBuilder, /) -> Self:
+        """Add an already-built option to this radio group."""
+
+
+class CheckboxGroupOptionBuilder(RadioGroupOptionBuilder, abc.ABC):
+    """Builder class for checkbox group options."""
+
+    __slots__: typing.Sequence[str] = ()
+
+
+class CheckboxGroupComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for checkbox group components used in modals."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.CHECKBOX_GROUP]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def custom_id(self) -> str:
+        """Developer set custom ID used for identifying interactions with this checkbox group."""
+
+    @property
+    @abc.abstractmethod
+    def options(self) -> typing.Sequence[CheckboxGroupOptionBuilder]:
+        """Sequence of the options set for this checkbox group."""
+
+    @property
+    @abc.abstractmethod
+    def min_values(self) -> int:
+        """Minimum number of options which must be chosen, between 0 and 10."""
+
+    @property
+    @abc.abstractmethod
+    def max_values(self) -> undefined.UndefinedOr[int]:
+        """Maximum number of options which can be chosen.
+
+        Defaults to the number of options when left undefined.
+        """
+
+    @property
+    @abc.abstractmethod
+    def is_required(self) -> bool:
+        """Whether selecting within the group is required to submit the modal."""
+
+    @abc.abstractmethod
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        """Set the custom ID used for identifying this checkbox group."""
+
+    @abc.abstractmethod
+    def set_min_values(self, value: int, /) -> Self:
+        """Set the minimum number of options which must be chosen."""
+
+    @abc.abstractmethod
+    def set_max_values(self, value: undefined.UndefinedOr[int], /) -> Self:
+        """Set the maximum number of options which can be chosen."""
+
+    @abc.abstractmethod
+    def set_required(self, required: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether selecting within the group is required to submit the modal."""
+
+    @abc.abstractmethod
+    def add_option(
+        self,
+        label: str,
+        value: str,
+        /,
+        *,
+        description: undefined.UndefinedOr[str] = undefined.UNDEFINED,
+        is_default: bool = False,
+    ) -> Self:
+        """Add an option to this checkbox group."""
+
+    @abc.abstractmethod
+    def add_raw_option(self, option: CheckboxGroupOptionBuilder, /) -> Self:
+        """Add an already-built option to this checkbox group."""
+
+
+class CheckboxComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for checkbox components used in modals."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.CHECKBOX]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def custom_id(self) -> str:
+        """Developer set custom ID used for identifying interactions with this checkbox."""
+
+    @property
+    @abc.abstractmethod
+    def is_default(self) -> bool:
+        """Whether the checkbox is selected by default."""
+
+    @abc.abstractmethod
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        """Set the custom ID used for identifying this checkbox."""
+
+    @abc.abstractmethod
+    def set_is_default(self, state: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether this checkbox is selected by default."""
+
+
 class PollBuilder(abc.ABC):
     """Builder class for polls."""
 
@@ -2967,6 +3315,18 @@ if typing.TYPE_CHECKING:
     MessageActionRowBuilderComponentsT = ButtonBuilder | SelectMenuBuilder
 
     ModalActionRowBuilderComponentsT = TextInputBuilder
+
+    LabelBuilderComponentsT = (
+        TextInputBuilder
+        | SelectMenuBuilder
+        | ChannelSelectMenuBuilder
+        | FileUploadComponentBuilder
+        | RadioGroupComponentBuilder
+        | CheckboxGroupComponentBuilder
+        | CheckboxComponentBuilder
+    )
+
+    ModalTopLevelBuilderComponentsT = LabelComponentBuilder | ModalActionRowBuilder | TextDisplayComponentBuilder
 
     ContainerBuilderComponentsT = (
         MessageActionRowBuilder

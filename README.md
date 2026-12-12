@@ -35,7 +35,8 @@ bot.run()
 - **Full Discord core** — REST, Gateway, sharding, caching, rate limits, interactions,
   components (including Components V2), AutoMod, scheduled events, polls, monetization,
   subscriptions, soundboard, application identity profiles (game stats), application
-  emojis, invite target users and more.
+  emojis, invite target users and more. See [Components and modals](docs/components/index.md)
+  and the standalone [`docs/components/components_builder.html`](docs/components/components_builder.html).
 - **Modern command framework** — slash, message and user commands; groups and
   subcommands; typed options; autocomplete; hooks; checks; dependency injection;
   extensions and plugins. Arc is integrated as `xuanqiao.arc`.

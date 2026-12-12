@@ -27,13 +27,18 @@ __all__: typing.Sequence[str] = (
     "ButtonComponent",
     "ButtonStyle",
     "ChannelSelectMenuComponent",
+    "CheckboxComponent",
+    "CheckboxGroupComponent",
+    "CheckboxGroupOption",
     "ComponentType",
     "ContainerComponent",
     "ContainerTypesT",
     "ContentScanFlag",
     "FileComponent",
+    "FileUploadComponent",
     "InteractiveButtonTypes",
     "InteractiveButtonTypesT",
+    "LabelComponent",
     "MediaGalleryComponent",
     "MediaGalleryItem",
     "MediaLoadingType",
@@ -43,8 +48,13 @@ __all__: typing.Sequence[str] = (
     "MessageComponentTypesT",
     "ModalActionRowComponent",
     "ModalComponentTypesT",
+    "ModalTopLevelComponentTypesT",
     "PartialComponent",
+    "RadioGroupComponent",
+    "RadioGroupOption",
     "SectionComponent",
+    "SelectDefaultValue",
+    "SelectDefaultValueType",
     "SelectMenuComponent",
     "SelectMenuOption",
     "SeparatorComponent",
@@ -64,6 +74,7 @@ import attrs
 from xuanqiao import channels
 from xuanqiao import emojis
 from xuanqiao import files
+from xuanqiao import snowflakes
 from xuanqiao import undefined
 from xuanqiao.internal import enums
 from xuanqiao.internal import typing_extensions
@@ -180,6 +191,41 @@ class ComponentType(int, enums.Enum):
     !!! note
         As this is a container component it can never be contained within another
         component and therefore will always be top-level.
+    """
+
+    LABEL = 18
+    """A label component.
+
+    !!! note
+        This is a top-level component which can only be used in modals.
+    """
+
+    FILE_UPLOAD = 19
+    """A file upload component.
+
+    !!! note
+        This component may only be used inside a modal label.
+    """
+
+    RADIO_GROUP = 21
+    """A radio group component.
+
+    !!! note
+        This component may only be used inside a modal label.
+    """
+
+    CHECKBOX_GROUP = 22
+    """A checkbox group component.
+
+    !!! note
+        This component may only be used inside a modal label.
+    """
+
+    CHECKBOX = 23
+    """A checkbox component.
+
+    !!! note
+        This component may only be used inside a modal label.
     """
 
 
@@ -358,6 +404,9 @@ class ButtonComponent(PartialComponent):
     is_disabled: bool = attrs.field(eq=False)
     """Whether the button is disabled."""
 
+    sku_id: snowflakes.Snowflake | None = attrs.field(eq=False, default=None)
+    """The SKU ID of a [`xuanqiao.components.ButtonStyle.PREMIUM`][] button."""
+
 
 @attrs.define(kw_only=True, weakref_slot=False)
 class SelectMenuOption:
@@ -377,6 +426,34 @@ class SelectMenuOption:
 
     is_default: bool = attrs.field()
     """Whether this option will be selected by default."""
+
+
+@typing.final
+class SelectDefaultValueType(str, enums.Enum):
+    """Type of entity referenced by a select menu default value."""
+
+    USER = "user"
+    """A user."""
+
+    ROLE = "role"
+    """A role."""
+
+    CHANNEL = "channel"
+    """A channel."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class SelectDefaultValue:
+    """Represents a default value for an auto-populated select menu."""
+
+    id: snowflakes.Snowflake = attrs.field()
+    """ID of the user, role or channel."""
+
+    type: SelectDefaultValueType | str = attrs.field()
+    """Type of value that `id` represents."""
+
+    def __attrs_post_init__(self) -> None:
+        self.type = SelectDefaultValueType(self.type)
 
 
 @attrs.define(unsafe_hash=True, kw_only=True, weakref_slot=False)
@@ -406,6 +483,12 @@ class SelectMenuComponent(PartialComponent):
     is_disabled: bool = attrs.field(eq=False)
     """Whether the select menu is disabled."""
 
+    values: typing.Sequence[str] = attrs.field(factory=tuple, hash=False)
+    """The values selected in this menu.
+
+    This is only populated for select menus received in a modal submission.
+    """
+
 
 @attrs.define(kw_only=True, weakref_slot=False)
 class TextSelectMenuComponent(SelectMenuComponent):
@@ -432,6 +515,98 @@ class TextInputComponent(PartialComponent):
 
     value: str = attrs.field(repr=True)
     """Value provided for this text input."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class FileUploadComponent(PartialComponent):
+    """Represents a file upload component from a modal submission."""
+
+    custom_id: str = attrs.field(repr=True)
+    """Developer set custom ID used for identifying interactions with this file upload."""
+
+    values: typing.Sequence[str] = attrs.field(repr=True)
+    """IDs of the uploaded files, found in the interaction's resolved data."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class RadioGroupComponent(PartialComponent):
+    """Represents a radio group component from a modal submission."""
+
+    custom_id: str = attrs.field(repr=True)
+    """Developer set custom ID used for identifying interactions with this radio group."""
+
+    value: str | None = attrs.field(repr=True)
+    """The value of the selected option, or [`None`][] if nothing was selected."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class CheckboxGroupOption:
+    """Represents an option for a [`xuanqiao.components.CheckboxGroupComponent`][]."""
+
+    label: str = attrs.field()
+    """User-facing label of the option, max 100 characters."""
+
+    value: str = attrs.field()
+    """Dev-defined value of the option, max 100 characters."""
+
+    description: str | None = attrs.field()
+    """Optional description of the option, max 100 characters."""
+
+    is_default: bool = attrs.field()
+    """Whether this option is selected by default."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class RadioGroupOption:
+    """Represents an option for a [`xuanqiao.components.RadioGroupComponent`][]."""
+
+    label: str = attrs.field()
+    """User-facing label of the option, max 100 characters."""
+
+    value: str = attrs.field()
+    """Dev-defined value of the option, max 100 characters."""
+
+    description: str | None = attrs.field()
+    """Optional description of the option, max 100 characters."""
+
+    is_default: bool = attrs.field()
+    """Whether this option is selected by default."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class CheckboxGroupComponent(PartialComponent):
+    """Represents a checkbox group component from a modal submission."""
+
+    custom_id: str = attrs.field(repr=True)
+    """Developer set custom ID used for identifying interactions with this checkbox group."""
+
+    values: typing.Sequence[str] = attrs.field(repr=True)
+    """The values of the selected options, or an empty sequence if none were selected."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class CheckboxComponent(PartialComponent):
+    """Represents a checkbox component from a modal submission."""
+
+    custom_id: str = attrs.field(repr=True)
+    """Developer set custom ID used for identifying interactions with this checkbox."""
+
+    value: bool = attrs.field(repr=True)
+    """Whether the checkbox was checked."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class LabelComponent(PartialComponent):
+    """Represents a label component from a modal submission."""
+
+    label: str = attrs.field(repr=True)
+    """The label text."""
+
+    description: str | None = attrs.field(repr=True)
+    """An optional description for the label."""
+
+    component: ModalComponentTypesT = attrs.field(repr=True)
+    """The component wrapped by this label."""
 
 
 @attrs.define(kw_only=True, weakref_slot=False)
@@ -549,8 +724,12 @@ class ThumbnailComponent(PartialComponent):
 class TextDisplayComponent(PartialComponent):
     """Represents a text display component."""
 
-    content: str = attrs.field()
-    """The content of the text display."""
+    content: str | None = attrs.field()
+    """The content of the text display.
+
+    This is [`None`][] when the component is received in a modal submission,
+    as Discord only includes the component's ID there.
+    """
 
 
 @attrs.define(kw_only=True, weakref_slot=False)
@@ -753,18 +932,43 @@ The following values are valid for this:
 * [`xuanqiao.components.ButtonComponent`][]
 * [`xuanqiao.components.SelectMenuComponent`][]
 """  # noqa: E501
-ModalComponentTypesT = TextInputComponent
-"""Type hint of the [`xuanqiao.components.PartialComponent`][] that be contained in a [`xuanqiao.components.PartialComponent`][].
+ModalComponentTypesT = (
+    TextInputComponent
+    | SelectMenuComponent
+    | TextSelectMenuComponent
+    | ChannelSelectMenuComponent
+    | FileUploadComponent
+    | RadioGroupComponent
+    | CheckboxGroupComponent
+    | CheckboxComponent
+)
+"""Type hint of the [`xuanqiao.components.PartialComponent`][] that can be contained in a modal label.
 
 The following values are valid for this:
 
 * [`xuanqiao.components.TextInputComponent`][]
-"""  # noqa: E501
+* [`xuanqiao.components.SelectMenuComponent`][]
+* [`xuanqiao.components.TextSelectMenuComponent`][]
+* [`xuanqiao.components.ChannelSelectMenuComponent`][]
+* [`xuanqiao.components.FileUploadComponent`][]
+* [`xuanqiao.components.RadioGroupComponent`][]
+* [`xuanqiao.components.CheckboxGroupComponent`][]
+* [`xuanqiao.components.CheckboxComponent`][]
+"""
 
 MessageActionRowComponent = ActionRowComponent[MessageComponentTypesT]
 """A message action row component."""
 ModalActionRowComponent = ActionRowComponent[ModalComponentTypesT]
 """A modal action row component."""
+ModalTopLevelComponentTypesT = LabelComponent | ModalActionRowComponent | TextDisplayComponent
+"""Type hints of the values which are valid for top level modal components.
+
+The following values are valid for this:
+
+* [`xuanqiao.components.LabelComponent`][]
+* [`xuanqiao.components.ModalActionRowComponent`][]
+* [`xuanqiao.components.TextDisplayComponent`][]
+"""
 
 COMPONENT_V2_TYPES: typing.Final[frozenset[ComponentType]] = frozenset(
     (

@@ -630,7 +630,18 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         }
         self._modal_component_type_mapping: dict[
             int, typing.Callable[[data_binding.JSONObject], component_models.ModalComponentTypesT]
-        ] = {component_models.ComponentType.TEXT_INPUT: self._deserialize_text_input}
+        ] = {
+            component_models.ComponentType.TEXT_INPUT: self._deserialize_text_input,
+            component_models.ComponentType.TEXT_SELECT_MENU: self._deserialize_text_select_menu,
+            component_models.ComponentType.USER_SELECT_MENU: self._deserialize_select_menu,
+            component_models.ComponentType.ROLE_SELECT_MENU: self._deserialize_select_menu,
+            component_models.ComponentType.MENTIONABLE_SELECT_MENU: self._deserialize_select_menu,
+            component_models.ComponentType.CHANNEL_SELECT_MENU: self._deserialize_channel_select_menu,
+            component_models.ComponentType.FILE_UPLOAD: self._deserialize_file_upload,
+            component_models.ComponentType.RADIO_GROUP: self._deserialize_radio_group,
+            component_models.ComponentType.CHECKBOX_GROUP: self._deserialize_checkbox_group,
+            component_models.ComponentType.CHECKBOX: self._deserialize_checkbox,
+        }
         self._dm_channel_type_mapping = {
             channel_models.ChannelType.DM: self.deserialize_dm,
             channel_models.ChannelType.GROUP_DM: self.deserialize_group_dm,
@@ -1457,7 +1468,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         channel_fields = self._set_guild_channel_attributes(payload, guild_id=guild_id)
         # As of present this isn't included in the payloads of old channels where it hasn't been explicitly set.
         # In this case it's 1440 minutes.
-        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration", 1440))
+        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration") or 1440)
         permission_overwrites = {
             snowflakes.Snowflake(overwrite["id"]): self.deserialize_permission_overwrite(overwrite)
             for overwrite in payload["permission_overwrites"]
@@ -1503,7 +1514,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         channel_fields = self._set_guild_channel_attributes(payload, guild_id=guild_id)
         # As of present this isn't included in the payloads of old channels where it hasn't been explicitly set.
         # In this case it's 1440 minutes.
-        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration", 1440))
+        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration") or 1440)
         permission_overwrites = {
             snowflakes.Snowflake(overwrite["id"]): self.deserialize_permission_overwrite(overwrite)
             for overwrite in payload["permission_overwrites"]
@@ -1623,7 +1634,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
 
         # As of present this isn't included in the payloads of old channels where it hasn't been explicitly set.
         # In this case it's 1440 minutes.
-        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration", 1440))
+        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration") or 1440)
         default_thread_rate_limit_per_user = datetime.timedelta(
             seconds=payload.get("default_thread_rate_limit_per_user", 0)
         )
@@ -1890,7 +1901,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         channel_fields = self._set_guild_channel_attributes(payload, guild_id=guild_id)
 
         # Discord's docs are just wrong about this always being included.
-        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration", 1440))
+        default_auto_archive_duration = datetime.timedelta(minutes=payload.get("default_auto_archive_duration") or 1440)
         default_thread_rate_limit_per_user = datetime.timedelta(
             seconds=payload.get("default_thread_rate_limit_per_user", 0)
         )
@@ -3673,20 +3684,38 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
 
     def _deserialize_modal_components(
         self, payloads: data_binding.JSONArray
-    ) -> typing.Sequence[component_models.ModalActionRowComponent]:
-        top_level_components: list[component_models.ModalActionRowComponent] = []
+    ) -> typing.Sequence[component_models.ModalTopLevelComponentTypesT]:
+        top_level_components: list[component_models.ModalTopLevelComponentTypesT] = []
 
         for payload in payloads:
-            top_level_component_type = component_models.ComponentType(payload["type"])
+            try:
+                top_level_component_type = component_models.ComponentType(payload["type"])
+            except ValueError:
+                _LOGGER.debug("Unknown top-level modal component type %s", payload.get("type"))
+                continue
+
+            if top_level_component_type == component_models.ComponentType.LABEL:
+                label = self._deserialize_label_component(payload)
+                if label is not None:
+                    top_level_components.append(label)
+                continue
+
+            if top_level_component_type == component_models.ComponentType.TEXT_DISPLAY:
+                top_level_components.append(self._deserialize_text_display_component(payload))
+                continue
 
             if top_level_component_type != component_models.ComponentType.ACTION_ROW:
-                _LOGGER.debug("Unknown top-level message component type %s", top_level_component_type)
+                _LOGGER.debug("Unknown top-level modal component type %s", top_level_component_type)
                 continue
 
             components: list[component_models.ModalComponentTypesT] = []
 
             for component_payload in payload["components"]:
-                component_type = component_models.ComponentType(component_payload["type"])
+                try:
+                    component_type = component_models.ComponentType(component_payload["type"])
+                except ValueError:
+                    _LOGGER.debug("Unknown component type %s", component_payload.get("type"))
+                    continue
 
                 if (deserializer := self._modal_component_type_mapping.get(component_type)) is None:
                     _LOGGER.debug("Unknown component type %s", component_type)
@@ -3704,6 +3733,61 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
                 )
 
         return top_level_components
+
+    def _deserialize_label_component(self, payload: data_binding.JSONObject) -> component_models.LabelComponent | None:
+        component_payload = payload.get("component")
+        if component_payload is None:
+            return None
+
+        try:
+            component_type = component_models.ComponentType(component_payload["type"])
+        except ValueError:
+            _LOGGER.debug("Unknown label child component type %s", component_payload.get("type"))
+            return None
+
+        if (deserializer := self._modal_component_type_mapping.get(component_type)) is None:
+            _LOGGER.debug("Unknown label child component type %s", component_type)
+            return None
+
+        return component_models.LabelComponent(
+            type=component_models.ComponentType.LABEL,
+            id=payload["id"],
+            label=payload.get("label", ""),
+            description=payload.get("description"),
+            component=deserializer(component_payload),
+        )
+
+    def _deserialize_file_upload(self, payload: data_binding.JSONObject) -> component_models.FileUploadComponent:
+        return component_models.FileUploadComponent(
+            type=component_models.ComponentType.FILE_UPLOAD,
+            id=payload["id"],
+            custom_id=payload["custom_id"],
+            values=payload.get("values", ()),
+        )
+
+    def _deserialize_radio_group(self, payload: data_binding.JSONObject) -> component_models.RadioGroupComponent:
+        return component_models.RadioGroupComponent(
+            type=component_models.ComponentType.RADIO_GROUP,
+            id=payload["id"],
+            custom_id=payload["custom_id"],
+            value=payload.get("value"),
+        )
+
+    def _deserialize_checkbox_group(self, payload: data_binding.JSONObject) -> component_models.CheckboxGroupComponent:
+        return component_models.CheckboxGroupComponent(
+            type=component_models.ComponentType.CHECKBOX_GROUP,
+            id=payload["id"],
+            custom_id=payload["custom_id"],
+            values=payload.get("values", ()),
+        )
+
+    def _deserialize_checkbox(self, payload: data_binding.JSONObject) -> component_models.CheckboxComponent:
+        return component_models.CheckboxComponent(
+            type=component_models.ComponentType.CHECKBOX,
+            id=payload["id"],
+            custom_id=payload["custom_id"],
+            value=payload.get("value", False),
+        )
 
     def _deserialize_top_level_components(
         self, payloads: data_binding.JSONArray
@@ -3723,6 +3807,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
 
     def _deserialize_button(self, payload: data_binding.JSONObject) -> component_models.ButtonComponent:
         emoji_payload = payload.get("emoji")
+        sku_id = payload.get("sku_id")
         return component_models.ButtonComponent(
             type=component_models.ComponentType(payload["type"]),
             id=payload["id"],
@@ -3732,6 +3817,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             custom_id=payload.get("custom_id"),
             url=payload.get("url"),
             is_disabled=payload.get("disabled", False),
+            sku_id=snowflakes.Snowflake(sku_id) if sku_id is not None else None,
         )
 
     def _deserialize_select_menu(self, payload: data_binding.JSONObject) -> component_models.SelectMenuComponent:
@@ -3743,6 +3829,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             min_values=payload.get("min_values", 1),
             max_values=payload.get("max_values", 1),
             is_disabled=payload.get("disabled", False),
+            values=payload.get("values", ()),
         )
 
     def _deserialize_text_select_menu(
@@ -3774,6 +3861,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             min_values=payload.get("min_values", 1),
             max_values=payload.get("max_values", 1),
             is_disabled=payload.get("disabled", False),
+            values=payload.get("values", ()),
         )
 
     def _deserialize_channel_select_menu(
@@ -3792,6 +3880,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             min_values=payload.get("min_values", 1),
             max_values=payload.get("max_values", 1),
             is_disabled=payload.get("disabled", False),
+            values=payload.get("values", ()),
         )
 
     def _deserialize_text_input(self, payload: data_binding.JSONObject) -> component_models.TextInputComponent:
@@ -3897,7 +3986,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         self, payload: data_binding.JSONObject
     ) -> component_models.TextDisplayComponent:
         return component_models.TextDisplayComponent(
-            type=component_models.ComponentType.TEXT_DISPLAY, id=payload["id"], content=payload["content"]
+            type=component_models.ComponentType.TEXT_DISPLAY, id=payload["id"], content=payload.get("content")
         )
 
     def _deserialize_media_gallery_component(
@@ -3953,7 +4042,8 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             components.append(deserializer(component_payload))
 
         accent_color: color_models.Color | None = None
-        if raw_accent_color := payload.get("accent_color"):
+        raw_accent_color = payload.get("accent_color")
+        if raw_accent_color is not None:
             accent_color = color_models.Color.from_int(raw_accent_color)
 
         return component_models.ContainerComponent(

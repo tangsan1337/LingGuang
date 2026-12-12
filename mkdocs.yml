@@ -23,6 +23,7 @@ nav:
   - Home: index.md
   - Architecture: architecture/overview.md
   - API: api/index.md
+  - Components: components/index.md
   - Gateway:
       - Overview: gateway/index.md
       - Voice Gateway: gateway/voice.md

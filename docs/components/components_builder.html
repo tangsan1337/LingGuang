@@ -1,0 +1,2594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XuanQiao · Components V2 Builder</title>
+<style>
+  :root {
+    --bg: #1e1f22;
+    --panel: #2b2d31;
+    --panel-2: #313338;
+    --panel-3: #383a40;
+    --line: #3f4147;
+    --text: #dbdee1;
+    --muted: #949ba4;
+    --faint: #6d6f78;
+    --blurple: #5865f2;
+    --green: #23a55a;
+    --yellow: #f0b232;
+    --red: #f23f43;
+    --link: #00a8fc;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  [hidden] { display: none !important; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--panel-3);
+    border-radius: 8px;
+    padding: 6px 11px;
+  }
+  button:hover { background: #42454c; }
+  button:active { transform: translateY(1px); }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--blurple); }
+  textarea { resize: vertical; min-height: 76px; }
+
+  h1, h2, h3 { margin: 0; font-weight: 650; }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #232428;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 220px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #5865f2, #a855f7);
+    font-weight: 800; letter-spacing: -0.5px;
+  }
+  .brand h1 { font-size: 16px; }
+  .brand p { margin: 1px 0 0; color: var(--muted); font-size: 12px; }
+
+  .mode-switch {
+    display: flex;
+    padding: 3px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .mode-switch button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 7px 16px; border-radius: 7px;
+  }
+  .mode-switch button.active { background: var(--blurple); color: white; }
+
+  .header-actions { display: flex; gap: 8px; margin-left: auto; }
+
+  .settings-bar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #26272b;
+    min-height: 46px;
+  }
+  .settings-bar label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .settings-bar input[type="text"] { width: 250px; }
+  #modalSettings { display: flex; gap: 14px; flex-wrap: wrap; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .check input { width: auto; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 210px minmax(220px, 0.8fr) minmax(330px, 1.2fr) minmax(280px, 1fr);
+    gap: 10px;
+    padding: 10px;
+    height: calc(100vh - 145px);
+    min-height: 420px;
+  }
+
+  .panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    background: #25272b;
+  }
+  .panel-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .panel-head span { color: var(--faint); font-size: 12px; }
+  .panel-body { padding: 10px; overflow: auto; }
+
+  .palette-panel { padding: 0; }
+  .palette-body { padding: 10px; overflow: auto; }
+  .palette-group { margin-bottom: 13px; }
+  .palette-group h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--faint); margin: 0 2px 6px;
+  }
+  .palette-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent;
+    border-radius: 8px; padding: 7px 8px; margin-bottom: 2px;
+  }
+  .palette-item:hover { background: var(--panel-3); border-color: var(--line); }
+  .palette-item b { display: block; font-weight: 600; font-size: 13px; }
+  .palette-item small { display: block; color: var(--faint); font-size: 11px; line-height: 1.3; }
+  .palette-icon {
+    width: 23px; height: 23px; flex: none;
+    border-radius: 6px; background: #3b3d44;
+    display: grid; place-items: center; font-size: 12px;
+  }
+  .hint {
+    color: var(--faint); font-size: 12px; line-height: 1.45;
+    border-top: 1px solid var(--line); padding: 9px 2px 0; margin-top: 4px;
+  }
+
+  .tree { padding: 6px; overflow: auto; flex: 1; }
+  .tree-node { margin: 1px 0; }
+  .tree-row {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 6px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+  .tree-row:hover { background: var(--panel-3); }
+  .tree-row.selected { background: #3b3f5c; border-color: #5865f2; }
+  .tree-row .t-icon { width: 20px; text-align: center; flex: none; }
+  .tree-row .t-name { font-size: 12px; white-space: nowrap; }
+  .tree-row .t-summary {
+    color: var(--faint); font-size: 11px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; flex: 1;
+  }
+  .tree-actions { display: flex; gap: 1px; margin-left: auto; }
+  .tree-actions button {
+    border: 0; background: transparent; color: var(--faint);
+    padding: 1px 4px; border-radius: 5px; font-size: 12px; line-height: 1.4;
+  }
+  .tree-actions button:hover { background: #4a4d55; color: var(--text); }
+  .tree-children { margin-left: 13px; border-left: 1px solid #3a3d43; padding-left: 3px; }
+  .tree-empty { color: var(--faint); text-align: center; padding: 24px 10px; font-size: 13px; }
+
+  .preview-wrap {
+    overflow: auto; flex: 1; padding: 14px;
+    background:
+      radial-gradient(circle at 20% 10%, #2a2c31 0, transparent 40%),
+      #232428;
+    display: flex; justify-content: center; align-items: flex-start;
+  }
+  .dc-message {
+    width: 100%; max-width: 560px;
+    background: var(--panel-2);
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 8px 28px #0005;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .dc-empty { color: var(--faint); text-align: center; padding: 30px 10px; }
+
+  .dc-container {
+    border-left: 4px solid var(--accent, var(--blurple));
+    background: #2b2d31;
+    border-radius: 7px;
+    padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .dc-container.no-accent { border-left-color: transparent; }
+  .dc-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: stretch; }
+  .dc-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 32px; padding: 6px 13px;
+    border: 0; border-radius: 5px;
+    font-weight: 600; font-size: 13px; color: #fff;
+    white-space: nowrap;
+  }
+  .dc-btn.s1 { background: #5865f2; }
+  .dc-btn.s2 { background: #4e5058; }
+  .dc-btn.s3 { background: #248046; }
+  .dc-btn.s4 { background: #da373c; }
+  .dc-btn.s5, .dc-btn.s6 { background: #4e5058; }
+  .dc-btn.s5::after { content: "↗"; font-size: 11px; opacity: .8; }
+  .dc-btn:disabled { cursor: default; opacity: 1; }
+  .dc-select {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #1e1f22; border: 1px solid #4b4d55; border-radius: 5px;
+    color: var(--muted); padding: 7px 10px; font-size: 13px; flex: 1 1 190px;
+  }
+  .dc-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dc-text h1, .dc-text h2, .dc-text h3 { margin: 4px 0; line-height: 1.2; }
+  .dc-text pre {
+    background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px;
+    padding: 8px; overflow: auto; font-size: 12px;
+  }
+  .dc-text code { background: #1e1f22; border-radius: 4px; padding: 1px 4px; font-size: .92em; }
+  .dc-text a { color: var(--link); text-decoration: none; }
+  .dc-text a:hover { text-decoration: underline; }
+  .dc-section { display: flex; gap: 12px; align-items: flex-start; }
+  .dc-section-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+  .dc-thumb { width: 78px; height: 78px; border-radius: 7px; object-fit: cover; flex: none; background: #1e1f22; }
+  .dc-media-placeholder {
+    width: 78px; height: 78px; border-radius: 7px; background: #1e1f22;
+    display: grid; place-items: center; color: var(--faint); font-size: 20px;
+    border: 1px dashed #4a4d55; flex: none;
+  }
+  .dc-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+  .dc-gallery .dc-media {
+    min-height: 90px; border-radius: 7px; overflow: hidden; background: #1e1f22;
+    display: flex; flex-direction: column;
+  }
+  .dc-gallery img { width: 100%; height: 100px; object-fit: cover; display: block; background: #1e1f22; }
+  .dc-gallery .g-cap { padding: 5px 7px; font-size: 11px; color: var(--muted); }
+  .dc-sep { border: 0; border-top: 1px solid #3f4147; margin: 2px 0; }
+  .dc-sep.large { margin: 10px 0; }
+  .dc-sep.noline { border-color: transparent; }
+  .dc-file {
+    display: flex; align-items: center; gap: 9px; padding: 9px 11px;
+    background: #1e1f22; border: 1px solid #3f4147; border-radius: 7px; font-size: 12px;
+  }
+  .dc-file .f-icon { font-size: 20px; }
+  .dc-label { display: flex; flex-direction: column; gap: 5px; }
+  .dc-label-text { font-size: 12px; font-weight: 600; color: #e6e8ea; }
+  .dc-label-desc { font-size: 11px; color: var(--muted); }
+  .dc-input {
+    padding: 8px 10px; border-radius: 5px; border: 1px solid #4b4d55;
+    background: #1e1f22; color: var(--muted); font-size: 13px;
+    width: 100%;
+  }
+  .dc-drop {
+    border: 1px dashed #5c5f67; border-radius: 7px; padding: 17px;
+    text-align: center; color: var(--muted); font-size: 12px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .dc-drop b { color: var(--text); font-size: 12px; }
+  .dc-choice { display: flex; flex-direction: column; gap: 6px; }
+  .dc-choice-row { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+  .dc-choice-row input { width: auto; margin-top: 2px; }
+  .dc-choice-row small { display: block; color: var(--muted); font-size: 11px; }
+  .spoiler { filter: blur(4px); cursor: pointer; }
+  .spoiler.revealed { filter: none; }
+  .dc-container.is-spoiler > *:not(.spoiler-overlay) { filter: blur(6px); }
+  .dc-container.is-spoiler.revealed > * { filter: none; }
+
+  .output-panel {
+    height: 34vh; min-height: 220px;
+    display: flex; flex-direction: column; gap: 0;
+    border-top: 1px solid var(--line);
+    background: #202124;
+  }
+  .output-tabs {
+    display: flex; align-items: center; gap: 4px;
+    padding: 7px 10px; border-bottom: 1px solid var(--line);
+    background: #26272b;
+  }
+  .output-tabs button { border-color: transparent; background: transparent; color: var(--muted); }
+  .output-tabs button.active { background: var(--panel-3); color: var(--text); border-color: var(--line); }
+  .output-tabs .spacer { flex: 1; }
+  .badge {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px;
+    padding: 0 5px; border-radius: 9px; background: var(--panel-3);
+    color: var(--muted); font-size: 11px; margin-left: 4px;
+  }
+  .badge.error { background: #5b2b31; color: #ffb3b8; }
+  .badge.warn { background: #5b4a20; color: #ffe08a; }
+  .badge.ok { background: #22452f; color: #97f0b4; }
+  .output-content {
+    flex: 1; overflow: auto; margin: 0;
+    padding: 12px 14px;
+    font: 12px/1.5 "Cascadia Code", Consolas, "SF Mono", monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    color: #cfd4da;
+  }
+  .output-content .err { color: #ff9ca2; }
+  .output-content .warn { color: #ffd479; }
+  .output-content .ok { color: #8ee6a8; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+  .field > span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .field-note { margin: -4px 0 9px; font-size: 11px; color: var(--faint); line-height: 1.4; }
+  .sub-editor { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 11px; }
+  .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .sub-head b { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .sub-head button { padding: 3px 8px; font-size: 12px; }
+  .card {
+    border: 1px solid var(--line); background: #292b30;
+    border-radius: 8px; padding: 9px; margin-bottom: 8px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .card-head b { font-size: 12px; }
+  .card-head button { border: 0; background: transparent; color: var(--faint); padding: 1px 6px; }
+  .card-head button:hover { color: var(--red); background: #4a2a2d; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .empty-note { color: var(--faint); font-size: 12px; line-height: 1.5; }
+  .sticky-note {
+    background: #2f3138; border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 10px; margin-bottom: 11px;
+    color: var(--muted); font-size: 12px; line-height: 1.45;
+  }
+  .sticky-note b { color: var(--text); }
+  .pill {
+    display: inline-block; padding: 1px 6px; border-radius: 6px;
+    background: #3a3d44; color: #c7ccd2; font-size: 11px;
+  }
+
+  @media (max-width: 1200px) {
+    .workspace { grid-template-columns: 190px 1fr 1fr; }
+    .inspector-panel { grid-column: 1 / -1; max-height: 320px; }
+    body { height: auto; }
+  }
+  @media (max-width: 820px) {
+    .app-header { flex-wrap: wrap; }
+    .header-actions { margin-left: 0; }
+    .settings-bar { flex-wrap: wrap; }
+    .workspace { display: flex; flex-direction: column; height: auto; }
+    .panel { max-height: 380px; }
+    .preview-panel { max-height: none; }
+    .output-panel { height: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="logo">XQ</div>
+    <div>
+      <h1>Components Builder</h1>
+      <p>Components V2 · single HTML file · no server</p>
+    </div>
+  </div>
+
+  <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Payload mode">
+    <button data-mode="message" class="active">Message</button>
+    <button data-mode="modal">Modal</button>
+  </div>
+
+  <div class="header-actions">
+    <button id="exampleBtn" title="Load a complete example">Load example</button>
+    <button id="resetBtn" title="Clear the current mode">Reset</button>
+  </div>
+</header>
+
+<div class="settings-bar">
+  <div id="messageSettings" class="check">
+    <label class="check">
+      <input type="checkbox" id="flagToggle" checked>
+      Add <span class="pill">flags: 32768</span> (IS_COMPONENTS_V2)
+    </label>
+  </div>
+  <div id="modalSettings" hidden>
+    <label class="check">Title
+      <input type="text" id="modalTitle" maxlength="45" style="width:220px;">
+    </label>
+    <label class="check">Custom ID
+      <input type="text" id="modalCustomId" maxlength="100" style="width:240px;">
+    </label>
+  </div>
+</div>
+
+<main class="workspace">
+  <aside class="panel palette-panel">
+    <div class="panel-head"><h2>Palette</h2></div>
+    <div class="palette-body" id="palette"></div>
+  </aside>
+
+  <section class="panel tree-panel">
+    <div class="panel-head"><h2>Structure</h2><span id="treeMeta"></span></div>
+    <div class="tree" id="tree"></div>
+  </section>
+
+  <section class="panel preview-panel">
+    <div class="panel-head"><h2>Preview</h2><span>Discord-like · click spoilers to reveal</span></div>
+    <div class="preview-wrap"><div class="dc-message" id="preview"></div></div>
+  </section>
+
+  <aside class="panel inspector-panel">
+    <div class="panel-head"><h2>Inspector</h2><span id="inspectorMeta"></span></div>
+    <div class="panel-body" id="inspector"></div>
+  </aside>
+</main>
+
+<section class="output-panel">
+  <div class="output-tabs">
+    <button data-tab="json" class="active">JSON payload</button>
+    <button data-tab="python">XuanQiao Python</button>
+    <button data-tab="validation">Validation <span class="badge" id="validationBadge">0</span></button>
+    <div class="spacer"></div>
+    <button id="copyBtn">Copy</button>
+    <button id="downloadBtn">Download</button>
+  </div>
+  <pre class="output-content" id="output"></pre>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ------------------------------------------------------------------ */
+  /* Constants                                                          */
+  /* ------------------------------------------------------------------ */
+
+  const T = {
+    ACTION_ROW: 1,
+    BUTTON: 2,
+    TEXT_SELECT_MENU: 3,
+    TEXT_INPUT: 4,
+    USER_SELECT_MENU: 5,
+    ROLE_SELECT_MENU: 6,
+    MENTIONABLE_SELECT_MENU: 7,
+    CHANNEL_SELECT_MENU: 8,
+    SECTION: 9,
+    TEXT_DISPLAY: 10,
+    THUMBNAIL: 11,
+    MEDIA_GALLERY: 12,
+    FILE: 13,
+    SEPARATOR: 14,
+    CONTAINER: 17,
+    LABEL: 18,
+    FILE_UPLOAD: 19,
+    RADIO_GROUP: 21,
+    CHECKBOX_GROUP: 22,
+    CHECKBOX: 23,
+  };
+
+  const TYPE_NAMES = {
+    ACTION_ROW: 'Action row',
+    BUTTON: 'Button',
+    TEXT_SELECT_MENU: 'String select',
+    TEXT_INPUT: 'Text input',
+    USER_SELECT_MENU: 'User select',
+    ROLE_SELECT_MENU: 'Role select',
+    MENTIONABLE_SELECT_MENU: 'Mentionable select',
+    CHANNEL_SELECT_MENU: 'Channel select',
+    SECTION: 'Section',
+    TEXT_DISPLAY: 'Text display',
+    THUMBNAIL: 'Thumbnail',
+    MEDIA_GALLERY: 'Media gallery',
+    FILE: 'File',
+    SEPARATOR: 'Separator',
+    CONTAINER: 'Container',
+    LABEL: 'Label',
+    FILE_UPLOAD: 'File upload',
+    RADIO_GROUP: 'Radio group',
+    CHECKBOX_GROUP: 'Checkbox group',
+    CHECKBOX: 'Checkbox',
+  };
+
+  const TYPE_ICONS = {
+    ACTION_ROW: '▦',
+    BUTTON: '▣',
+    TEXT_SELECT_MENU: '▾',
+    TEXT_INPUT: '⌨',
+    USER_SELECT_MENU: '👤',
+    ROLE_SELECT_MENU: '◈',
+    MENTIONABLE_SELECT_MENU: '＠',
+    CHANNEL_SELECT_MENU: '#',
+    SECTION: '◫',
+    TEXT_DISPLAY: 'T',
+    THUMBNAIL: '▧',
+    MEDIA_GALLERY: '▤',
+    FILE: '📎',
+    SEPARATOR: '―',
+    CONTAINER: '▢',
+    LABEL: '⌁',
+    FILE_UPLOAD: '⇧',
+    RADIO_GROUP: '◉',
+    CHECKBOX_GROUP: '☑',
+    CHECKBOX: '☐',
+  };
+
+  const SELECT_TYPES = new Set([
+    'TEXT_SELECT_MENU',
+    'USER_SELECT_MENU',
+    'ROLE_SELECT_MENU',
+    'MENTIONABLE_SELECT_MENU',
+    'CHANNEL_SELECT_MENU',
+  ]);
+
+  const BUTTON_STYLE_NAMES = {
+    1: 'PRIMARY',
+    2: 'SECONDARY',
+    3: 'SUCCESS',
+    4: 'DANGER',
+    5: 'LINK',
+    6: 'PREMIUM',
+  };
+
+  const CHANNEL_TYPE_NAMES = {
+    0: 'Guild text',
+    2: 'Guild voice',
+    4: 'Category',
+    5: 'Guild announcement',
+    10: 'Announcement thread',
+    11: 'Public thread',
+    12: 'Private thread',
+    13: 'Guild stage',
+    15: 'Guild forum',
+    16: 'Guild media',
+  };
+
+  const MAX_COMPONENTS = 40;
+  const MAX_MODAL_TOP_LEVEL = 5;
+
+  /* ------------------------------------------------------------------ */
+  /* State                                                              */
+  /* ------------------------------------------------------------------ */
+
+  let nextId = 1;
+
+  const state = {
+    mode: 'message',
+    components: [],
+    selectedId: null,
+    includeFlag: true,
+    outputTab: 'json',
+    memo: { message: null, modal: null },
+    modal: {
+      title: 'XuanQiao modal',
+      custom_id: 'xuanqiao_modal',
+    },
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Utilities                                                          */
+  /* ------------------------------------------------------------------ */
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  function uid() {
+    return 'n' + nextId++;
+  }
+
+  function esc(value) {
+    return String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function pyStr(value) {
+    return JSON.stringify(String(value ?? ''));
+  }
+
+  function hexToInt(value) {
+    if (!value) return null;
+    const raw = String(value).trim().replace(/^#/, '').replace(/^0x/i, '');
+    if (!/^[0-9a-fA-F]{6}$/.test(raw)) return null;
+    return parseInt(raw, 16);
+  }
+
+  function intToHex(value) {
+    if (value === null || value === undefined || value === '') return '';
+    return '#' + Number(value).toString(16).padStart(6, '0').toUpperCase();
+  }
+
+  function intOr(value, fallback) {
+    const parsed = Number.parseInt(value, 10);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  function csv(value) {
+    return String(value ?? '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  function parseEmoji(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return null;
+    const custom = /^([^:]+):(\d+)$/.exec(raw);
+    if (custom) return { name: custom[1], id: custom[2] };
+    if (/^\d+$/.test(raw)) return { id: raw };
+    return { name: raw };
+  }
+
+  function makeOption(label = 'Option', value = 'option') {
+    return { label, value, description: '', emoji: '', is_default: false };
+  }
+
+  function makeNode(type) {
+    const id = uid();
+    switch (type) {
+      case 'CONTAINER':
+        return {
+          id, type, accent_color: '#5865F2', spoiler: false,
+          components: [makeNode('TEXT_DISPLAY')],
+        };
+      case 'ACTION_ROW':
+        return { id, type, legacy: false, components: [makeNode('BUTTON')] };
+      case 'ACTION_ROW_MODAL':
+        return { id, type: 'ACTION_ROW', legacy: true, components: [makeNode('TEXT_INPUT')] };
+      case 'BUTTON':
+        return {
+          id, type, style: 1, label: 'Button', custom_id: 'button',
+          emoji: '', url: '', sku_id: '', disabled: false,
+        };
+      case 'TEXT_SELECT_MENU':
+        return {
+          id, type, custom_id: 'select', placeholder: 'Choose an option',
+          min_values: 1, max_values: 1, disabled: false, required: true,
+          default_values: '', default_type: 'user',
+          options: [makeOption('Option A', 'a'), makeOption('Option B', 'b')],
+        };
+      case 'USER_SELECT_MENU':
+      case 'ROLE_SELECT_MENU':
+      case 'MENTIONABLE_SELECT_MENU':
+      case 'CHANNEL_SELECT_MENU':
+        return {
+          id, type, custom_id: type.toLowerCase().replace('_select_menu', 's'),
+          placeholder: 'Choose', min_values: 1, max_values: 1,
+          disabled: false, required: true, default_values: '',
+          default_type: type === 'ROLE_SELECT_MENU' ? 'role'
+            : type === 'CHANNEL_SELECT_MENU' ? 'channel' : 'user',
+          channel_types: type === 'CHANNEL_SELECT_MENU' ? '0, 2' : '',
+        };
+      case 'SECTION':
+        return {
+          id, type, components: [makeNode('TEXT_DISPLAY')],
+          accessory: makeNode('THUMBNAIL'),
+        };
+      case 'TEXT_DISPLAY':
+        return { id, type, content: 'Text display with **markdown**, `code` and ||spoilers||.' };
+      case 'THUMBNAIL':
+        return {
+          id, type, media: 'https://cdn.discordapp.com/embed/avatars/0.png',
+          description: '', spoiler: false,
+        };
+      case 'MEDIA_GALLERY':
+        return {
+          id, type,
+          items: [{
+            media: 'https://cdn.discordapp.com/embed/avatars/0.png',
+            description: '', spoiler: false,
+          }],
+        };
+      case 'FILE':
+        return { id, type, file: 'attachment://file.txt', spoiler: false };
+      case 'SEPARATOR':
+        return { id, type, divider: true, spacing: 1 };
+      case 'LABEL':
+        return {
+          id, type, label: 'Label', description: '',
+          component: makeNode('TEXT_INPUT'),
+        };
+      case 'TEXT_INPUT':
+        return {
+          id, type, custom_id: 'input', label: 'Input', style: 1,
+          placeholder: '', value: '', required: true, min_length: 0, max_length: 4000,
+        };
+      case 'FILE_UPLOAD':
+        return {
+          id, type, custom_id: 'files', min_values: 1, max_values: 1,
+          required: true, file_types: '',
+        };
+      case 'RADIO_GROUP':
+        return {
+          id, type, custom_id: 'radio', required: true,
+          options: [makeOption('Option A', 'a'), makeOption('Option B', 'b')],
+        };
+      case 'CHECKBOX_GROUP':
+        return {
+          id, type, custom_id: 'checkboxes', min_values: 1, max_values: 0,
+          required: true,
+          options: [makeOption('Option A', 'a'), makeOption('Option B', 'b')],
+        };
+      case 'CHECKBOX':
+        return { id, type, custom_id: 'checkbox', is_default: false };
+      default:
+        throw new Error('Unknown component type: ' + type);
+    }
+  }
+
+  function makeMessageExample() {
+    const title = makeNode('TEXT_DISPLAY');
+    title.content = '# XuanQiao Components V2\nBuild a payload, then copy the JSON or the generated Python.';
+
+    const separator = makeNode('SEPARATOR');
+    separator.divider = true;
+    separator.spacing = 1;
+
+    const section = makeNode('SECTION');
+    section.components[0].content = 'Sections pair **markdown** with a button or thumbnail accessory.';
+    const sectionButton = makeNode('BUTTON');
+    sectionButton.label = 'Click me';
+    sectionButton.custom_id = 'section:click';
+    sectionButton.style = 1;
+    section.accessory = sectionButton;
+
+    const buttons = makeNode('ACTION_ROW');
+    buttons.components = [
+      Object.assign(makeNode('BUTTON'), { style: 1, label: 'Primary', custom_id: 'button:primary', emoji: '🚀' }),
+      Object.assign(makeNode('BUTTON'), { style: 2, label: 'Secondary', custom_id: 'button:secondary' }),
+      Object.assign(makeNode('BUTTON'), { style: 3, label: 'Success', custom_id: 'button:success', emoji: '✅' }),
+      Object.assign(makeNode('BUTTON'), { style: 4, label: 'Danger', custom_id: 'button:danger' }),
+      Object.assign(makeNode('BUTTON'), { style: 5, label: 'Docs', url: 'https://discord.com/developers/docs' }),
+    ];
+
+    const select = makeNode('ACTION_ROW');
+    const selectNode = makeNode('TEXT_SELECT_MENU');
+    selectNode.custom_id = 'select:colour';
+    selectNode.placeholder = 'Pick a colour';
+    selectNode.options = [
+      makeOption('Red', 'red'),
+      makeOption('Blue', 'blue'),
+      makeOption('Green', 'green'),
+    ];
+    select.components = [selectNode];
+
+    const gallery = makeNode('MEDIA_GALLERY');
+    gallery.items = [
+      { media: 'https://cdn.discordapp.com/embed/avatars/0.png', description: 'Avatar 0', spoiler: false },
+      { media: 'https://cdn.discordapp.com/embed/avatars/1.png', description: 'Avatar 1', spoiler: true },
+    ];
+
+    const spoiler = makeNode('TEXT_DISPLAY');
+    spoiler.content = '||A spoiler text display|| with `inline code` and a [link](https://discord.com).';
+
+    const container = makeNode('CONTAINER');
+    container.components = [title, separator, section, buttons, select, gallery, spoiler];
+    return [container];
+  }
+
+  function makeModalExample() {
+    const intro = makeNode('TEXT_DISPLAY');
+    intro.content = '## XuanQiao modal\nEvery modal input must be wrapped in a **Label**.';
+
+    const name = makeNode('LABEL');
+    name.label = 'Your name';
+    name.description = 'Single-line text input, 1 to 80 characters.';
+    name.component = Object.assign(makeNode('TEXT_INPUT'), {
+      custom_id: 'name', label: 'Your name', min_length: 1, max_length: 80,
+      placeholder: 'Type anything',
+    });
+
+    const classLabel = makeNode('LABEL');
+    classLabel.label = 'Class';
+    classLabel.description = 'Pick exactly one.';
+    classLabel.component = makeNode('RADIO_GROUP');
+    classLabel.component.custom_id = 'class';
+    classLabel.component.options = [
+      makeOption('Warrior', 'warrior'),
+      makeOption('Rogue', 'rogue'),
+      Object.assign(makeOption('Wizard', 'wizard'), { description: 'Nerd', is_default: true }),
+    ];
+
+    const days = makeNode('LABEL');
+    days.label = 'Schedule';
+    days.description = 'Choose one to three days.';
+    days.component = makeNode('CHECKBOX_GROUP');
+    days.component.custom_id = 'days';
+    days.component.min_values = 1;
+    days.component.max_values = 3;
+    days.component.options = [
+      makeOption('Monday', 'mon'),
+      makeOption('Tuesday', 'tue'),
+      makeOption('Wednesday', 'wed'),
+    ];
+
+    const files = makeNode('LABEL');
+    files.label = 'Attachments';
+    files.description = 'Images or PDF files.';
+    files.component = Object.assign(makeNode('FILE_UPLOAD'), {
+      custom_id: 'files', min_values: 0, max_values: 3, required: false,
+      file_types: 'image, .pdf',
+    });
+
+    return [intro, name, classLabel, days, files];
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tree helpers                                                       */
+  /* ------------------------------------------------------------------ */
+
+  function findEntry(id, list = state.components, parentNode = null) {
+    for (let index = 0; index < list.length; index++) {
+      const node = list[index];
+      if (node.id === id) return { node, list, index, parentNode, single: false };
+
+      if (node.components) {
+        const found = findEntry(id, node.components, node);
+        if (found) return found;
+      }
+
+      if (node.component) {
+        const found = findEntry(id, [node.component], node);
+        if (found) {
+          found.single = true;
+          found.list = null;
+          return found;
+        }
+      }
+
+      if (node.accessory) {
+        const found = findEntry(id, [node.accessory], node);
+        if (found) {
+          found.single = true;
+          found.list = null;
+          found.accessory = true;
+          return found;
+        }
+      }
+    }
+    return null;
+  }
+
+  function selectedEntry() {
+    return state.selectedId ? findEntry(state.selectedId) : null;
+  }
+
+  function countComponents(nodes) {
+    let total = 0;
+    for (const node of nodes) {
+      total += 1;
+      if (node.components) total += countComponents(node.components);
+      if (node.component) total += countComponents([node.component]);
+      if (node.accessory) total += countComponents([node.accessory]);
+    }
+    return total;
+  }
+
+  function allNodes(nodes = state.components) {
+    const result = [];
+    for (const node of nodes) {
+      result.push(node);
+      if (node.components) result.push(...allNodes(node.components));
+      if (node.component) result.push(...allNodes([node.component]));
+      if (node.accessory) result.push(...allNodes([node.accessory]));
+    }
+    return result;
+  }
+
+  function isInsideLabel(node) {
+    const entry = findEntry(node.id);
+    return Boolean(entry && entry.parentNode && entry.parentNode.type === 'LABEL');
+  }
+
+  function typeOf(node) {
+    return node ? node.type : '';
+  }
+
+  function nodeSummary(node) {
+    switch (node.type) {
+      case 'BUTTON':
+        return node.style === 6 ? 'premium' : node.style === 5 ? 'link' : (node.label || node.custom_id || 'button');
+      case 'TEXT_SELECT_MENU':
+        return `${node.custom_id || 'select'} · ${node.options.length} option(s)`;
+      case 'USER_SELECT_MENU':
+      case 'ROLE_SELECT_MENU':
+      case 'MENTIONABLE_SELECT_MENU':
+      case 'CHANNEL_SELECT_MENU':
+        return node.custom_id || 'select';
+      case 'TEXT_INPUT':
+        return node.custom_id || 'input';
+      case 'TEXT_DISPLAY':
+        return (node.content || '').replace(/\s+/g, ' ').slice(0, 38);
+      case 'THUMBNAIL':
+        return node.spoiler ? 'spoiler thumbnail' : 'thumbnail';
+      case 'MEDIA_GALLERY':
+        return `${node.items.length} item(s)`;
+      case 'FILE':
+        return node.file || 'file';
+      case 'SEPARATOR':
+        return `${node.divider ? 'divider' : 'spacing'} · ${node.spacing === 2 ? 'large' : 'small'}`;
+      case 'CONTAINER':
+        return `${node.components.length} child(ren)`;
+      case 'SECTION':
+        return `${node.components.length} text · ${node.accessory ? TYPE_NAMES[node.accessory.type] : 'no accessory'}`;
+      case 'LABEL':
+        return `${node.label || 'label'} → ${node.component ? TYPE_NAMES[node.component.type] : 'empty'}`;
+      case 'FILE_UPLOAD':
+        return `${node.custom_id || 'files'} · ${node.min_values}–${node.max_values}`;
+      case 'RADIO_GROUP':
+      case 'CHECKBOX_GROUP':
+        return `${node.custom_id || 'group'} · ${node.options.length} option(s)`;
+      case 'CHECKBOX':
+        return node.custom_id || 'checkbox';
+      case 'ACTION_ROW':
+        return node.legacy ? 'legacy · text input' : `${node.components.length} child(ren)`;
+      default:
+        return '';
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Palette                                                            */
+  /* ------------------------------------------------------------------ */
+
+  const PALETTES = {
+    MESSAGE_TOP: [
+      ['CONTAINER', 'Container', 'Layout box with an accent color'],
+      ['ACTION_ROW', 'Action row · buttons', 'Row of buttons'],
+      ['ACTION_ROW_SELECT', 'Action row · select', 'Row with one select menu'],
+      ['TEXT_DISPLAY', 'Text display', 'Markdown content'],
+      ['SECTION', 'Section', 'Text plus button/thumbnail accessory'],
+      ['MEDIA_GALLERY', 'Media gallery', 'One to ten media items'],
+      ['SEPARATOR', 'Separator', 'Spacing and optional divider'],
+      ['FILE', 'File', 'Attached file component'],
+    ],
+    MODAL_TOP: [
+      ['LABEL', 'Label', 'Wrap one modal input with a label'],
+      ['TEXT_DISPLAY', 'Text display', 'Markdown text in a modal'],
+      ['ACTION_ROW_MODAL', 'Legacy action row', 'Deprecated text input row'],
+    ],
+    MESSAGE_ROW: [
+      ['BUTTON', 'Button', 'Interactive, link or premium'],
+      ['TEXT_SELECT_MENU', 'String select', 'Text options'],
+      ['USER_SELECT_MENU', 'User select', 'Users'],
+      ['ROLE_SELECT_MENU', 'Role select', 'Roles'],
+      ['MENTIONABLE_SELECT_MENU', 'Mentionable select', 'Users and roles'],
+      ['CHANNEL_SELECT_MENU', 'Channel select', 'Channels'],
+    ],
+    MODAL_ROW: [['TEXT_INPUT', 'Text input', 'Legacy row text input']],
+    LABEL: [
+      ['TEXT_INPUT', 'Text input', 'Short or paragraph'],
+      ['TEXT_SELECT_MENU', 'String select', 'Text options'],
+      ['USER_SELECT_MENU', 'User select', 'Users'],
+      ['ROLE_SELECT_MENU', 'Role select', 'Roles'],
+      ['MENTIONABLE_SELECT_MENU', 'Mentionable select', 'Users and roles'],
+      ['CHANNEL_SELECT_MENU', 'Channel select', 'Channels'],
+      ['FILE_UPLOAD', 'File upload', 'Zero to ten files'],
+      ['RADIO_GROUP', 'Radio group', 'Pick exactly one'],
+      ['CHECKBOX_GROUP', 'Checkbox group', 'Pick one or more'],
+      ['CHECKBOX', 'Checkbox', 'Single yes/no toggle'],
+    ],
+    CONTAINER: [
+      ['ACTION_ROW', 'Action row · buttons', 'Row of buttons'],
+      ['ACTION_ROW_SELECT', 'Action row · select', 'Row with one select menu'],
+      ['TEXT_DISPLAY', 'Text display', 'Markdown content'],
+      ['SECTION', 'Section', 'Text plus accessory'],
+      ['MEDIA_GALLERY', 'Media gallery', 'Media items'],
+      ['SEPARATOR', 'Separator', 'Spacing and divider'],
+      ['FILE', 'File', 'Attached file'],
+    ],
+    SECTION: [
+      ['TEXT_DISPLAY', 'Text display', 'Section content'],
+      ['ACCESSORY_THUMBNAIL', 'Thumbnail accessory', 'Replace the accessory'],
+      ['ACCESSORY_BUTTON', 'Button accessory', 'Replace the accessory'],
+    ],
+  };
+
+  function addTarget() {
+    const entry = selectedEntry();
+    if (!entry) {
+      return { kind: state.mode === 'modal' ? 'MODAL_TOP' : 'MESSAGE_TOP', list: state.components };
+    }
+
+    const node = entry.node;
+    if (node.type === 'LABEL') return { kind: 'LABEL', node, labelChild: true };
+    if (node.type === 'ACTION_ROW') return { kind: node.legacy ? 'MODAL_ROW' : 'MESSAGE_ROW', node };
+    if (node.type === 'CONTAINER') return { kind: 'CONTAINER', node };
+    if (node.type === 'SECTION') return { kind: 'SECTION', node };
+
+    if (entry.parentNode) {
+      const parent = entry.parentNode;
+      if (parent.type === 'LABEL') return { kind: 'LABEL', node: parent, labelChild: true };
+      if (parent.type === 'ACTION_ROW') return { kind: parent.legacy ? 'MODAL_ROW' : 'MESSAGE_ROW', node: parent };
+      if (parent.type === 'CONTAINER') return { kind: 'CONTAINER', node: parent };
+      if (parent.type === 'SECTION') return { kind: 'SECTION', node: parent };
+    }
+
+    return { kind: state.mode === 'modal' ? 'MODAL_TOP' : 'MESSAGE_TOP', list: state.components };
+  }
+
+  function addToTargetType(type) {
+    const target = addTarget();
+
+    if (type === 'ACCESSORY_THUMBNAIL' || type === 'ACCESSORY_BUTTON') {
+      if (!target.node || target.node.type !== 'SECTION') return;
+      target.node.accessory = makeNode(type === 'ACCESSORY_BUTTON' ? 'BUTTON' : 'THUMBNAIL');
+      state.selectedId = target.node.accessory.id;
+      renderAll();
+      return;
+    }
+
+    if (target.labelChild) {
+      target.node.component = makeNode(type);
+      state.selectedId = target.node.component.id;
+      renderAll();
+      return;
+    }
+
+    if (target.node) {
+      target.node.components.push(makeNode(type));
+      state.selectedId = target.node.components[target.node.components.length - 1].id;
+      renderAll();
+      return;
+    }
+
+    let node;
+    if (type === 'ACTION_ROW_SELECT') {
+      node = makeNode('ACTION_ROW');
+      node.components = [makeNode('TEXT_SELECT_MENU')];
+    } else if (type === 'ACTION_ROW_MODAL') {
+      node = makeNode('ACTION_ROW_MODAL');
+    } else {
+      node = makeNode(type);
+    }
+
+    state.components.push(node);
+    state.selectedId = node.id;
+    renderAll();
+  }
+
+  function renderPalette() {
+    const palette = $('#palette');
+    const target = addTarget();
+    const items = PALETTES[target.kind] || PALETTES.MESSAGE_TOP;
+
+    let where = 'top level';
+    if (target.labelChild) where = 'inside Label';
+    else if (target.node) where = `inside ${TYPE_NAMES[target.node.type]}`;
+    else if (target.kind === 'MESSAGE_ROW') where = 'inside action row';
+    else if (target.kind === 'MODAL_ROW') where = 'inside legacy row';
+    else if (target.kind === 'SECTION') where = 'inside section';
+
+    palette.innerHTML = `
+      <div class="palette-group">
+        <h3>Add to ${esc(where)}</h3>
+        ${items.map(([type, label, description]) => `
+          <button class="palette-item" data-add="${esc(type)}">
+            <span class="palette-icon">${esc(TYPE_ICONS[type] || (type === 'ACCESSORY_THUMBNAIL' ? '▧' : type === 'ACCESSORY_BUTTON' ? '▣' : '＋'))}</span>
+            <span><b>${esc(label)}</b><small>${esc(description)}</small></span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="hint">
+        Select a container, action row, section or label to add children to it.
+        Top-level modal components are limited to five.
+      </div>
+    `;
+
+    palette.querySelectorAll('[data-add]').forEach((button) => {
+      button.addEventListener('click', () => addToTargetType(button.dataset.add));
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tree                                                               */
+  /* ------------------------------------------------------------------ */
+
+  function renderTree() {
+    const tree = $('#tree');
+    $('#treeMeta').textContent = `${countComponents(state.components)} component(s)`;
+
+    if (state.components.length === 0) {
+      tree.innerHTML = '<div class="tree-empty">Nothing here yet.<br>Add a component from the palette.</div>';
+      return;
+    }
+
+    tree.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+    state.components.forEach((node) => fragment.append(renderTreeNode(node)));
+    tree.append(fragment);
+  }
+
+  function renderTreeNode(node) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tree-node';
+
+    const row = document.createElement('div');
+    row.className = 'tree-row' + (state.selectedId === node.id ? ' selected' : '');
+    row.innerHTML = `
+      <span class="t-icon">${esc(TYPE_ICONS[node.type] || '•')}</span>
+      <span class="t-name">${esc(TYPE_NAMES[node.type] || node.type)}</span>
+      <span class="t-summary">${esc(nodeSummary(node))}</span>
+    `;
+    row.addEventListener('click', () => {
+      state.selectedId = state.selectedId === node.id ? null : node.id;
+      renderAll();
+    });
+
+    const actions = document.createElement('span');
+    actions.className = 'tree-actions';
+    const entry = findEntry(node.id);
+
+    if (entry && !entry.single) {
+      actions.append(treeButton('↑', 'Move up', (event) => {
+        event.stopPropagation();
+        moveNode(node.id, -1);
+      }));
+      actions.append(treeButton('↓', 'Move down', (event) => {
+        event.stopPropagation();
+        moveNode(node.id, 1);
+      }));
+      actions.append(treeButton('⧉', 'Duplicate', (event) => {
+        event.stopPropagation();
+        duplicateNode(node.id);
+      }));
+      actions.append(treeButton('×', 'Delete', (event) => {
+        event.stopPropagation();
+        deleteNode(node.id);
+      }));
+    }
+
+    row.append(actions);
+    wrapper.append(row);
+
+    if (node.components) {
+      const children = document.createElement('div');
+      children.className = 'tree-children';
+      node.components.forEach((child) => children.append(renderTreeNode(child)));
+      if (node.components.length === 0) {
+        children.innerHTML = '<div class="tree-empty">Empty</div>';
+      }
+      wrapper.append(children);
+    }
+
+    if (node.component) {
+      const children = document.createElement('div');
+      children.className = 'tree-children';
+      children.append(singleChildLabel('component'));
+      children.append(renderTreeNode(node.component));
+      wrapper.append(children);
+    }
+
+    if (node.accessory) {
+      const children = document.createElement('div');
+      children.className = 'tree-children';
+      children.append(singleChildLabel('accessory'));
+      children.append(renderTreeNode(node.accessory));
+      wrapper.append(children);
+    }
+
+    return wrapper;
+  }
+
+  function singleChildLabel(text) {
+    const label = document.createElement('div');
+    label.style.cssText = 'color:#6d6f78;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:3px 6px;';
+    label.textContent = text;
+    return label;
+  }
+
+  function treeButton(text, title, handler) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = title;
+    button.textContent = text;
+    button.addEventListener('click', handler);
+    return button;
+  }
+
+  function moveNode(id, delta) {
+    const entry = findEntry(id);
+    if (!entry || entry.single || !entry.list) return;
+    const next = entry.index + delta;
+    if (next < 0 || next >= entry.list.length) return;
+    const [node] = entry.list.splice(entry.index, 1);
+    entry.list.splice(next, 0, node);
+    renderAll();
+  }
+
+  function cloneNode(node) {
+    const clone = JSON.parse(JSON.stringify(node));
+    const refreshId = (current) => {
+      current.id = uid();
+      if (current.components) current.components.forEach(refreshId);
+      if (current.component) refreshId(current.component);
+      if (current.accessory) refreshId(current.accessory);
+    };
+    refreshId(clone);
+    return clone;
+  }
+
+  function duplicateNode(id) {
+    const entry = findEntry(id);
+    if (!entry || entry.single || !entry.list) return;
+    const clone = cloneNode(entry.node);
+    entry.list.splice(entry.index + 1, 0, clone);
+    state.selectedId = clone.id;
+    renderAll();
+  }
+
+  function deleteNode(id) {
+    const entry = findEntry(id);
+    if (!entry || entry.single || !entry.list) return;
+    entry.list.splice(entry.index, 1);
+    if (state.selectedId === id) state.selectedId = null;
+    renderAll();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Inspector                                                          */
+  /* ------------------------------------------------------------------ */
+
+  function field(root, labelText, input, note) {
+    const wrapper = document.createElement('label');
+    wrapper.className = 'field';
+    const span = document.createElement('span');
+    span.textContent = labelText;
+    wrapper.append(span, input);
+    root.append(wrapper);
+    if (note) {
+      const small = document.createElement('div');
+      small.className = 'field-note';
+      small.textContent = note;
+      root.append(small);
+    }
+    return input;
+  }
+
+  function textField(root, obj, key, labelText, options = {}) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = obj[key] ?? '';
+    if (options.placeholder) input.placeholder = options.placeholder;
+    if (options.maxlength) input.maxLength = options.maxlength;
+    input.addEventListener('input', () => {
+      obj[key] = input.value;
+      scheduleRender();
+    });
+    field(root, labelText, input, options.note);
+    return input;
+  }
+
+  function textAreaField(root, obj, key, labelText, options = {}) {
+    const input = document.createElement('textarea');
+    input.value = obj[key] ?? '';
+    if (options.placeholder) input.placeholder = options.placeholder;
+    if (options.maxlength) input.maxLength = options.maxlength;
+    input.addEventListener('input', () => {
+      obj[key] = input.value;
+      scheduleRender();
+    });
+    field(root, labelText, input, options.note);
+    return input;
+  }
+
+  function numberField(root, obj, key, labelText, options = {}) {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.value = obj[key] ?? 0;
+    if (options.min !== undefined) input.min = options.min;
+    if (options.max !== undefined) input.max = options.max;
+    input.addEventListener('input', () => {
+      obj[key] = input.value === '' ? 0 : intOr(input.value, 0);
+      scheduleRender();
+    });
+    field(root, labelText, input, options.note);
+    return input;
+  }
+
+  function checkField(root, obj, key, labelText, options = {}) {
+    const wrapper = document.createElement('label');
+    wrapper.className = 'check';
+    wrapper.style.marginBottom = '9px';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = Boolean(obj[key]);
+    input.addEventListener('change', () => {
+      obj[key] = input.checked;
+      if (options.rebuild) renderAll();
+      else scheduleRender();
+    });
+    wrapper.append(input, document.createTextNode(labelText));
+    root.append(wrapper);
+    return input;
+  }
+
+  function selectField(root, obj, key, labelText, options, onChange) {
+    const select = document.createElement('select');
+    for (const [value, text] of options) {
+      const opt = document.createElement('option');
+      opt.value = String(value);
+      opt.textContent = text;
+      select.append(opt);
+    }
+    select.value = String(obj[key]);
+    select.addEventListener('change', () => {
+      const selected = options.find(([value]) => String(value) === select.value);
+      obj[key] = selected && typeof selected[0] === 'number' ? Number(selected[0]) : select.value;
+      if (onChange) onChange(obj[key]);
+      scheduleRender();
+    });
+    field(root, labelText, select);
+    return select;
+  }
+
+  function sticky(root, html) {
+    const box = document.createElement('div');
+    box.className = 'sticky-note';
+    box.innerHTML = html;
+    root.append(box);
+  }
+
+  function renderInspector() {
+    const root = $('#inspector');
+    root.innerHTML = '';
+    const entry = selectedEntry();
+
+    if (!entry) {
+      $('#inspectorMeta').textContent = state.mode === 'modal' ? 'modal settings' : 'message settings';
+      if (state.mode === 'message') {
+        sticky(root, '<b>Message payload.</b> Components are sent with <span class="pill">flags: 32768</span>. Select a node to edit it, or pick something from the palette.');
+        const stats = document.createElement('div');
+        stats.className = 'empty-note';
+        stats.textContent = `${state.components.length} top-level component(s), ${countComponents(state.components)} total.`;
+        root.append(stats);
+      } else {
+        sticky(root, '<b>Modal payload.</b> Discord allows 1–5 top-level components. Wrap every input in a Label; Text Display is optional. Edit the title and custom ID in the bar above.');
+        const stats = document.createElement('div');
+        stats.className = 'empty-note';
+        stats.textContent = `${state.components.length} top-level component(s), ${countComponents(state.components)} total.`;
+        root.append(stats);
+      }
+      return;
+    }
+
+    const node = entry.node;
+    $('#inspectorMeta').textContent = TYPE_NAMES[node.type] || node.type;
+    inspectorFor(node, entry, root);
+  }
+
+  function inspectorFor(node, entry, root) {
+    switch (node.type) {
+      case 'CONTAINER':
+        sticky(root, 'Container is a top-level message layout component. Add Action Rows, Text Displays, Sections, Media Galleries, Separators and Files.');
+        textField(root, node, 'accent_color', 'Accent color', { placeholder: '#5865F2', note: 'Empty hides the accent. Hex RGB.' });
+        checkField(root, node, 'spoiler', 'Spoiler container');
+        break;
+
+      case 'ACTION_ROW':
+        sticky(root, node.legacy
+          ? 'Legacy Action Row: deprecated for modals. Prefer Label.'
+          : 'Action Row may contain up to five buttons or one select menu.');
+        break;
+
+      case 'BUTTON': {
+        selectField(root, node, 'style', 'Style', [
+          [1, 'Primary'], [2, 'Secondary'], [3, 'Success'], [4, 'Danger'], [5, 'Link'], [6, 'Premium'],
+        ], () => renderInspector());
+
+        if (node.style === 5) {
+          textField(root, node, 'url', 'URL');
+          textField(root, node, 'label', 'Label');
+          textField(root, node, 'emoji', 'Emoji', { placeholder: '🚀 or name:id' });
+        } else if (node.style === 6) {
+          textField(root, node, 'sku_id', 'SKU ID', { placeholder: '123456789012345678', note: 'Premium buttons require a real SKU. They cannot have label, emoji, custom_id or URL.' });
+          sticky(root, '<b>Premium button.</b> Discord only accepts <span class="pill">sku_id</span> (plus optional id/disabled) for style 6.');
+        } else {
+          textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+          textField(root, node, 'label', 'Label');
+          textField(root, node, 'emoji', 'Emoji', { placeholder: '🚀 or name:id' });
+        }
+
+        checkField(root, node, 'disabled', 'Disabled');
+        break;
+      }
+
+      case 'TEXT_SELECT_MENU':
+        selectFields(root, node, entry);
+        optionsEditor(root, node, 'Options', 25);
+        break;
+
+      case 'USER_SELECT_MENU':
+      case 'ROLE_SELECT_MENU':
+      case 'MENTIONABLE_SELECT_MENU':
+        selectFields(root, node, entry);
+        break;
+
+      case 'CHANNEL_SELECT_MENU':
+        selectFields(root, node, entry);
+        textField(root, node, 'channel_types', 'Channel types', {
+          placeholder: '0, 2, 15',
+          note: 'Comma-separated channel type IDs. 0 text, 2 voice, 4 category, 5 announcement, 10/11/12 threads, 13 stage, 15 forum, 16 media.',
+        });
+        break;
+
+      case 'TEXT_INPUT':
+        sticky(root, entry.parentNode && entry.parentNode.type === 'LABEL'
+          ? 'Inside a Label the Text Input <b>label</b> is omitted from the payload. The library strips it automatically.'
+          : 'Text Input in a legacy Action Row keeps its own label.');
+        textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+        textField(root, node, 'label', 'Label');
+        selectField(root, node, 'style', 'Style', [[1, 'Short'], [2, 'Paragraph']]);
+        textField(root, node, 'placeholder', 'Placeholder');
+        textField(root, node, 'value', 'Pre-filled value');
+        const lens = document.createElement('div');
+        lens.className = 'row2';
+        numberField(lens, node, 'min_length', 'Min length', { min: 0, max: 4000 });
+        numberField(lens, node, 'max_length', 'Max length', { min: 0, max: 4000 });
+        root.append(lens);
+        checkField(root, node, 'required', 'Required');
+        break;
+
+      case 'FILE_UPLOAD':
+        textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+        const fileCounts = document.createElement('div');
+        fileCounts.className = 'row2';
+        numberField(fileCounts, node, 'min_values', 'Min files', { min: 0, max: 10 });
+        numberField(fileCounts, node, 'max_values', 'Max files', { min: 0, max: 10 });
+        root.append(fileCounts);
+        checkField(root, node, 'required', 'Required');
+        textField(root, node, 'file_types', 'File types', {
+          placeholder: 'image, video, audio, .pdf',
+          note: 'Comma-separated MIME categories or extensions. Leave empty to accept anything.',
+        });
+        break;
+
+      case 'RADIO_GROUP':
+        textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+        checkField(root, node, 'required', 'Required');
+        optionsEditor(root, node, 'Options', 10, 2);
+        break;
+
+      case 'CHECKBOX_GROUP':
+        textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+        const groupCounts = document.createElement('div');
+        groupCounts.className = 'row2';
+        numberField(groupCounts, node, 'min_values', 'Min selected', { min: 0, max: 10 });
+        numberField(groupCounts, node, 'max_values', 'Max selected', { min: 0, max: 10, note: '0 means default (all options).' });
+        root.append(groupCounts);
+        checkField(root, node, 'required', 'Required');
+        optionsEditor(root, node, 'Options', 10, 1);
+        break;
+
+      case 'CHECKBOX':
+        textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+        checkField(root, node, 'is_default', 'Checked by default');
+        break;
+
+      case 'TEXT_DISPLAY':
+        textAreaField(root, node, 'content', 'Content', { maxlength: 4000, note: 'Markdown, mentions, emojis and ||spoilers|| are supported.' });
+        break;
+
+      case 'THUMBNAIL':
+        textField(root, node, 'media', 'Media URL');
+        textField(root, node, 'description', 'Description', { maxlength: 1024 });
+        checkField(root, node, 'spoiler', 'Spoiler');
+        break;
+
+      case 'MEDIA_GALLERY':
+        sticky(root, 'Media Gallery accepts 1–10 images or videos. Each item can have a description and spoiler flag.');
+        galleryEditor(root, node);
+        break;
+
+      case 'FILE':
+        textField(root, node, 'file', 'File', { placeholder: 'attachment://file.txt or https://…' });
+        checkField(root, node, 'spoiler', 'Spoiler');
+        break;
+
+      case 'SEPARATOR':
+        checkField(root, node, 'divider', 'Show divider');
+        selectField(root, node, 'spacing', 'Spacing', [[1, 'Small'], [2, 'Large']]);
+        break;
+
+      case 'SECTION':
+        sticky(root, 'Section content is one to three Text Displays; the accessory is a Button or Thumbnail. Use the palette to add either.');
+        break;
+
+      case 'LABEL':
+        textField(root, node, 'label', 'Label', { maxlength: 45 });
+        textField(root, node, 'description', 'Description', { maxlength: 100 });
+        labelChildSelect(root, node);
+        break;
+
+      default:
+        sticky(root, 'No editable fields for this component.');
+    }
+  }
+
+  function selectFields(root, node, entry) {
+    textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+    textField(root, node, 'placeholder', 'Placeholder');
+    const counts = document.createElement('div');
+    counts.className = 'row2';
+    numberField(counts, node, 'min_values', 'Min values', { min: 1, max: 25 });
+    numberField(counts, node, 'max_values', 'Max values', { min: 1, max: 25 });
+    root.append(counts);
+    checkField(root, node, 'disabled', 'Disabled');
+    if (entry.parentNode && entry.parentNode.type === 'LABEL') {
+      checkField(root, node, 'required', 'Required');
+    }
+    textField(root, node, 'default_values', 'Default IDs', {
+      placeholder: '123456789012345678',
+      note: 'Comma-separated IDs. Use id:role or id:channel for mentionable selects.',
+    });
+    selectField(root, node, 'default_type', 'Default type', [
+      ['user', 'User'], ['role', 'Role'], ['channel', 'Channel'],
+    ]);
+  }
+
+  function optionsEditor(root, node, title, maxOptions, minOptions = 1) {
+    const box = document.createElement('div');
+    box.className = 'sub-editor';
+    box.innerHTML = `<div class="sub-head"><b>${esc(title)} · ${node.options.length}</b><span></span></div>`;
+
+    const head = box.querySelector('.sub-head');
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.textContent = '+ Add option';
+    add.addEventListener('click', () => {
+      if (node.options.length >= maxOptions) return;
+      node.options.push(makeOption('Option ' + (node.options.length + 1), 'option' + (node.options.length + 1)));
+      renderInspector();
+      scheduleRender();
+    });
+    head.append(add);
+
+    node.options.forEach((option, index) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const cardHead = document.createElement('div');
+      cardHead.className = 'card-head';
+      cardHead.innerHTML = `<b>Option ${index + 1}</b>`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', () => {
+        if (node.options.length <= minOptions) return;
+        node.options.splice(index, 1);
+        renderInspector();
+        scheduleRender();
+      });
+      cardHead.append(remove);
+      card.append(cardHead);
+
+      textField(card, option, 'label', 'Label', { maxlength: 100 });
+      textField(card, option, 'value', 'Value', { maxlength: 100 });
+      textField(card, option, 'description', 'Description', { maxlength: 100 });
+      textField(card, option, 'emoji', 'Emoji', { placeholder: 'optional' });
+      checkField(card, option, 'is_default', 'Selected by default');
+      box.append(card);
+    });
+
+    root.append(box);
+  }
+
+  function galleryEditor(root, node) {
+    const box = document.createElement('div');
+    box.className = 'sub-editor';
+    box.innerHTML = `<div class="sub-head"><b>Items · ${node.items.length}</b><span></span></div>`;
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.textContent = '+ Add item';
+    add.addEventListener('click', () => {
+      if (node.items.length >= 10) return;
+      node.items.push({ media: '', description: '', spoiler: false });
+      renderInspector();
+      scheduleRender();
+    });
+    box.querySelector('.sub-head').append(add);
+
+    node.items.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const head = document.createElement('div');
+      head.className = 'card-head';
+      head.innerHTML = `<b>Item ${index + 1}</b>`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', () => {
+        if (node.items.length <= 1) return;
+        node.items.splice(index, 1);
+        renderInspector();
+        scheduleRender();
+      });
+      head.append(remove);
+      card.append(head);
+      textField(card, item, 'media', 'Media URL');
+      textField(card, item, 'description', 'Description');
+      checkField(card, item, 'spoiler', 'Spoiler');
+      box.append(card);
+    });
+
+    root.append(box);
+  }
+
+  function labelChildSelect(root, node) {
+    const select = document.createElement('select');
+    const options = [
+      ['TEXT_INPUT', 'Text input'],
+      ['TEXT_SELECT_MENU', 'String select'],
+      ['USER_SELECT_MENU', 'User select'],
+      ['ROLE_SELECT_MENU', 'Role select'],
+      ['MENTIONABLE_SELECT_MENU', 'Mentionable select'],
+      ['CHANNEL_SELECT_MENU', 'Channel select'],
+      ['FILE_UPLOAD', 'File upload'],
+      ['RADIO_GROUP', 'Radio group'],
+      ['CHECKBOX_GROUP', 'Checkbox group'],
+      ['CHECKBOX', 'Checkbox'],
+    ];
+    for (const [value, text] of options) {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = text;
+      select.append(opt);
+    }
+    select.value = node.component ? node.component.type : 'TEXT_INPUT';
+    select.addEventListener('change', () => {
+      node.component = makeNode(select.value);
+      state.selectedId = node.component.id;
+      renderAll();
+    });
+    field(root, 'Child component', select);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Preview                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function renderMarkdown(value) {
+    let text = esc(value);
+    text = text.replace(/```([\s\S]*?)```/g, (_, code) => `<pre>${code.trim()}</pre>`);
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    text = text.replace(/\|\|([\s\S]*?)\|\|/g, '<span class="spoiler">$1</span>');
+    text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    text = text.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+    text = text.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    text = text.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    text = text.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+    return text.replace(/\n/g, '<br>');
+  }
+
+  function mediaMarkup(url, alt, sizeClass = '') {
+    if (!url) {
+      return `<div class="dc-media-placeholder ${sizeClass}" title="${esc(alt || 'media')}">▧</div>`;
+    }
+    return `<img class="${sizeClass}" src="${esc(url)}" alt="${esc(alt || 'media')}" loading="lazy" referrerpolicy="no-referrer"
+      onerror="this.outerHTML='<div class=&quot;dc-media-placeholder ${sizeClass}&quot;>▧</div>'" />`;
+  }
+
+  function previewNode(node, parentType = null) {
+    switch (node.type) {
+      case 'CONTAINER': {
+        const accent = node.accent_color ? `style="--accent:${esc(node.accent_color)}"` : '';
+        const noAccent = node.accent_color ? '' : ' no-accent';
+        const spoiler = node.spoiler ? ' is-spoiler' : '';
+        return `<div class="dc-container${noAccent}${spoiler}" ${accent} data-spoiler="container">
+          <div class="dc-container-inner">${node.components.map((child) => previewNode(child, node.type)).join('')}</div>
+        </div>`;
+      }
+
+      case 'ACTION_ROW':
+        return `<div class="dc-row">${node.components.map((child) => previewNode(child, null)).join('')}</div>`;
+
+      case 'BUTTON': {
+        const style = node.style || 1;
+        const emoji = node.emoji ? `<span>${esc(node.emoji.split(':')[0])}</span>` : '';
+        const label = node.style === 6
+          ? 'Premium'
+          : (node.label || (node.style === 5 ? 'Link' : 'Button'));
+        return `<button class="dc-btn s${style}" disabled>${emoji}<span>${esc(label)}</span></button>`;
+      }
+
+      case 'TEXT_SELECT_MENU':
+      case 'USER_SELECT_MENU':
+      case 'ROLE_SELECT_MENU':
+      case 'MENTIONABLE_SELECT_MENU':
+      case 'CHANNEL_SELECT_MENU':
+        return `<div class="dc-select"><span>${esc(node.placeholder || 'Make a selection')}</span><span>▾</span></div>`;
+
+      case 'TEXT_DISPLAY':
+        return `<div class="dc-text">${renderMarkdown(node.content || '')}</div>`;
+
+      case 'THUMBNAIL': {
+        const wrapClass = node.spoiler ? ' class="spoiler"' : '';
+        return `<div${wrapClass}>${mediaMarkup(node.media, node.description, 'dc-thumb')}</div>`;
+      }
+
+      case 'MEDIA_GALLERY':
+        return `<div class="dc-gallery">${node.items.map((item) => `
+          <div class="dc-media">
+            ${mediaMarkup(item.media, item.description)}
+            ${item.description ? `<div class="g-cap">${esc(item.description)}</div>` : ''}
+          </div>
+        `).join('')}</div>`;
+
+      case 'FILE':
+        return `<div class="dc-file"><span class="f-icon">📎</span><span>${esc(node.file || 'file')}</span></div>`;
+
+      case 'SEPARATOR': {
+        const spacing = node.spacing === 2 ? ' large' : '';
+        const line = node.divider ? '' : ' noline';
+        return `<hr class="dc-sep${spacing}${line}">`;
+      }
+
+      case 'SECTION':
+        return `<div class="dc-section">
+          <div class="dc-section-main">${node.components.map((child) => previewNode(child, node.type)).join('')}</div>
+          <div>${node.accessory ? previewNode(node.accessory, 'SECTION') : ''}</div>
+        </div>`;
+
+      case 'LABEL': {
+        const child = node.component ? previewNode(node.component, 'LABEL') : '';
+        return `<div class="dc-label">
+          <div class="dc-label-text">${esc(node.label || 'Label')}</div>
+          ${child}
+          ${node.description ? `<div class="dc-label-desc">${esc(node.description)}</div>` : ''}
+        </div>`;
+      }
+
+      case 'TEXT_INPUT':
+        return `<input class="dc-input" type="text" placeholder="${esc(node.placeholder || node.label || '')}" disabled>`;
+
+      case 'FILE_UPLOAD':
+        return `<div class="dc-drop"><b>${esc(node.custom_id || 'files')}</b><span>Drag and drop files here · ${node.min_values}–${node.max_values}</span></div>`;
+
+      case 'RADIO_GROUP':
+        return `<div class="dc-choice">${node.options.map((option) => `
+          <div class="dc-choice-row"><input type="radio" disabled ${option.is_default ? 'checked' : ''}>
+            <span>${esc(option.label)}${option.description ? `<small>${esc(option.description)}</small>` : ''}</span>
+          </div>
+        `).join('')}</div>`;
+
+      case 'CHECKBOX_GROUP':
+        return `<div class="dc-choice">${node.options.map((option) => `
+          <div class="dc-choice-row"><input type="checkbox" disabled ${option.is_default ? 'checked' : ''}>
+            <span>${esc(option.label)}${option.description ? `<small>${esc(option.description)}</small>` : ''}</span>
+          </div>
+        `).join('')}</div>`;
+
+      case 'CHECKBOX':
+        return `<div class="dc-choice"><div class="dc-choice-row">
+          <input type="checkbox" disabled ${node.is_default ? 'checked' : ''}><span>${esc(node.custom_id || 'checkbox')}</span>
+        </div></div>`;
+
+      default:
+        return '';
+    }
+  }
+
+  function renderPreview() {
+    const preview = $('#preview');
+    if (state.components.length === 0) {
+      preview.innerHTML = '<div class="dc-empty">Nothing to preview yet.</div>';
+      return;
+    }
+    preview.innerHTML = state.components.map((node) => previewNode(node, null)).join('');
+
+    preview.querySelectorAll('[data-spoiler], .spoiler').forEach((element) => {
+      element.addEventListener('click', () => element.classList.toggle('revealed'));
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Serialization                                                      */
+  /* ------------------------------------------------------------------ */
+
+  function serializeOption(option) {
+    const payload = { label: option.label, value: option.value };
+    if (option.description) payload.description = option.description;
+    const emoji = parseEmoji(option.emoji);
+    if (emoji) payload.emoji = emoji;
+    if (option.is_default) payload.default = true;
+    return payload;
+  }
+
+  function serializeDefaultValues(node) {
+    const type = node.default_type || 'user';
+    return csv(node.default_values).map((item) => {
+      const [rawId, rawType] = item.split(':');
+      return { id: rawId.trim(), type: (rawType || type).trim() };
+    });
+  }
+
+  function serializeNode(node, parentType = null) {
+    switch (node.type) {
+      case 'ACTION_ROW':
+        return { type: T.ACTION_ROW, components: node.components.map((child) => serializeNode(child, 'ACTION_ROW')) };
+
+      case 'BUTTON': {
+        const payload = { type: T.BUTTON, style: node.style || 1 };
+        if (node.label) payload.label = node.label;
+        const emoji = parseEmoji(node.emoji);
+        if (emoji) payload.emoji = emoji;
+
+        if (node.style === 5) {
+          if (node.url) payload.url = node.url;
+        } else if (node.style === 6) {
+          if (node.sku_id) payload.sku_id = String(node.sku_id);
+        } else if (node.custom_id) {
+          payload.custom_id = node.custom_id;
+        }
+
+        if (node.disabled) payload.disabled = true;
+        return payload;
+      }
+
+      case 'TEXT_SELECT_MENU':
+        return {
+          type: T.TEXT_SELECT_MENU,
+          custom_id: node.custom_id,
+          placeholder: node.placeholder || undefined,
+          min_values: node.min_values,
+          max_values: node.max_values,
+          disabled: node.disabled || undefined,
+          options: node.options.map(serializeOption),
+          required: isInsideLabel(node) ? node.required : undefined,
+        };
+
+      case 'USER_SELECT_MENU':
+      case 'ROLE_SELECT_MENU':
+      case 'MENTIONABLE_SELECT_MENU':
+      case 'CHANNEL_SELECT_MENU': {
+        const payload = {
+          type: T[node.type],
+          custom_id: node.custom_id,
+          placeholder: node.placeholder || undefined,
+          min_values: node.min_values,
+          max_values: node.max_values,
+          disabled: node.disabled || undefined,
+          required: isInsideLabel(node) ? node.required : undefined,
+        };
+        const defaults = serializeDefaultValues(node);
+        if (defaults.length) payload.default_values = defaults;
+        if (node.type === 'CHANNEL_SELECT_MENU' && node.channel_types) {
+          payload.channel_types = csv(node.channel_types).map((value) => intOr(value, 0));
+        }
+        return payload;
+      }
+
+      case 'TEXT_INPUT': {
+        const payload = {
+          type: T.TEXT_INPUT,
+          custom_id: node.custom_id,
+          style: node.style || 1,
+          required: node.required,
+          min_length: node.min_length,
+          max_length: node.max_length,
+        };
+        if (!(parentType === 'LABEL')) payload.label = node.label;
+        if (node.placeholder) payload.placeholder = node.placeholder;
+        if (node.value) payload.value = node.value;
+        return payload;
+      }
+
+      case 'TEXT_DISPLAY':
+        return { type: T.TEXT_DISPLAY, content: node.content || '' };
+
+      case 'THUMBNAIL': {
+        const payload = { type: T.THUMBNAIL, media: { url: node.media || '' } };
+        if (node.description) payload.description = node.description;
+        if (node.spoiler) payload.spoiler = true;
+        return payload;
+      }
+
+      case 'MEDIA_GALLERY':
+        return {
+          type: T.MEDIA_GALLERY,
+          items: node.items.map((item) => {
+            const payload = { media: { url: item.media || '' } };
+            if (item.description) payload.description = item.description;
+            if (item.spoiler) payload.spoiler = true;
+            return payload;
+          }),
+        };
+
+      case 'FILE': {
+        const payload = { type: T.FILE, file: { url: node.file || '' } };
+        if (node.spoiler) payload.spoiler = true;
+        return payload;
+      }
+
+      case 'SEPARATOR':
+        return { type: T.SEPARATOR, divider: Boolean(node.divider), spacing: node.spacing };
+
+      case 'CONTAINER': {
+        const payload = { type: T.CONTAINER, components: node.components.map((child) => serializeNode(child, 'CONTAINER')) };
+        const accent = hexToInt(node.accent_color);
+        if (accent !== null) payload.accent_color = accent;
+        if (node.spoiler) payload.spoiler = true;
+        return payload;
+      }
+
+      case 'SECTION':
+        return {
+          type: T.SECTION,
+          components: node.components.map((child) => serializeNode(child, 'SECTION')),
+          accessory: node.accessory ? serializeNode(node.accessory, 'SECTION') : { type: T.THUMBNAIL, media: { url: '' } },
+        };
+
+      case 'LABEL':
+        return {
+          type: T.LABEL,
+          label: node.label,
+          description: node.description || undefined,
+          component: node.component ? serializeNode(node.component, 'LABEL') : { type: T.TEXT_INPUT, custom_id: '', label: '', style: 1 },
+        };
+
+      case 'FILE_UPLOAD': {
+        const payload = {
+          type: T.FILE_UPLOAD,
+          custom_id: node.custom_id,
+          min_values: node.min_values,
+          max_values: node.max_values,
+          required: node.required,
+        };
+        const types = csv(node.file_types);
+        if (types.length) payload.file_types = types;
+        return payload;
+      }
+
+      case 'RADIO_GROUP':
+        return { type: T.RADIO_GROUP, custom_id: node.custom_id, required: node.required, options: node.options.map(serializeOption) };
+
+      case 'CHECKBOX_GROUP': {
+        const payload = {
+          type: T.CHECKBOX_GROUP,
+          custom_id: node.custom_id,
+          min_values: node.min_values,
+          required: node.required,
+          options: node.options.map(serializeOption),
+        };
+        if (node.max_values > 0) payload.max_values = node.max_values;
+        return payload;
+      }
+
+      case 'CHECKBOX':
+        return { type: T.CHECKBOX, custom_id: node.custom_id, default: Boolean(node.is_default) };
+
+      default:
+        return { type: 0 };
+    }
+  }
+
+  function prune(value) {
+    if (Array.isArray(value)) return value.map(prune);
+    if (value && typeof value === 'object') {
+      const result = {};
+      for (const [key, item] of Object.entries(value)) {
+        if (item !== undefined) result[key] = prune(item);
+      }
+      return result;
+    }
+    return value;
+  }
+
+  function buildPayload() {
+    if (state.mode === 'modal') {
+      return prune({
+        type: 9,
+        data: {
+          custom_id: state.modal.custom_id,
+          title: state.modal.title,
+          components: state.components.map((node) => serializeNode(node, null)),
+        },
+      });
+    }
+
+    const payload = { components: state.components.map((node) => serializeNode(node, null)) };
+    if (state.includeFlag) payload.flags = 32768;
+    return prune(payload);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Validation                                                         */
+  /* ------------------------------------------------------------------ */
+
+  function validateState() {
+    const issues = [];
+    const add = (level, text) => issues.push({ level, text });
+
+    const total = countComponents(state.components);
+    if (total > MAX_COMPONENTS) add('error', `Message/component tree has ${total} components; Discord allows at most ${MAX_COMPONENTS}.`);
+
+    if (state.mode === 'modal') {
+      if (state.components.length < 1 || state.components.length > MAX_MODAL_TOP_LEVEL) {
+        add('error', `Modal has ${state.components.length} top-level components; Discord requires 1–${MAX_MODAL_TOP_LEVEL}.`);
+      }
+
+      const customIds = new Map();
+      for (const node of allNodes()) {
+        if (['TEXT_INPUT', 'TEXT_SELECT_MENU', 'USER_SELECT_MENU', 'ROLE_SELECT_MENU', 'MENTIONABLE_SELECT_MENU', 'CHANNEL_SELECT_MENU', 'FILE_UPLOAD', 'RADIO_GROUP', 'CHECKBOX_GROUP', 'CHECKBOX'].includes(node.type)) {
+          const customId = node.custom_id || '';
+          if (!customId) add('error', `${TYPE_NAMES[node.type]} is missing a custom_id.`);
+          else if (customIds.has(customId)) add('error', `Duplicate custom_id "${customId}" in ${TYPE_NAMES[node.type]}.`);
+          else customIds.set(customId, node.type);
+        }
+      }
+
+      for (const node of state.components) {
+        if (!['LABEL', 'TEXT_DISPLAY', 'ACTION_ROW'].includes(node.type)) {
+          add('error', `${TYPE_NAMES[node.type]} is not a valid top-level modal component. Use Label.`);
+        }
+        if (node.type === 'ACTION_ROW' && !node.legacy) {
+          add('warn', 'Action Row in a modal is deprecated. Prefer a Label.');
+        }
+      }
+    } else if (state.components.length === 0) {
+      add('warn', 'Message has no components.');
+    } else {
+      const messageTopLevel = new Set([
+        'ACTION_ROW', 'SECTION', 'TEXT_DISPLAY', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE', 'CONTAINER',
+      ]);
+      for (const node of state.components) {
+        if (!messageTopLevel.has(node.type)) add('error', `${TYPE_NAMES[node.type]} cannot be a top-level message component.`);
+      }
+    }
+
+    for (const node of allNodes()) {
+      switch (node.type) {
+        case 'CONTAINER':
+          if (node.components.length === 0) add('error', 'Container has no children.');
+          if (node.accent_color && hexToInt(node.accent_color) === null) add('error', 'Container accent_color is not a valid #RRGGBB value.');
+          break;
+
+        case 'ACTION_ROW':
+          if (node.components.length < 1 || node.components.length > 5) add('error', `Action Row has ${node.components.length} children; allowed range is 1–5.`);
+          if (node.legacy) {
+            if (node.components.some((child) => child.type !== 'TEXT_INPUT')) add('error', 'Legacy modal Action Row can only contain Text Inputs.');
+          } else {
+            const selects = node.components.filter((child) => SELECT_TYPES.has(child.type)).length;
+            if (selects > 1) add('error', 'Action Row can contain at most one select menu.');
+            if (node.components.some((child) => child.type !== 'BUTTON' && !SELECT_TYPES.has(child.type))) {
+              add('error', 'Message Action Row can only contain buttons and select menus.');
+            }
+          }
+          break;
+
+        case 'BUTTON':
+          if (node.style === 5) {
+            if (!node.url) add('error', 'Link button is missing a URL.');
+          } else if (node.style === 6) {
+            if (!node.sku_id) add('error', 'Premium button is missing a SKU ID.');
+            if (node.label || node.emoji || node.custom_id || node.url) add('warn', 'Premium buttons cannot have label, emoji, custom_id or URL.');
+          } else {
+            if (!node.custom_id) add('error', 'Interactive button is missing a custom_id.');
+            if (!node.label && !node.emoji) add('warn', 'Button has neither a label nor an emoji.');
+          }
+          break;
+
+        case 'TEXT_SELECT_MENU':
+        case 'USER_SELECT_MENU':
+        case 'ROLE_SELECT_MENU':
+        case 'MENTIONABLE_SELECT_MENU':
+        case 'CHANNEL_SELECT_MENU':
+          if (!node.custom_id) add('error', `${TYPE_NAMES[node.type]} is missing a custom_id.`);
+          if (node.min_values < 0 || node.max_values < 1) add('error', `${TYPE_NAMES[node.type]} min/max values are out of range.`);
+          if (node.min_values > node.max_values) add('error', `${TYPE_NAMES[node.type]} min_values must be <= max_values.`);
+          for (const item of csv(node.default_values)) {
+            const rawId = item.split(':')[0].trim();
+            const rawType = (item.split(':')[1] || node.default_type || 'user').trim();
+            if (!/^\d+$/.test(rawId)) add('error', `${TYPE_NAMES[node.type]} default value "${rawId}" is not a numeric ID.`);
+            if (!['user', 'role', 'channel'].includes(rawType)) add('error', `${TYPE_NAMES[node.type]} default value type "${rawType}" is invalid.`);
+          }
+          if (node.type === 'CHANNEL_SELECT_MENU' && node.channel_types) {
+            for (const value of csv(node.channel_types)) {
+              if (!/^\d+$/.test(value)) add('error', `Channel type "${value}" is not numeric.`);
+            }
+          }
+          if (node.type === 'TEXT_SELECT_MENU') {
+            if (node.options.length < 1 || node.options.length > 25) add('error', `String select has ${node.options.length} options; allowed range is 1–25.`);
+            for (const option of node.options) {
+              if (!option.label) add('error', 'Select option is missing a label.');
+              if (!option.value) add('error', 'Select option is missing a value.');
+            }
+          }
+          break;
+
+        case 'TEXT_INPUT':
+          if (!node.custom_id) add('error', 'Text Input is missing a custom_id.');
+          if (node.min_length < 0 || node.max_length > 4000) add('error', 'Text Input length must be between 0 and 4000.');
+          if (node.min_length > node.max_length) add('error', 'Text Input min_length must be <= max_length.');
+          break;
+
+        case 'FILE_UPLOAD':
+          if (!node.custom_id) add('error', 'File Upload is missing a custom_id.');
+          if (node.min_values < 0 || node.max_values > 10) add('error', 'File Upload file counts must be between 0 and 10.');
+          if (node.min_values > node.max_values) add('error', 'File Upload min_values must be <= max_values.');
+          break;
+
+        case 'RADIO_GROUP':
+          if (!node.custom_id) add('error', 'Radio Group is missing a custom_id.');
+          if (node.options.length < 2 || node.options.length > 10) add('error', `Radio Group has ${node.options.length} options; allowed range is 2–10.`);
+          break;
+
+        case 'CHECKBOX_GROUP':
+          if (!node.custom_id) add('error', 'Checkbox Group is missing a custom_id.');
+          if (node.options.length < 1 || node.options.length > 10) add('error', `Checkbox Group has ${node.options.length} options; allowed range is 1–10.`);
+          if (node.min_values > (node.max_values || node.options.length)) add('error', 'Checkbox Group min_values must be <= max_values.');
+          if (node.required && node.min_values < 1) add('warn', 'Required Checkbox Group should have min_values >= 1.');
+          break;
+
+        case 'CHECKBOX':
+          if (!node.custom_id) add('error', 'Checkbox is missing a custom_id.');
+          break;
+
+        case 'LABEL':
+          if (!node.label) add('error', 'Label text is empty.');
+          if (node.label.length > 45) add('error', 'Label text exceeds 45 characters.');
+          if (node.description.length > 100) add('error', 'Label description exceeds 100 characters.');
+          if (!node.component) add('error', 'Label has no child component.');
+          break;
+
+        case 'SECTION':
+          if (node.components.length < 1 || node.components.length > 3) add('error', 'Section must have 1–3 Text Display children.');
+          if (node.accessory && !['THUMBNAIL', 'BUTTON'].includes(node.accessory.type)) add('error', 'Section accessory must be a Thumbnail or Button.');
+          break;
+
+        case 'MEDIA_GALLERY':
+          if (node.items.length < 1 || node.items.length > 10) add('error', `Media Gallery has ${node.items.length} items; allowed range is 1–10.`);
+          if (node.items.some((item) => !item.media)) add('warn', 'Media Gallery has an item without a media URL.');
+          break;
+
+        case 'TEXT_DISPLAY':
+          if (!(node.content || '').trim()) add('warn', 'Text Display content is empty.');
+          if ((node.content || '').length > 4000) add('error', 'Text Display exceeds 4000 characters.');
+          break;
+
+        case 'THUMBNAIL':
+          if (!node.media) add('warn', 'Thumbnail has no media URL.');
+          break;
+
+        case 'FILE':
+          if (!node.file) add('warn', 'File component has no file.');
+          break;
+
+        default:
+          break;
+      }
+    }
+
+    if (issues.length === 0) add('ok', 'No problems found.');
+    return issues;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Python generation                                                  */
+  /* ------------------------------------------------------------------ */
+
+  function indentLines(text, spaces) {
+    const pad = ' '.repeat(spaces);
+    return text.split('\n').map((line) => line ? pad + line : line).join('\n');
+  }
+
+  function pyList(values) {
+    return '[' + values.join(', ') + ']';
+  }
+
+  function pyEmoji(value) {
+    const emoji = parseEmoji(value);
+    if (!emoji) return null;
+    if (emoji.id) return emoji.id;
+    return pyStr(emoji.name);
+  }
+
+  function pyNode(node, level) {
+    const p = ' '.repeat(level);
+    const p4 = ' '.repeat(level + 4);
+
+    switch (node.type) {
+      case 'CONTAINER': {
+        const opts = [];
+        if (node.accent_color) {
+          const accent = hexToInt(node.accent_color);
+          if (accent !== null) opts.push(`accent_color=xq.Color(0x${accent.toString(16).padStart(6, '0')}),`);
+        }
+        if (node.spoiler) opts.push('spoiler=True,');
+        const children = node.components.map((child) => pyNode(child, level + 8)).join(',\n');
+        return `${p}xq.impl.ContainerComponentBuilder(\n${opts.map((line) => p4 + line).join('\n')}${opts.length ? '\n' : ''}${p4}components=[\n${children}\n${p4}],\n${p})`;
+      }
+
+      case 'ACTION_ROW': {
+        const builder = node.legacy ? 'ModalActionRowBuilder' : 'MessageActionRowBuilder';
+        const children = node.components.map((child) => pyNode(child, level + 8)).join(',\n');
+        return `${p}xq.impl.${builder}(\n${p4}components=[\n${children}\n${p4}],\n${p})`;
+      }
+
+      case 'BUTTON': {
+        if (node.style === 5) {
+          const args = [`url=${pyStr(node.url)}`];
+          if (node.label) args.push(`label=${pyStr(node.label)}`);
+          const emoji = pyEmoji(node.emoji);
+          if (emoji) args.push(`emoji=${emoji}`);
+          if (node.disabled) args.push('is_disabled=True');
+          return `${p}xq.impl.LinkButtonBuilder(${args.join(', ')})`;
+        }
+        if (node.style === 6) {
+          const args = [`sku_id=${intOr(node.sku_id, 0)}`];
+          if (node.disabled) args.push('is_disabled=True');
+          return `${p}xq.impl.PremiumButtonBuilder(${args.join(', ')})`;
+        }
+        const style = BUTTON_STYLE_NAMES[node.style] || 'PRIMARY';
+        const args = [`style=xq.ButtonStyle.${style}`, `custom_id=${pyStr(node.custom_id)}`];
+        if (node.label) args.push(`label=${pyStr(node.label)}`);
+        const emoji = pyEmoji(node.emoji);
+        if (emoji) args.push(`emoji=${emoji}`);
+        if (node.disabled) args.push('is_disabled=True');
+        return `${p}xq.impl.InteractiveButtonBuilder(${args.join(', ')})`;
+      }
+
+      case 'TEXT_SELECT_MENU': {
+        const opts = node.options.map((option) => {
+          const args = [`label=${pyStr(option.label)}`, `value=${pyStr(option.value)}`];
+          if (option.description) args.push(`description=${pyStr(option.description)}`);
+          const emoji = pyEmoji(option.emoji);
+          if (emoji) args.push(`emoji=${emoji}`);
+          if (option.is_default) args.push('is_default=True');
+          return `${' '.repeat(level + 8)}xq.impl.SelectOptionBuilder(${args.join(', ')})`;
+        }).join(',\n');
+        const args = [`custom_id=${pyStr(node.custom_id)}`, ...pySelectArgs(node)];
+        const body = args.map((arg) => p4 + arg + ',').join('\n');
+        return `${p}xq.impl.TextSelectMenuBuilder(\n${body}\n${p4}options=[\n${opts}\n${p4}],\n${p})`;
+      }
+
+      case 'USER_SELECT_MENU':
+      case 'ROLE_SELECT_MENU':
+      case 'MENTIONABLE_SELECT_MENU':
+      case 'CHANNEL_SELECT_MENU': {
+        const args = [`type=xq.ComponentType.${node.type}`, `custom_id=${pyStr(node.custom_id)}`, ...pySelectArgs(node)];
+        if (node.type === 'CHANNEL_SELECT_MENU' && node.channel_types) {
+          const types = csv(node.channel_types).map((value) => intOr(value, 0));
+          args.push(`channel_types=${pyList(types)}`);
+        }
+        const pretty = args.map((arg) => p4 + arg + ',').join('\n');
+        return `${p}xq.impl.SelectMenuBuilder(\n${pretty}\n${p})`;
+      }
+
+      case 'TEXT_INPUT': {
+        const args = [`custom_id=${pyStr(node.custom_id)}`, `label=${pyStr(node.label)}`];
+        if (node.style === 2) args.push('style=xq.TextInputStyle.PARAGRAPH');
+        if (node.placeholder) args.push(`placeholder=${pyStr(node.placeholder)}`);
+        if (node.value) args.push(`value=${pyStr(node.value)}`);
+        if (!node.required) args.push('required=False');
+        if (node.min_length) args.push(`min_length=${node.min_length}`);
+        if (node.max_length !== 4000) args.push(`max_length=${node.max_length}`);
+        return `${p}xq.impl.TextInputBuilder(${args.join(', ')})`;
+      }
+
+      case 'TEXT_DISPLAY':
+        return `${p}xq.impl.TextDisplayComponentBuilder(content=${pyStr(node.content)})`;
+
+      case 'THUMBNAIL': {
+        const args = [`media=${pyStr(node.media)}`];
+        if (node.description) args.push(`description=${pyStr(node.description)}`);
+        if (node.spoiler) args.push('spoiler=True');
+        return `${p}xq.impl.ThumbnailComponentBuilder(${args.join(', ')})`;
+      }
+
+      case 'MEDIA_GALLERY': {
+        const items = node.items.map((item) => {
+          const args = [`media=${pyStr(item.media)}`];
+          if (item.description) args.push(`description=${pyStr(item.description)}`);
+          if (item.spoiler) args.push('spoiler=True');
+          return `${' '.repeat(level + 8)}xq.impl.MediaGalleryItemBuilder(${args.join(', ')})`;
+        }).join(',\n');
+        return `${p}xq.impl.MediaGalleryComponentBuilder(\n${p4}items=[\n${items}\n${p4}],\n${p})`;
+      }
+
+      case 'FILE': {
+        const args = [`file=${pyStr(node.file)}`];
+        if (node.spoiler) args.push('spoiler=True');
+        return `${p}xq.impl.FileComponentBuilder(${args.join(', ')})`;
+      }
+
+      case 'SEPARATOR': {
+        const args = [];
+        if (node.divider) args.push('divider=True');
+        if (node.spacing === 2) args.push('spacing=xq.SpacingType.LARGE');
+        return `${p}xq.impl.SeparatorComponentBuilder(${args.join(', ')})`;
+      }
+
+      case 'SECTION': {
+        const children = node.components.map((child) => pyNode(child, level + 8)).join(',\n');
+        const accessory = node.accessory ? pyNode(node.accessory, level + 4) : `${p4}xq.impl.ThumbnailComponentBuilder(media="")`;
+        return `${p}xq.impl.SectionComponentBuilder(\n${p4}components=[\n${children}\n${p4}],\n${p4}accessory=${accessory.trimStart()},\n${p})`;
+      }
+
+      case 'LABEL': {
+        const child = node.component ? pyNode(node.component, level + 4) : `${p4}xq.impl.TextInputBuilder(custom_id="", label="")`;
+        const args = [`label=${pyStr(node.label)}`];
+        if (node.description) args.push(`description=${pyStr(node.description)}`);
+        return `${p}xq.impl.LabelComponentBuilder(\n${args.map((arg) => p4 + arg + ',').join('\n')}\n${p4}component=${child.trimStart()},\n${p})`;
+      }
+
+      case 'FILE_UPLOAD': {
+        const args = [`custom_id=${pyStr(node.custom_id)}`];
+        if (node.min_values !== 1) args.push(`min_values=${node.min_values}`);
+        if (node.max_values !== 1) args.push(`max_values=${node.max_values}`);
+        if (!node.required) args.push('required=False');
+        const types = csv(node.file_types);
+        if (types.length) args.push(`file_types=${pyList(types.map(pyStr))}`);
+        return `${p}xq.impl.FileUploadComponentBuilder(${args.join(', ')})`;
+      }
+
+      case 'RADIO_GROUP': {
+        const options = node.options.map((option) => {
+          const args = [`label=${pyStr(option.label)}`, `value=${pyStr(option.value)}`];
+          if (option.description) args.push(`description=${pyStr(option.description)}`);
+          if (option.is_default) args.push('is_default=True');
+          return `${' '.repeat(level + 8)}xq.impl.RadioGroupOptionBuilder(${args.join(', ')})`;
+        }).join(',\n');
+        return `${p}xq.impl.RadioGroupComponentBuilder(\n${p4}custom_id=${pyStr(node.custom_id)},\n${p4}required=${node.required ? 'True' : 'False'},\n${p4}options=[\n${options}\n${p4}],\n${p})`;
+      }
+
+      case 'CHECKBOX_GROUP': {
+        const options = node.options.map((option) => {
+          const args = [`label=${pyStr(option.label)}`, `value=${pyStr(option.value)}`];
+          if (option.description) args.push(`description=${pyStr(option.description)}`);
+          if (option.is_default) args.push('is_default=True');
+          return `${' '.repeat(level + 8)}xq.impl.CheckboxGroupOptionBuilder(${args.join(', ')})`;
+        }).join(',\n');
+        const extra = [`custom_id=${pyStr(node.custom_id)}`, `min_values=${node.min_values}`];
+        if (node.max_values > 0) extra.push(`max_values=${node.max_values}`);
+        extra.push(`required=${node.required ? 'True' : 'False'}`);
+        return `${p}xq.impl.CheckboxGroupComponentBuilder(\n${extra.map((arg) => p4 + arg + ',').join('\n')}\n${p4}options=[\n${options}\n${p4}],\n${p})`;
+      }
+
+      case 'CHECKBOX':
+        return `${p}xq.impl.CheckboxComponentBuilder(custom_id=${pyStr(node.custom_id)}, is_default=${node.is_default ? 'True' : 'False'})`;
+
+      default:
+        return `${p}# unsupported component: ${node.type}`;
+    }
+  }
+
+  function pySelectArgs(node) {
+    const args = [];
+    if (node.placeholder) args.push(`placeholder=${pyStr(node.placeholder)}`);
+    args.push(`min_values=${node.min_values}`);
+    args.push(`max_values=${node.max_values}`);
+    if (node.disabled) args.push('is_disabled=True');
+    if (isInsideLabel(node)) args.push(`required=${node.required ? 'True' : 'False'}`);
+    const defaults = serializeDefaultValues(node);
+    if (defaults.length) {
+      const values = defaults.map((item) => `xq.SelectDefaultValue(id=${item.id}, type=xq.SelectDefaultValueType.${String(item.type).toUpperCase()})`);
+      args.push(`default_values=${pyList(values)}`);
+    }
+    return args;
+  }
+
+  function buildPython() {
+    const lines = [];
+    if (state.mode === 'modal') {
+      lines.push('# Generated by the XuanQiao Components Builder');
+      lines.push('import xuanqiao as xq', '');
+      lines.push(`components = [`);
+      lines.push(state.components.map((node) => pyNode(node, 4)).join(',\n'));
+      lines.push(']', '');
+      lines.push(`await ctx.respond_with_modal(${pyStr(state.modal.title)}, ${pyStr(state.modal.custom_id)}, components=components)`);
+    } else {
+      lines.push('# Generated by the XuanQiao Components Builder');
+      lines.push('import xuanqiao as xq', '');
+      lines.push('components = [');
+      lines.push(state.components.map((node) => pyNode(node, 4)).join(',\n'));
+      lines.push(']', '');
+      lines.push('await ctx.respond(');
+      lines.push('    components=components,');
+      lines.push('    flags=xq.MessageFlag.IS_COMPONENTS_V2,');
+      lines.push(')');
+    }
+    return lines.join('\n');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Output                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function renderOutput() {
+    const output = $('#output');
+    const badge = $('#validationBadge');
+    const issues = validateState();
+    const errors = issues.filter((issue) => issue.level === 'error').length;
+    const warnings = issues.filter((issue) => issue.level === 'warn').length;
+
+    badge.textContent = String(errors + warnings);
+    badge.className = 'badge ' + (errors ? 'error' : warnings ? 'warn' : 'ok');
+
+    if (state.outputTab === 'json') {
+      output.textContent = JSON.stringify(buildPayload(), null, 2);
+      output.style.color = '#cfd4da';
+      return;
+    }
+
+    if (state.outputTab === 'python') {
+      output.textContent = buildPython();
+      output.style.color = '#cfd4da';
+      return;
+    }
+
+    output.textContent = issues.map((issue) => {
+      const prefix = issue.level === 'error' ? '[ERROR] ' : issue.level === 'warn' ? '[WARN] ' : '[OK] ';
+      return prefix + issue.text;
+    }).join('\n');
+    output.style.color = '#cfd4da';
+  }
+
+  function outputText() {
+    return $('#output').textContent || '';
+  }
+
+  function copyOutput() {
+    const text = outputText();
+    const done = () => {
+      const button = $('#copyBtn');
+      const original = button.textContent;
+      button.textContent = 'Copied!';
+      setTimeout(() => { button.textContent = original; }, 1200);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (_) { /* ignore */ }
+    area.remove();
+    done();
+  }
+
+  function downloadOutput() {
+    const payload = buildPayload();
+    const isJson = state.outputTab === 'json';
+    const isPy = state.outputTab === 'python';
+    const extension = isJson ? 'json' : isPy ? 'py' : 'txt';
+    const content = isJson ? JSON.stringify(payload, null, 2) : outputText();
+    const blob = new Blob([content], { type: isJson ? 'application/json' : 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `xuanqiao-components.${extension}`;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Rendering orchestration                                            */
+  /* ------------------------------------------------------------------ */
+
+  let pendingRender = false;
+
+  function scheduleRender() {
+    if (pendingRender) return;
+    pendingRender = true;
+    requestAnimationFrame(() => {
+      pendingRender = false;
+      renderTree();
+      renderPreview();
+      renderOutput();
+    });
+  }
+
+  function renderAll() {
+    renderPalette();
+    renderTree();
+    renderInspector();
+    renderPreview();
+    renderOutput();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Events                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function setMode(mode) {
+    if (state.mode === mode) return;
+    state.memo[state.mode] = state.components;
+    state.mode = mode;
+    state.components = state.memo[mode] || (mode === 'message' ? makeMessageExample() : makeModalExample());
+    state.selectedId = null;
+    document.querySelectorAll('#modeSwitch button').forEach((button) => {
+      button.classList.toggle('active', button.dataset.mode === mode);
+    });
+    $('#messageSettings').hidden = mode !== 'message';
+    $('#modalSettings').hidden = mode !== 'modal';
+    renderAll();
+  }
+
+  document.querySelectorAll('#modeSwitch button').forEach((button) => {
+    button.addEventListener('click', () => setMode(button.dataset.mode));
+  });
+
+  document.querySelectorAll('.output-tabs [data-tab]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.outputTab = button.dataset.tab;
+      document.querySelectorAll('.output-tabs [data-tab]').forEach((other) => {
+        other.classList.toggle('active', other === button);
+      });
+      renderOutput();
+    });
+  });
+
+  $('#exampleBtn').addEventListener('click', () => {
+    state.components = state.mode === 'message' ? makeMessageExample() : makeModalExample();
+    state.selectedId = null;
+    renderAll();
+  });
+
+  $('#resetBtn').addEventListener('click', () => {
+    state.components = [];
+    state.selectedId = null;
+    renderAll();
+  });
+
+  $('#copyBtn').addEventListener('click', copyOutput);
+  $('#downloadBtn').addEventListener('click', downloadOutput);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && state.selectedId) {
+      state.selectedId = null;
+      renderAll();
+    }
+  });
+
+  $('#flagToggle').checked = state.includeFlag;
+  $('#flagToggle').addEventListener('change', (event) => {
+    state.includeFlag = event.target.checked;
+    scheduleRender();
+  });
+
+  $('#modalTitle').value = state.modal.title;
+  $('#modalTitle').addEventListener('input', (event) => {
+    state.modal.title = event.target.value;
+    scheduleRender();
+  });
+
+  $('#modalCustomId').value = state.modal.custom_id;
+  $('#modalCustomId').addEventListener('input', (event) => {
+    state.modal.custom_id = event.target.value;
+    scheduleRender();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Init                                                               */
+  /* ------------------------------------------------------------------ */
+
+  $('#messageSettings').hidden = false;
+  $('#modalSettings').hidden = true;
+  state.components = makeMessageExample();
+  state.memo.message = state.components;
+  renderAll();
+})();
+</script>
+</body>
+</html>
