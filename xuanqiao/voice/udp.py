@@ -59,6 +59,7 @@ class VoiceUDP:
 
     __slots__ = (
         "_closed",
+        "_closed_event",
         "_keepalive_counter",
         "_keepalive_task",
         "_last_keepalive_ack",
@@ -78,6 +79,7 @@ class VoiceUDP:
         self._protocol: _DatagramProtocol | None = None
         self._queue: asyncio.Queue[bytes] = asyncio.Queue(maxsize=1024)
         self._closed = False
+        self._closed_event = asyncio.Event()
         self._keepalive_task: asyncio.Task[None] | None = None
         self._keepalive_counter = 0
         self._pending_keepalives: dict[int, float] = {}
@@ -128,6 +130,7 @@ class VoiceUDP:
 
     def _on_connection_lost(self, exc: Exception | None) -> None:
         self._closed = True
+        self._closed_event.set()
         if exc is not None:
             _LOGGER.debug("voice UDP connection lost: %s", exc)
         self._queue.put_nowait(b"") if not self._queue.full() else None
@@ -241,7 +244,12 @@ class VoiceUDP:
             _LOGGER.debug("voice UDP keep-alive loop stopped: %s", exc)
 
     async def close(self) -> None:
-        """Stop keep-alives and close the socket."""
+        """Stop keep-alives and close the socket.
+
+        On the proactor event loop a datagram transport only releases its socket
+        once the pending overlapped operations complete, so wait for
+        ``connection_lost`` instead of returning with the socket still open.
+        """
         self._closed = True
         if self._keepalive_task is not None:
             self._keepalive_task.cancel()
@@ -249,8 +257,10 @@ class VoiceUDP:
                 await self._keepalive_task
             self._keepalive_task = None
         if self._transport is not None:
-            self._transport.close()
-            self._transport = None
+            transport, self._transport = self._transport, None
+            transport.close()
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._closed_event.wait(), 1.0)
 
     async def __aenter__(self) -> typing.Self:
         return self

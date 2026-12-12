@@ -46,7 +46,10 @@ async def test_ip_discovery() -> None:
         finally:
             await socket.close()
     finally:
-        server_transport.close()
+        # `close()` only completes once pending overlapped operations finish, which
+        # the proactor loop cannot do after the test returns; `abort()` frees the
+        # socket immediately and keeps ResourceWarnings out of later tests.
+        server_transport.abort()
 
     assert address == "203.0.113.7"
     assert port == 54321
@@ -89,4 +92,4 @@ async def test_keepalive_round_trip() -> None:
         finally:
             await socket.close()
     finally:
-        transport.close()
+        transport.abort()
