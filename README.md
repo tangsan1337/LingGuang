@@ -20,6 +20,9 @@ async def on_message_create(event: xq.MessageCreateEvent) -> None:
 bot.run()
 ```
 
+Full documentation, including the generated API reference, lives at
+<https://tangsan1337.github.io/XuanQiao/>.
+
 ## Author and maintainer
 
 **XuanQiao (玄桥)** is created and maintained by **TangSan**.

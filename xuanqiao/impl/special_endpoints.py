@@ -1135,10 +1135,7 @@ class InteractionAutocompleteBuilder(special_endpoints.InteractionAutocompleteBu
 class InteractionDeferredBuilder(special_endpoints.InteractionDeferredBuilder):
     """Standard implementation of [`xuanqiao.api.special_endpoints.InteractionDeferredBuilder`][].
 
-    Parameters
-    ----------
-    type : xuanqiao.interactions.base_interactions.DeferredResponseTypesT
-        The type of interaction response this is.
+    The `type` argument selects one of the deferred response types.
     """
 
     # Required arguments.
@@ -1182,13 +1179,8 @@ class InteractionDeferredBuilder(special_endpoints.InteractionDeferredBuilder):
 class InteractionMessageBuilder(special_endpoints.InteractionMessageBuilder):
     """Standard implementation of [`xuanqiao.api.special_endpoints.InteractionMessageBuilder`][].
 
-    Parameters
-    ----------
-    type : xuanqiao.interactions.base_interactions.MessageResponseTypesT
-        The type of interaction response this is.
-    content : xuanqiao.undefined.UndefinedOr[str]
-        The content of this response, if supplied. This follows the same rules
-        as "content" on create message.
+    The `type` argument selects one of the message response types, and `content`
+    sets the message text using the same rules as `create_message`.
     """
 
     # Required arguments.

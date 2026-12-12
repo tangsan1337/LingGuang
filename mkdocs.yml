@@ -1,17 +1,34 @@
 site_name: XuanQiao (玄桥)
 site_description: A modern, strictly typed Discord framework for Python
 site_author: TangSan
+site_url: https://tangsan1337.github.io/XuanQiao/
 copyright: Copyright &copy; 2026-present TangSan
 repo_url: https://github.com/tangsan1337/XuanQiao
 repo_name: tangsan1337/XuanQiao
 docs_dir: docs
+hooks:
+  - tools/docs_hooks.py
 theme:
   name: material
   language: en
   features:
     - navigation.sections
     - navigation.expand
+    - navigation.top
     - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
 markdown_extensions:
   - admonition
   - pymdownx.highlight
@@ -19,11 +36,42 @@ markdown_extensions:
   - pymdownx.details
   - toc:
       permalink: true
+plugins:
+  - search
+  - gen-files:
+      scripts:
+        - tools/gen_ref_pages.py
+  - literate-nav:
+      nav_file: SUMMARY.md
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            docstring_style: numpy
+            extensions:
+              - griffe_inherited_docstrings
+            filters: ["!^_"]
+            inherited_members: false
+            members_order: source
+            merge_init_into_class: true
+            separate_signature: true
+            show_if_no_docstring: false
+            show_root_heading: false
+            show_signature_annotations: true
+            show_source: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            signature_crossrefs: true
 nav:
   - Home: index.md
   - Architecture: architecture/overview.md
   - API: api/index.md
+  - API reference: reference/
   - Components: components/index.md
+  - REST: rest/index.md
+  - Cache: cache/index.md
+  - Rate limits: rate-limits/index.md
+  - Interaction server: interactions/server.md
   - Gateway:
       - Overview: gateway/index.md
       - Voice Gateway: gateway/voice.md

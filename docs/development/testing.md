@@ -31,12 +31,21 @@ jobs are expected to provide libopus/libdave.
 ## Documentation tests
 
 ```bash
-python -m pytest tests/test_docs.py -q
+python -m pytest tests/test_docs.py tests/test_snippets.py -q
 ```
 
 `tests/test_docs.py` verifies that every relative link in `README.md` and `docs/`
-resolves, that `mkdocs.yml` only references existing pages, and that every page is listed
-in the navigation. CI additionally runs `mkdocs build --strict`.
+resolves, that links into the generated API reference point at a real module, that
+`mkdocs.yml` only references existing pages, and that every page is listed in the
+navigation.
+
+`tests/test_snippets.py` compiles every `python` code block in the README and `docs/`, so
+a broken example fails the suite instead of the site. Top-level `await` is accepted by
+wrapping the snippet in an async function; add `# snippet: skip` inside a block that is
+intentionally not valid Python.
+
+CI additionally runs `mkdocs build --strict`, which also builds and validates the
+generated API reference.
 
 ## Hot reload tests
 

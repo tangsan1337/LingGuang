@@ -1,7 +1,7 @@
 line-length = 120
 target-version = "py311"
 # Vendored projects keep their upstream formatting to minimise the diff.
-exclude = ["xuanqiao/arc", "xuanqiao/alluka", "tests/arc"]
+exclude = ["xuanqiao/arc", "xuanqiao/alluka", "tests/arc", "tools/bootstrap_rename.py"]
 
 [format]
 docstring-code-format = true

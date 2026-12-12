@@ -95,6 +95,19 @@ See [Commands](../commands/index.md).
 See [Hot reload](../development/hot-reload.md) and the
 [CLI](../development/cli.md) for the watcher, flags and limitations.
 
+## Generated module reference
+
+`docs/reference/` is generated at build time by `tools/gen_ref_pages.py` from the public
+modules of the package: one page per module, grouped into models, API protocols,
+implementations, voice, interactions and Arc. Each page is rendered by `mkdocstrings` from
+the module docstrings, so annotations, signatures and docstrings are always in sync with
+the code.
+
+Start with [`xuanqiao.api.rest`](../reference/api/rest.md),
+[`xuanqiao.channels`](../reference/channels.md) or
+[`xuanqiao.arc.client`](../reference/arc/client.md). The reference is not committed; run
+`mkdocs build` to generate it.
+
 ## Building the docs
 
 `docs/` contains the hand-written reference. Docstrings on every public model,
