@@ -1040,24 +1040,30 @@
 
   /* Structure -------------------------------------------------------- */
 
-  #tree { padding: 0; overflow: visible; flex: none; }
-  .tree > .tree-node {
-    margin-bottom: 10px; padding: 6px;
+  #tree {
+    padding: 0; overflow: visible; flex: none;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .tree-node { margin: 0; }
+  .tree-card {
     background: var(--ink-800);
     border: 1px solid rgba(255, 255, 255, .06);
     border-radius: 10px;
+    transition: border-color .15s ease;
   }
-  .tree-node { margin: 1px 0; }
+  .tree-card:hover { border-color: rgba(255, 255, 255, .1); }
+  .tree-card.is-selected { border-color: rgba(64, 100, 245, .5); }
+  .tree-children .tree-card { background: var(--ink-900); }
   .tree-row {
-    display: flex; align-items: center; gap: 8px;
-    padding: 7px 8px;
-    border: 1px solid transparent; border-radius: 8px;
+    position: relative;
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 10px 8px 6px;
+    border: 1px solid transparent; border-radius: 9px;
     color: var(--mist-300);
     user-select: none;
   }
-  .tree-row { position: relative; }
   .tree-row:hover { background: rgba(255, 255, 255, .05); }
-  .tree-row.selected { background: rgba(64, 100, 245, .16); border-color: rgba(64, 100, 245, .4); }
+  .tree-row.selected { background: rgba(64, 100, 245, .16); }
   .tree-row.is-draggable { cursor: grab; }
   .tree-row.is-dragging { opacity: .4; }
   .tree-row.drop-before::before,
@@ -1073,6 +1079,16 @@
     border-color: rgba(88, 101, 242, .55);
     box-shadow: inset 0 0 0 1px rgba(88, 101, 242, .35);
   }
+  .t-toggle {
+    flex: none; width: 22px; height: 22px;
+    display: grid; place-items: center;
+    border: 0; background: transparent; color: var(--mist-500);
+    padding: 0; border-radius: 6px;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .t-toggle svg { width: 15px; height: 15px; transition: transform .15s ease; }
+  .t-toggle:hover { background: rgba(255, 255, 255, .08); color: var(--mist-100); }
+  .tree-row.is-collapsed .t-toggle svg { transform: rotate(-90deg); }
   .tree-row .t-icon {
     width: 22px; height: 22px; flex: none;
     display: grid; place-items: center;
@@ -1080,11 +1096,16 @@
     background: var(--ink-600);
     font-size: 11px;
   }
-  .tree-row .t-name { font-size: 13px; color: var(--mist-100); white-space: nowrap; }
-  .tree-row .t-summary {
+  .t-title {
     flex: 1; min-width: 0;
+    display: flex; align-items: baseline; gap: 6px;
+    overflow: hidden;
+  }
+  .tree-row .t-name { font-size: 13px; font-weight: 600; color: var(--mist-100); white-space: nowrap; }
+  .tree-row .t-summary {
+    min-width: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    color: var(--mist-500); font-size: 11px;
+    color: var(--mist-500); font-size: 12px;
   }
   .tree-actions { display: flex; gap: 0; margin-left: auto; }
   .tree-actions button {
@@ -1093,15 +1114,32 @@
     font-size: 12px; line-height: 1.4;
   }
   .tree-actions button:hover { background: rgba(255, 255, 255, .08); color: var(--mist-100); }
+  .tree-body {
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(255, 255, 255, .05);
+  }
+  .tree-body > .sticky-note:first-child,
+  .tree-body > .field:first-child,
+  .tree-body > .row2:first-child { margin-top: 4px; }
   .tree-children {
-    margin-left: 14px; padding-left: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+    margin: 0 10px 10px 22px; padding-left: 10px;
     border-left: 1px solid rgba(255, 255, 255, .08);
   }
-  .tree-empty { color: var(--mist-500); text-align: center; padding: 24px 10px; font-size: 13px; }
+  .tree-slot-label {
+    color: var(--mist-500); font-size: 10px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: 2px 4px;
+  }
+  .tree-empty { color: var(--mist-500); text-align: center; padding: 18px 10px; font-size: 12px; }
+  .tree-empty[data-drop] { border: 1px dashed rgba(255, 255, 255, .12); border-radius: 8px; padding: 12px; }
+  .tree-hint {
+    color: var(--mist-500); font-size: 11px; line-height: 1.5;
+    padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .05);
+  }
 
-  /* Inspector -------------------------------------------------------- */
+  /* Component fields ------------------------------------------------ */
 
-  #inspector { padding: 0; }
   .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
   .field > span {
     font-size: 11px; font-weight: 600; letter-spacing: .04em;
@@ -1138,6 +1176,33 @@
     font-size: 12px; line-height: 1.5;
   }
   .sticky-note b { color: var(--mist-100); }
+  .opt-card {
+    background: var(--ink-900);
+    border: 1px solid rgba(255, 255, 255, .06);
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .opt-head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 8px 5px 5px;
+  }
+  .opt-head b { flex: none; font-size: 12px; color: var(--mist-300); }
+  .opt-summary {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--mist-500); font-size: 12px;
+  }
+  .opt-actions { display: flex; margin-left: auto; }
+  .opt-actions button {
+    border: 0; background: transparent; color: var(--mist-500);
+    padding: 2px 5px; border-radius: 5px; font-size: 12px;
+  }
+  .opt-actions button:hover { background: rgba(255, 255, 255, .08); color: var(--mist-100); }
+  .opt-actions button:last-child:hover { color: #ffb3b8; background: rgba(237, 66, 69, .12); }
+  .opt-toggle { width: 20px; height: 20px; }
+  .opt-toggle svg { width: 14px; height: 14px; }
+  .opt-card.is-collapsed .opt-toggle svg { transform: rotate(-90deg); }
+  .opt-body { padding: 10px 10px 2px; border-top: 1px solid rgba(255, 255, 255, .05); }
   .pill {
     display: inline-block; padding: 1px 6px; border-radius: 6px;
     background: var(--ink-600); color: var(--mist-300); font-size: 11px;
@@ -1406,14 +1471,6 @@
           <span class="card-meta" id="treeMeta"></span>
         </summary>
         <div class="card-body" id="tree"></div>
-      </details>
-
-      <details class="builder-card" open>
-        <summary>
-          <span class="card-title">Inspector</span>
-          <span class="card-meta" id="inspectorMeta"></span>
-        </summary>
-        <div class="card-body" id="inspector"></div>
       </details>
 
       <details class="builder-card" id="outputCard" open>
@@ -1960,7 +2017,7 @@
   }
 
   function clearDropIndicators() {
-    document.querySelectorAll('.tree-row.drop-before, .tree-row.drop-after, .tree-row.drop-inside, .tree-row.is-dragging')
+    document.querySelectorAll('.tree-row.drop-before, .tree-row.drop-after, .tree-row.drop-inside, .tree-row.is-dragging, .tree-empty.drop-inside')
       .forEach((row) => row.classList.remove('drop-before', 'drop-after', 'drop-inside', 'is-dragging'));
   }
 
@@ -1977,6 +2034,7 @@
 
     const [node] = dragged.list.splice(dragged.index, 1);
     targetList.splice(index, 0, node);
+    if (plan.parent) collapsedIds.delete(plan.parent.id);
     state.selectedId = node.id;
     renderAll();
   }
@@ -2141,6 +2199,7 @@
     if (type === 'ACCESSORY_THUMBNAIL' || type === 'ACCESSORY_BUTTON') {
       if (!target.node || target.node.type !== 'SECTION') return;
       target.node.accessory = makeNode(type === 'ACCESSORY_BUTTON' ? 'BUTTON' : 'THUMBNAIL');
+      collapsedIds.delete(target.node.id);
       state.selectedId = target.node.accessory.id;
       renderAll();
       return;
@@ -2148,6 +2207,7 @@
 
     if (target.labelChild) {
       target.node.component = makeNode(type);
+      collapsedIds.delete(target.node.id);
       state.selectedId = target.node.component.id;
       renderAll();
       return;
@@ -2155,6 +2215,7 @@
 
     if (target.node) {
       target.node.components.push(makeNode(type));
+      collapsedIds.delete(target.node.id);
       state.selectedId = target.node.components[target.node.components.length - 1].id;
       renderAll();
       return;
@@ -2212,6 +2273,31 @@
   /* Tree                                                               */
   /* ------------------------------------------------------------------ */
 
+  const collapsedIds = new Set();
+  const collapsedOptions = new WeakSet();
+
+  function isCollapsed(node) {
+    return collapsedIds.has(node.id);
+  }
+
+  function toggleCollapsed(id) {
+    if (collapsedIds.has(id)) collapsedIds.delete(id);
+    else collapsedIds.add(id);
+    renderTree();
+  }
+
+  function selectNode(id) {
+    state.selectedId = state.selectedId === id ? null : id;
+    document.querySelectorAll('#tree .tree-node').forEach((wrapper) => {
+      const selected = wrapper.dataset.treeId === state.selectedId;
+      const card = wrapper.querySelector(':scope > .tree-card');
+      const row = card && card.querySelector(':scope > .tree-row');
+      if (card) card.classList.toggle('is-selected', selected);
+      if (row) row.classList.toggle('selected', selected);
+    });
+    renderPalette();
+  }
+
   function renderTree() {
     const tree = $('#tree');
     $('#treeMeta').textContent = `${countComponents(state.components)} component(s)`;
@@ -2224,26 +2310,59 @@
     tree.innerHTML = '';
     const fragment = document.createDocumentFragment();
     state.components.forEach((node) => fragment.append(renderTreeNode(node)));
+    const hint = document.createElement('div');
+    hint.className = 'tree-hint';
+    hint.textContent = 'Click a header to select it for the palette. Use the arrow to collapse. Drag headers to reorder or nest.';
+    fragment.append(hint);
     tree.append(fragment);
   }
 
   function renderTreeNode(node) {
     const wrapper = document.createElement('div');
     wrapper.className = 'tree-node';
+    wrapper.dataset.treeId = node.id;
 
-    const row = document.createElement('div');
-    row.className = 'tree-row' + (state.selectedId === node.id ? ' selected' : '');
-    row.innerHTML = `
-      <span class="t-icon">${esc(TYPE_ICONS[node.type] || '•')}</span>
-      <span class="t-name">${esc(TYPE_NAMES[node.type] || node.type)}</span>
-      <span class="t-summary">${esc(nodeSummary(node))}</span>
-    `;
-    row.addEventListener('click', () => {
-      state.selectedId = state.selectedId === node.id ? null : node.id;
-      renderAll();
-    });
+    const card = document.createElement('div');
+    card.className = 'tree-card' + (state.selectedId === node.id ? ' is-selected' : '');
 
     const entry = findEntry(node.id);
+    const collapsed = isCollapsed(node);
+
+    const row = document.createElement('div');
+    row.className = 'tree-row'
+      + (state.selectedId === node.id ? ' selected' : '')
+      + (collapsed ? ' is-collapsed' : '');
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 't-toggle';
+    toggle.title = collapsed ? 'Expand' : 'Collapse';
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + (TYPE_NAMES[node.type] || node.type));
+    toggle.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+    toggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      toggleCollapsed(node.id);
+    });
+
+    const icon = document.createElement('span');
+    icon.className = 't-icon';
+    icon.textContent = TYPE_ICONS[node.type] || '•';
+
+    const title = document.createElement('span');
+    title.className = 't-title';
+    const name = document.createElement('span');
+    name.className = 't-name';
+    name.textContent = TYPE_NAMES[node.type] || node.type;
+    const summary = document.createElement('span');
+    summary.className = 't-summary';
+    summary.textContent = nodeSummary(node);
+    title.append(name, summary);
+
+    row.append(toggle, icon, title);
+    row.addEventListener('click', () => {
+      selectNode(node.id);
+    });
 
     if (entry && !entry.single) {
       row.draggable = true;
@@ -2310,16 +2429,25 @@
     }
 
     row.append(actions);
-    wrapper.append(row);
+    card.append(row);
+    wrapper.append(card);
+
+    if (collapsed) return wrapper;
+
+    const body = document.createElement('div');
+    body.className = 'tree-body';
+    inspectorFor(node, entry, body);
+    if (body.firstChild) card.append(body);
 
     if (node.components) {
       const children = document.createElement('div');
       children.className = 'tree-children';
-      node.components.forEach((child) => children.append(renderTreeNode(child)));
       if (node.components.length === 0) {
-        children.innerHTML = '<div class="tree-empty">Empty</div>';
+        children.append(renderDropHint(node));
+      } else {
+        node.components.forEach((child) => children.append(renderTreeNode(child)));
       }
-      wrapper.append(children);
+      card.append(children);
     }
 
     if (node.component) {
@@ -2327,7 +2455,7 @@
       children.className = 'tree-children';
       children.append(singleChildLabel('component'));
       children.append(renderTreeNode(node.component));
-      wrapper.append(children);
+      card.append(children);
     }
 
     if (node.accessory) {
@@ -2335,15 +2463,51 @@
       children.className = 'tree-children';
       children.append(singleChildLabel('accessory'));
       children.append(renderTreeNode(node.accessory));
-      wrapper.append(children);
+      card.append(children);
     }
 
     return wrapper;
   }
 
+  function renderDropHint(node) {
+    const hint = document.createElement('div');
+    hint.className = 'tree-empty';
+    hint.dataset.drop = '1';
+    hint.textContent = 'Empty · drop a component here';
+
+    hint.addEventListener('dragover', (event) => {
+      if (!dragNodeId) return;
+      const dragged = findEntry(dragNodeId);
+      if (!dragged || dragged.single) return;
+      if (!canDropInside(dragged.node, node)) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      clearDropIndicators();
+      hint.classList.add('drop-inside');
+    });
+
+    hint.addEventListener('dragleave', () => {
+      hint.classList.remove('drop-inside');
+    });
+
+    hint.addEventListener('drop', (event) => {
+      if (!dragNodeId) return;
+      const dragged = findEntry(dragNodeId);
+      if (!dragged || dragged.single) return;
+      if (!canDropInside(dragged.node, node)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      clearDropIndicators();
+      performTreeDrop({ mode: 'inside', parent: node, index: node.components.length });
+      dragNodeId = null;
+    });
+
+    return hint;
+  }
+
   function singleChildLabel(text) {
     const label = document.createElement('div');
-    label.style.cssText = 'color:#6d6f78;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:3px 6px;';
+    label.className = 'tree-slot-label';
     label.textContent = text;
     return label;
   }
@@ -2500,34 +2664,6 @@
     root.append(box);
   }
 
-  function renderInspector() {
-    const root = $('#inspector');
-    root.innerHTML = '';
-    const entry = selectedEntry();
-
-    if (!entry) {
-      $('#inspectorMeta').textContent = state.mode === 'modal' ? 'modal settings' : 'message settings';
-      if (state.mode === 'message') {
-        sticky(root, '<b>Message payload.</b> Components are sent with <span class="pill">flags: 32768</span>. Select a node to edit it, or pick something from the palette.');
-        const stats = document.createElement('div');
-        stats.className = 'empty-note';
-        stats.textContent = `${state.components.length} top-level component(s), ${countComponents(state.components)} total.`;
-        root.append(stats);
-      } else {
-        sticky(root, '<b>Modal payload.</b> Discord allows 1–5 top-level components. Wrap every input in a Label; Text Display is optional. Edit the title and custom ID in the bar above.');
-        const stats = document.createElement('div');
-        stats.className = 'empty-note';
-        stats.textContent = `${state.components.length} top-level component(s), ${countComponents(state.components)} total.`;
-        root.append(stats);
-      }
-      return;
-    }
-
-    const node = entry.node;
-    $('#inspectorMeta').textContent = TYPE_NAMES[node.type] || node.type;
-    inspectorFor(node, entry, root);
-  }
-
   function inspectorFor(node, entry, root) {
     switch (node.type) {
       case 'CONTAINER':
@@ -2545,7 +2681,7 @@
       case 'BUTTON': {
         selectField(root, node, 'style', 'Style', [
           [1, 'Primary'], [2, 'Secondary'], [3, 'Success'], [4, 'Danger'], [5, 'Link'], [6, 'Premium'],
-        ], () => renderInspector());
+        ], () => renderAll());
 
         if (node.style === 5) {
           textField(root, node, 'url', 'URL');
@@ -2709,36 +2845,77 @@
     add.addEventListener('click', () => {
       if (node.options.length >= maxOptions) return;
       node.options.push(makeOption('Option ' + (node.options.length + 1), 'option' + (node.options.length + 1)));
-      renderInspector();
-      scheduleRender();
+      renderAll();
     });
     head.append(add);
 
     node.options.forEach((option, index) => {
       const card = document.createElement('div');
-      card.className = 'card';
+      const collapsed = collapsedOptions.has(option);
+      card.className = 'opt-card' + (collapsed ? ' is-collapsed' : '');
 
       const cardHead = document.createElement('div');
-      cardHead.className = 'card-head';
-      cardHead.innerHTML = `<b>Option ${index + 1}</b>`;
+      cardHead.className = 'opt-head';
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 't-toggle opt-toggle';
+      toggle.title = collapsed ? 'Expand option' : 'Collapse option';
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+      toggle.addEventListener('click', () => {
+        if (collapsedOptions.has(option)) collapsedOptions.delete(option);
+        else collapsedOptions.add(option);
+        renderTree();
+      });
+
+      const name = document.createElement('b');
+      name.textContent = `Option ${index + 1}`;
+
+      const summary = document.createElement('span');
+      summary.className = 'opt-summary';
+      summary.textContent = option.label || '';
+
+      const actions = document.createElement('span');
+      actions.className = 'opt-actions';
+      const duplicate = document.createElement('button');
+      duplicate.type = 'button';
+      duplicate.title = 'Duplicate option';
+      duplicate.textContent = '⧉';
+      duplicate.addEventListener('click', () => {
+        if (node.options.length >= maxOptions) return;
+        node.options.splice(index + 1, 0, JSON.parse(JSON.stringify(option)));
+        renderAll();
+      });
       const remove = document.createElement('button');
       remove.type = 'button';
-      remove.textContent = 'Remove';
+      remove.title = 'Delete option';
+      remove.textContent = '×';
       remove.addEventListener('click', () => {
         if (node.options.length <= minOptions) return;
         node.options.splice(index, 1);
-        renderInspector();
-        scheduleRender();
+        renderAll();
       });
-      cardHead.append(remove);
-      card.append(cardHead);
+      actions.append(duplicate, remove);
 
-      textField(card, option, 'label', 'Label', { maxlength: 100 });
-      textField(card, option, 'value', 'Value', { maxlength: 100 });
-      textField(card, option, 'description', 'Description', { maxlength: 100 });
-      textField(card, option, 'emoji', 'Emoji', { placeholder: 'optional' });
-      checkField(card, option, 'is_default', 'Selected by default');
+      cardHead.append(toggle, name, summary, actions);
+      card.append(cardHead);
       box.append(card);
+
+      if (collapsed) return;
+
+      const body = document.createElement('div');
+      body.className = 'opt-body';
+      card.append(body);
+
+      const labelInput = textField(body, option, 'label', 'Label', { maxlength: 100 });
+      labelInput.addEventListener('input', () => {
+        summary.textContent = option.label || '';
+      });
+      textField(body, option, 'value', 'Value', { maxlength: 100 });
+      textField(body, option, 'description', 'Description', { maxlength: 100 });
+      textField(body, option, 'emoji', 'Emoji', { placeholder: 'optional' });
+      checkField(body, option, 'is_default', 'Selected by default');
     });
 
     root.append(box);
@@ -2754,7 +2931,7 @@
     add.addEventListener('click', () => {
       if (node.items.length >= 10) return;
       node.items.push({ media: '', description: '', spoiler: false });
-      renderInspector();
+      renderAll();
       scheduleRender();
     });
     box.querySelector('.sub-head').append(add);
@@ -2771,7 +2948,7 @@
       remove.addEventListener('click', () => {
         if (node.items.length <= 1) return;
         node.items.splice(index, 1);
-        renderInspector();
+        renderAll();
         scheduleRender();
       });
       head.append(remove);
@@ -4057,12 +4234,23 @@
 
   let pendingRender = false;
 
+  function updateTreeSummaries() {
+    document.querySelectorAll('.tree-node[data-tree-id]').forEach((wrapper) => {
+      const entry = findEntry(wrapper.dataset.treeId);
+      if (!entry) return;
+      const summary = wrapper.querySelector(':scope > .tree-card > .tree-row .t-summary');
+      if (summary) summary.textContent = nodeSummary(entry.node);
+    });
+    const meta = $('#treeMeta');
+    if (meta) meta.textContent = `${countComponents(state.components)} component(s)`;
+  }
+
   function scheduleRender() {
     if (pendingRender) return;
     pendingRender = true;
     requestAnimationFrame(() => {
       pendingRender = false;
-      renderTree();
+      updateTreeSummaries();
       renderPreview();
       renderOutput();
     });
@@ -4071,7 +4259,6 @@
   function renderAll() {
     renderPalette();
     renderTree();
-    renderInspector();
     renderPreview();
     renderOutput();
   }
