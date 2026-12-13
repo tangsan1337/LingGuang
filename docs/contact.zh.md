@@ -32,8 +32,8 @@ XuanQiao 源自 Nekokatt 与 davfsa 的 [Hikari](https://github.com/hikari-py/hi
 hypergonial 的 [Hikari Arc](https://github.com/hypergonial/hikari-arc)，并以 vendored
 方式引入了 FasterSpeeding 的 [Alluka](https://github.com/FasterSpeeding/Alluka)。
 其原始版权声明与许可证文本保留在
-[`LICENSE`](https://github.com/tangsan1337/XuanQiao/blob/main/LICENSE)、
-[`NOTICE`](https://github.com/tangsan1337/XuanQiao/blob/main/NOTICE) 和
-[`licenses/`](https://github.com/tangsan1337/XuanQiao/tree/main/licenses) 中。
+[`LICENSE`](https://github.com/tangsan1337/XuanQiao/blob/master/LICENSE)、
+[`NOTICE`](https://github.com/tangsan1337/XuanQiao/blob/master/NOTICE) 和
+[`licenses/`](https://github.com/tangsan1337/XuanQiao/tree/master/licenses) 中。
 
 XuanQiao 本身版权归 TangSan 所有（Copyright © 2026-present），以 MIT 许可证分发。

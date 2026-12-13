@@ -34,8 +34,8 @@ XuanQiao происходит от [Hikari](https://github.com/hikari-py/hikari)
 davfsa, [Hikari Arc](https://github.com/hypergonial/hikari-arc) от hypergonial и включает
 вендоренный проект [Alluka](https://github.com/FasterSpeeding/Alluka) от FasterSpeeding.
 Их исходные уведомления об авторских правах и тексты лицензий сохранены в файлах
-[`LICENSE`](https://github.com/tangsan1337/XuanQiao/blob/main/LICENSE),
-[`NOTICE`](https://github.com/tangsan1337/XuanQiao/blob/main/NOTICE) и
-[`licenses/`](https://github.com/tangsan1337/XuanQiao/tree/main/licenses).
+[`LICENSE`](https://github.com/tangsan1337/XuanQiao/blob/master/LICENSE),
+[`NOTICE`](https://github.com/tangsan1337/XuanQiao/blob/master/NOTICE) и
+[`licenses/`](https://github.com/tangsan1337/XuanQiao/tree/master/licenses).
 
 Сам XuanQiao — Copyright © 2026-present TangSan, распространяется по лицензии MIT.

@@ -34,9 +34,9 @@ XuanQiao is derived from [Hikari](https://github.com/hikari-py/hikari) by Nekoka
 davfsa, [Hikari Arc](https://github.com/hypergonial/hikari-arc) by hypergonial, and
 vendors [Alluka](https://github.com/FasterSpeeding/Alluka) by FasterSpeeding. Their
 original copyright notices and licence texts are preserved in
-[`LICENSE`](https://github.com/tangsan1337/XuanQiao/blob/main/LICENSE),
-[`NOTICE`](https://github.com/tangsan1337/XuanQiao/blob/main/NOTICE) and
-[`licenses/`](https://github.com/tangsan1337/XuanQiao/tree/main/licenses).
+[`LICENSE`](https://github.com/tangsan1337/XuanQiao/blob/master/LICENSE),
+[`NOTICE`](https://github.com/tangsan1337/XuanQiao/blob/master/NOTICE) and
+[`licenses/`](https://github.com/tangsan1337/XuanQiao/tree/master/licenses).
 
 XuanQiao itself is Copyright © 2026-present TangSan and distributed under the MIT
 licence.
