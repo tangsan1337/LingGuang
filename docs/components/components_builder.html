@@ -320,10 +320,12 @@
     background: var(--dc-input); color: var(--dc-text);
     border: 0; border-radius: 4px;
     padding: 10px 36px 10px 10px;
-    font-family: var(--font-sans); font-size: 16px; text-align: left;
+    font-family: var(--font-sans); font-size: 16px; line-height: 1.25; text-align: left;
     cursor: pointer;
   }
   .dc-message .dc-select { flex: 0 1 400px; max-width: 400px; }
+  .dc-label .dc-select { flex: 0 0 auto; }
+  .dc-select.has-value span { color: var(--dc-text); }
   .dc-select::after {
     content: ""; position: absolute; right: 14px; top: 50%;
     width: 8px; height: 8px;
@@ -332,6 +334,30 @@
     transform: translateY(-70%) rotate(45deg);
     pointer-events: none;
   }
+  .dc-select-popup {
+    position: fixed; z-index: 900;
+    background: #111214; border: 1px solid rgba(255, 255, 255, .06);
+    border-radius: 4px; padding: 4px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, .24);
+    max-height: 280px; overflow-y: auto;
+    font-family: var(--font-message); font-size: 16px; text-align: left;
+  }
+  .dc-select-option {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 3px;
+    color: #dbdee1; cursor: pointer;
+  }
+  .dc-select-option:hover, .dc-select-option.is-selected { background: #35373c; }
+  .dc-select-option-label { flex: 1; min-width: 0; }
+  .dc-select-option-label small {
+    display: block; color: #949ba4; font-size: 12px; line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .dc-select-option-emoji {
+    width: 20px; height: 20px; flex: none; object-fit: contain;
+  }
+  .dc-select-option-check { width: 18px; height: 18px; flex: none; color: #5865f2; }
+  .dc-select-empty { padding: 10px; color: #949ba4; font-size: 14px; }
   .dc-text { color: var(--dc-text); font-size: 16px; line-height: 1.375; white-space: pre-wrap; overflow-wrap: anywhere; }
   .dc-text h1, .dc-text h2, .dc-text h3 { margin: 16px 0 8px; color: var(--dc-header); font-family: inherit; }
   .dc-text h1 { font-size: 24px; line-height: 1.25; }
@@ -619,6 +645,7 @@
   .discord-select-menu-placeholder {
     color: #949ba4; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
   }
+  .discord-select-menu.has-value .discord-select-menu-placeholder { color: #dbdee1; }
   .discord-select-menu-icon { flex: none; }
   .discord-select-menu-disabled { cursor: not-allowed; opacity: .5; }
 
@@ -1028,8 +1055,24 @@
     color: var(--mist-300);
     user-select: none;
   }
+  .tree-row { position: relative; }
   .tree-row:hover { background: rgba(255, 255, 255, .05); }
   .tree-row.selected { background: rgba(64, 100, 245, .16); border-color: rgba(64, 100, 245, .4); }
+  .tree-row.is-draggable { cursor: grab; }
+  .tree-row.is-dragging { opacity: .4; }
+  .tree-row.drop-before::before,
+  .tree-row.drop-after::after {
+    content: ""; position: absolute; left: 4px; right: 4px; height: 2px;
+    border-radius: 2px; background: var(--azure-400);
+    pointer-events: none; z-index: 2;
+  }
+  .tree-row.drop-before::before { top: -3px; }
+  .tree-row.drop-after::after { bottom: -3px; }
+  .tree-row.drop-inside {
+    background: rgba(88, 101, 242, .16);
+    border-color: rgba(88, 101, 242, .55);
+    box-shadow: inset 0 0 0 1px rgba(88, 101, 242, .35);
+  }
   .tree-row .t-icon {
     width: 22px; height: 22px; flex: none;
     display: grid; place-items: center;
@@ -1824,6 +1867,120 @@
     return state.selectedId ? findEntry(state.selectedId) : null;
   }
 
+  /* Drag and drop ------------------------------------------------------ */
+
+  let dragNodeId = null;
+
+  const MESSAGE_TOP_TYPES = new Set([
+    'CONTAINER', 'ACTION_ROW', 'TEXT_DISPLAY', 'SECTION', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE',
+  ]);
+  const MODAL_TOP_TYPES = new Set(['LABEL', 'TEXT_DISPLAY', 'ACTION_ROW']);
+  const CONTAINER_CHILD_TYPES = new Set([
+    'ACTION_ROW', 'TEXT_DISPLAY', 'SECTION', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE',
+  ]);
+  const ROW_CHILD_TYPES = new Set(['BUTTON', ...SELECT_TYPES]);
+  const SECTION_CHILD_TYPES = new Set(['TEXT_DISPLAY']);
+  const LEGACY_ROW_CHILD_TYPES = new Set(['TEXT_INPUT']);
+
+  function childTypesFor(parent) {
+    if (!parent) return state.mode === 'modal' ? MODAL_TOP_TYPES : MESSAGE_TOP_TYPES;
+    if (parent.type === 'CONTAINER') return CONTAINER_CHILD_TYPES;
+    if (parent.type === 'ACTION_ROW') return parent.legacy ? LEGACY_ROW_CHILD_TYPES : ROW_CHILD_TYPES;
+    if (parent.type === 'SECTION') return SECTION_CHILD_TYPES;
+    return null;
+  }
+
+  function nodeContains(root, id) {
+    if (!root) return false;
+    if (root.id === id) return true;
+    if (root.components && root.components.some((child) => nodeContains(child, id))) return true;
+    if (root.component && nodeContains(root.component, id)) return true;
+    if (root.accessory && nodeContains(root.accessory, id)) return true;
+    return false;
+  }
+
+  function canDropInside(dragged, parent) {
+    const types = childTypesFor(parent);
+    if (!types || !types.has(dragged.type)) return false;
+    if (nodeContains(dragged, parent.id)) return false;
+
+    if (parent.type === 'ACTION_ROW') {
+      if (parent.components.length >= 5) return false;
+      const hasSelect = parent.components.some((child) => SELECT_TYPES.has(child.type));
+      if (SELECT_TYPES.has(dragged.type) || hasSelect) return parent.components.length === 0;
+    }
+
+    if (parent.type === 'SECTION' && parent.components.length >= 3) return false;
+    return true;
+  }
+
+  function canDropBeside(dragged, target, listParent) {
+    if (nodeContains(dragged, target.id)) return false;
+    const types = childTypesFor(listParent);
+    if (!types || !types.has(dragged.type)) return false;
+    if (listParent && nodeContains(dragged, listParent.id)) return false;
+
+    if (listParent && listParent.type === 'ACTION_ROW') {
+      const others = listParent.components.filter((child) => child.id !== dragged.id);
+      if (others.length >= 5) return false;
+      if (others.length > 0 && (SELECT_TYPES.has(dragged.type) || others.some((child) => SELECT_TYPES.has(child.type)))) {
+        return false;
+      }
+    }
+
+    if (listParent && listParent.type === 'SECTION' && listParent.components.length >= 3) {
+      const insideSameList = listParent.components.includes(dragged);
+      if (!insideSameList) return false;
+    }
+    return true;
+  }
+
+  function dropPlanFor(row, node, event) {
+    if (!dragNodeId) return null;
+    const dragged = findEntry(dragNodeId);
+    if (!dragged || dragged.single || dragged.node.id === node.id) return null;
+
+    const target = findEntry(node.id);
+    if (!target || target.single) return null;
+
+    const rect = row.getBoundingClientRect();
+    const ratio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
+
+    if (ratio > 0.25 && ratio < 0.75 && canDropInside(dragged.node, node)) {
+      return { mode: 'inside', parent: node, index: node.components.length };
+    }
+
+    if (!canDropBeside(dragged.node, node, target.parentNode)) return null;
+    const before = ratio < 0.5;
+    return {
+      mode: before ? 'before' : 'after',
+      parent: target.parentNode,
+      index: target.index + (before ? 0 : 1),
+    };
+  }
+
+  function clearDropIndicators() {
+    document.querySelectorAll('.tree-row.drop-before, .tree-row.drop-after, .tree-row.drop-inside, .tree-row.is-dragging')
+      .forEach((row) => row.classList.remove('drop-before', 'drop-after', 'drop-inside', 'is-dragging'));
+  }
+
+  function performTreeDrop(plan) {
+    const dragged = dragNodeId ? findEntry(dragNodeId) : null;
+    if (!dragged || dragged.single) return;
+
+    const targetList = plan.parent ? plan.parent.components : state.components;
+    if (!targetList) return;
+
+    let index = plan.index;
+    if (dragged.list === targetList && dragged.index < index) index -= 1;
+    index = Math.max(0, Math.min(index, targetList.length));
+
+    const [node] = dragged.list.splice(dragged.index, 1);
+    targetList.splice(index, 0, node);
+    state.selectedId = node.id;
+    renderAll();
+  }
+
   function countComponents(nodes) {
     let total = 0;
     for (const node of nodes) {
@@ -2086,9 +2243,52 @@
       renderAll();
     });
 
+    const entry = findEntry(node.id);
+
+    if (entry && !entry.single) {
+      row.draggable = true;
+      row.classList.add('is-draggable');
+      row.title = 'Drag to move';
+      row.addEventListener('dragstart', (event) => {
+        dragNodeId = node.id;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', node.id);
+        requestAnimationFrame(() => row.classList.add('is-dragging'));
+      });
+      row.addEventListener('dragend', () => {
+        dragNodeId = null;
+        clearDropIndicators();
+      });
+    }
+
+    row.addEventListener('dragover', (event) => {
+      if (!dragNodeId) return;
+      const plan = dropPlanFor(row, node, event);
+      clearDropIndicators();
+      if (!plan) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      row.classList.add('drop-' + plan.mode);
+    });
+
+    row.addEventListener('dragleave', (event) => {
+      if (event.relatedTarget && row.contains(event.relatedTarget)) return;
+      row.classList.remove('drop-before', 'drop-after', 'drop-inside');
+    });
+
+    row.addEventListener('drop', (event) => {
+      if (!dragNodeId) return;
+      const plan = dropPlanFor(row, node, event);
+      if (!plan) return;
+      event.preventDefault();
+      event.stopPropagation();
+      clearDropIndicators();
+      performTreeDrop(plan);
+      dragNodeId = null;
+    });
+
     const actions = document.createElement('span');
     actions.className = 'tree-actions';
-    const entry = findEntry(node.id);
 
     if (entry && !entry.single) {
       actions.append(treeButton('↑', 'Move up', (event) => {
@@ -2685,7 +2885,7 @@
       case 'ROLE_SELECT_MENU':
       case 'MENTIONABLE_SELECT_MENU':
       case 'CHANNEL_SELECT_MENU':
-        return `<div class="dc-select" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false"><span>${esc(node.placeholder || 'Make a selection')}</span></div>`;
+        return `<div class="dc-select" data-select-id="${esc(node.id)}" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false"><span>${esc(node.placeholder || 'Make a selection')}</span></div>`;
 
       case 'TEXT_DISPLAY':
         return `<div class="dc-text">${renderMarkdown(node.content || '')}</div>`;
@@ -2806,7 +3006,8 @@
   }
 
   function messageSelect(node) {
-    return `<div class="discord-select-menu discord-select-menu-hoverable${node.disabled ? ' discord-select-menu-disabled' : ''}">
+    return `<div class="discord-select-menu discord-select-menu-hoverable${node.disabled ? ' discord-select-menu-disabled' : ''}"
+      data-select-id="${esc(node.id)}" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">
       <span class="discord-select-menu-placeholder">${esc(node.placeholder || 'Make a selection')}</span>
       <svg class="discord-select-menu-icon" aria-hidden="true" role="img" width="24" height="24" viewBox="0 0 24 24">
         <path fill="currentColor" d="M16.59 8.59003L12 13.17L7.41 8.59003L6 10L12 16L18 10L16.59 8.59003Z"></path>
@@ -2928,6 +3129,127 @@
     }
   }
 
+  let selectPopupEl = null;
+
+  function closeSelectPopup() {
+    if (!selectPopupEl) return;
+    const owner = selectPopupEl._owner;
+    if (owner && owner.isConnected) owner.setAttribute('aria-expanded', 'false');
+    selectPopupEl.remove();
+    selectPopupEl = null;
+  }
+
+  function selectOptionsFor(node) {
+    if (node.type === 'TEXT_SELECT_MENU') {
+      return Array.isArray(node.options) ? node.options : [];
+    }
+    return csv(node.default_values).map((item) => ({
+      label: item.trim(),
+      value: item.trim(),
+      is_default: true,
+    }));
+  }
+
+  function selectOptionEmoji(value) {
+    const emoji = parseEmoji(value);
+    if (!emoji) return '';
+    if (emoji.id) {
+      return `<img class="dc-select-option-emoji" src="https://cdn.discordapp.com/emojis/${encodeURIComponent(emoji.id)}.png" alt="">`;
+    }
+    return `<img class="dc-select-option-emoji" src="${twemojiUrl(emoji.name)}" alt="${esc(emoji.name)}" loading="lazy" onerror="this.style.display='none'">`;
+  }
+
+  function openSelectPopup(trigger, node) {
+    if (selectPopupEl && selectPopupEl._owner === trigger) {
+      closeSelectPopup();
+      return;
+    }
+    closeSelectPopup();
+
+    const options = selectOptionsFor(node);
+    const popup = document.createElement('div');
+    popup.className = 'dc-select-popup';
+    popup.setAttribute('role', 'listbox');
+
+    if (options.length === 0) {
+      popup.innerHTML = `<div class="dc-select-empty">${node.type === 'TEXT_SELECT_MENU'
+        ? 'This select has no options yet.'
+        : 'Discord fills this list at runtime.'}</div>`;
+    } else {
+      popup.innerHTML = options.map((option) => {
+        const selected = Boolean(option.is_default);
+        const label = option.label || option.value || 'Option';
+        return `<div class="dc-select-option${selected ? ' is-selected' : ''}" role="option" aria-selected="${selected}" data-label="${esc(label)}">
+          ${selectOptionEmoji(option.emoji)}
+          <span class="dc-select-option-label">${esc(label)}${option.description ? `<small>${esc(option.description)}</small>` : ''}</span>
+          ${selected ? `<svg class="dc-select-option-check" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6L20.4 8.2 19 6.8z"/></svg>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    document.body.append(popup);
+
+    const rect = trigger.getBoundingClientRect();
+    const width = Math.max(rect.width, 220);
+    popup.style.width = `${Math.min(width, window.innerWidth - 16)}px`;
+    const popupHeight = popup.getBoundingClientRect().height;
+    let top = rect.bottom + 4;
+    if (top + popupHeight > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - popupHeight - 4);
+    }
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    popup.style.top = `${Math.round(top)}px`;
+    popup.style.left = `${Math.round(left)}px`;
+
+    popup._owner = trigger;
+    selectPopupEl = popup;
+    trigger.setAttribute('aria-expanded', 'true');
+
+    popup.querySelectorAll('.dc-select-option').forEach((option) => {
+      option.addEventListener('mousedown', (event) => event.preventDefault());
+      option.addEventListener('click', () => {
+        const span = trigger.querySelector('span');
+        if (span) span.textContent = option.dataset.label || span.textContent;
+        trigger.classList.add('has-value');
+        closeSelectPopup();
+      });
+    });
+  }
+
+  function bindSelectMenus(root) {
+    root.querySelectorAll('[data-select-id]').forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (trigger.classList.contains('discord-select-menu-disabled')) return;
+        const entry = findEntry(trigger.dataset.selectId);
+        if (entry) openSelectPopup(trigger, entry.node);
+      });
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          trigger.click();
+        }
+        if (event.key === 'Escape') closeSelectPopup();
+      });
+    });
+  }
+
+  document.addEventListener('mousedown', (event) => {
+    if (!selectPopupEl) return;
+    if (selectPopupEl.contains(event.target)) return;
+    if (selectPopupEl._owner && selectPopupEl._owner.contains(event.target)) return;
+    closeSelectPopup();
+  });
+  window.addEventListener('scroll', (event) => {
+    if (selectPopupEl && selectPopupEl.contains(event.target)) return;
+    closeSelectPopup();
+  }, true);
+  window.addEventListener('resize', closeSelectPopup);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSelectPopup();
+  });
+
   function bindPreviewInteractivity(root) {
     root.querySelectorAll('img').forEach((img) => {
       if (img.classList.contains('discord-button-emoji')) return;
@@ -2973,10 +3295,13 @@
         }
       });
     });
+
+    bindSelectMenus(root);
   }
 
   function renderPreview() {
     const preview = $('#preview');
+    closeSelectPopup();
     preview.classList.toggle('is-modal', state.mode === 'modal');
     const wrapper = preview.closest('.discord-preview-wrapper');
     if (wrapper) wrapper.classList.toggle('is-modal', state.mode === 'modal');
@@ -2984,7 +3309,7 @@
     if (hint) {
       hint.textContent = state.mode === 'modal'
         ? 'Discord modal · interactive inputs'
-        : 'Discord · click spoilers to reveal';
+        : 'Discord · selects and spoilers are interactive';
     }
 
     if (state.components.length === 0) {
