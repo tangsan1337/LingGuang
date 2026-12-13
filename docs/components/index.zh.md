@@ -7,6 +7,11 @@ XuanQiao (玄桥) 实现了 Discord 文档中完整的 Components V2 接口：�
 发送。模态框组件传给 `ctx.respond_with_modal(...)` 或
 `interaction.create_modal_response(...)`。
 
+直接在浏览器中构建 Components V2 消息与模态框，查看 Discord 实时预览并复制生成的
+payload——无需安装，全部在本地运行：
+
+[打开 Components Builder](https://tangsan1337.github.io/XuanQiao/components/components_builder.html){ .md-button .md-button--primary }
+
 ## 消息示例
 
 ```python

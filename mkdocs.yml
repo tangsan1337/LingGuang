@@ -31,6 +31,7 @@ theme:
         name: Switch to light mode
 markdown_extensions:
   - admonition
+  - attr_list
   - pymdownx.highlight
   - pymdownx.superfences
   - pymdownx.details
@@ -80,6 +81,7 @@ plugins:
             - API: api/index.md
             - Справочник API (English): https://tangsan1337.github.io/XuanQiao/reference/
             - Компоненты: components/index.md
+            - Components Builder (English): https://tangsan1337.github.io/XuanQiao/components/components_builder.html
             - REST: rest/index.md
             - Кэш: cache/index.md
             - Лимиты запросов: rate-limits/index.md
@@ -111,6 +113,7 @@ plugins:
             - API: api/index.md
             - API 参考（English）: https://tangsan1337.github.io/XuanQiao/reference/
             - 组件: components/index.md
+            - 组件构建器（English）: https://tangsan1337.github.io/XuanQiao/components/components_builder.html
             - REST: rest/index.md
             - 缓存: cache/index.md
             - 速率限制: rate-limits/index.md
@@ -140,6 +143,7 @@ nav:
   - API: api/index.md
   - API reference: reference/
   - Components: components/index.md
+  - Components Builder: https://tangsan1337.github.io/XuanQiao/components/components_builder.html
   - REST: rest/index.md
   - Cache: cache/index.md
   - Rate limits: rate-limits/index.md

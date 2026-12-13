@@ -9,6 +9,11 @@ XuanQiao (玄桥) реализует полный набор Components V2, оп
 `xq.MessageFlag.IS_COMPONENTS_V2`. Компоненты модальных окон передаются в
 `ctx.respond_with_modal(...)` или `interaction.create_modal_response(...)`.
 
+Соберите сообщения и модальные окна Components V2 прямо в браузере, посмотрите
+живое превью Discord и скопируйте готовый payload — без установки, всё работает локально:
+
+[Открыть Components Builder](https://tangsan1337.github.io/XuanQiao/components/components_builder.html){ .md-button .md-button--primary }
+
 ## Пример сообщения
 
 ```python

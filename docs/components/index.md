@@ -9,6 +9,11 @@ Message components are built with `xuanqiao.impl` builders and sent with
 `xq.MessageFlag.IS_COMPONENTS_V2`. Modal components are passed to
 `ctx.respond_with_modal(...)` or `interaction.create_modal_response(...)`.
 
+Build Components V2 messages and modals in the browser, watch the live Discord
+preview and copy the generated payload — no installation, everything stays local:
+
+[Open the Components Builder](components_builder.html){ .md-button .md-button--primary }
+
 ## Message example
 
 ```python
