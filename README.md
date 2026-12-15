@@ -1,3 +1,5 @@
+**English** | [Русский](README.ru.md) | [中文](README.zh.md)
+
 # XuanQiao (玄桥)
 
 **XuanQiao** is a modern, strictly typed, async-first Discord framework for Python.

@@ -65,10 +65,7 @@ _warn = warnings.warn
 def warn(*args, **kwargs):
     frame = inspect.currentframe().f_back
 
-    if (
-        frame.f_globals.get("__name__") == "xuanqiao.internal.deprecation"
-        and frame.f_code.co_name == "warn_deprecated"
-    ):
+    if frame.f_globals.get("__name__") == "xuanqiao.internal.deprecation" and frame.f_code.co_name == "warn_deprecated":
         # Ignore this specific DeprecationWarning
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)

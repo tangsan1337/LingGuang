@@ -241,9 +241,7 @@ class InteractionServer(interaction_server.InteractionServer):
             import nacl.signing  # noqa: PLC0415
 
         except ModuleNotFoundError as exc:
-            msg = (
-                "You must install the optional `xuanqiao[server]` dependencies to use the default interaction server."
-            )
+            msg = "You must install the optional `xuanqiao[server]` dependencies to use the default interaction server."
             raise RuntimeError(msg) from exc
 
         # Building asyncio.Lock when there isn't a running loop may lead to runtime errors.

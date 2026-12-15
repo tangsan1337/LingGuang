@@ -35,9 +35,6 @@ __all__: typing.Sequence[str] = (
     "HTTPError",
     "HTTPResponseError",
     "InternalServerError",
-    "XuanQiaoError",
-    "XuanQiaoInterrupt",
-    "XuanQiaoWarning",
     "MissingIntentError",
     "MissingIntentWarning",
     "NotFoundError",
@@ -47,6 +44,9 @@ __all__: typing.Sequence[str] = (
     "UnauthorizedError",
     "UnrecognisedEntityError",
     "VoiceError",
+    "XuanQiaoError",
+    "XuanQiaoInterrupt",
+    "XuanQiaoWarning",
 )
 
 import http

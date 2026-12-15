@@ -123,9 +123,7 @@ class TestReactionDeleteEmojiEvent:
         assert event.is_for_emoji(emojis.CustomEmoji(id=332223333, name=None, is_animated=True))
 
     def test_is_for_emoji_when_unicode_emoji_matches(self):
-        event = xuanqiao_test_helpers.mock_class_namespace(
-            reaction_events.ReactionDeleteEmojiEvent, emoji_name="🌲e"
-        )()
+        event = xuanqiao_test_helpers.mock_class_namespace(reaction_events.ReactionDeleteEmojiEvent, emoji_name="🌲e")()
 
         assert event.is_for_emoji(emojis.UnicodeEmoji("🌲e"))
 
