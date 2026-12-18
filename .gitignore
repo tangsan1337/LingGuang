@@ -36,10 +36,12 @@ Thumbs.db
 # Local configuration
 .env
 *.local.toml
+.serena/
 
 # Local integration bot and maintenance scripts (not distributed)
 /testbot/
 /tools/
+/DiscordDonghuaWorld/
 
 # Logs
 *.log
