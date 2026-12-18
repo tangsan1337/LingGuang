@@ -491,6 +491,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         "_audit_log_event_mapping",
         "_auto_mod_action_mapping",
         "_auto_mod_trigger_mapping",
+        "_collapsible_item_component_mapping",
         "_command_mapping",
         "_container_component_mapping",
         "_dm_channel_type_mapping",
@@ -595,6 +596,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             component_models.ComponentType.ROLE_SELECT_MENU: self._deserialize_select_menu,
             component_models.ComponentType.MENTIONABLE_SELECT_MENU: self._deserialize_select_menu,
             component_models.ComponentType.CHANNEL_SELECT_MENU: self._deserialize_channel_select_menu,
+            component_models.ComponentType.OVERFLOW_MENU: self._deserialize_overflow_menu_component,
         }
         self._top_level_components_mapping: dict[
             component_models.ComponentType,
@@ -607,6 +609,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             component_models.ComponentType.SEPARATOR: self._deserialize_separator_component,
             component_models.ComponentType.FILE: self._deserialize_file_component,
             component_models.ComponentType.CONTAINER: self._deserialize_container_component,
+            component_models.ComponentType.COLLAPSIBLE: self._deserialize_collapsible_component,
         }
         self._container_component_mapping: dict[
             component_models.ComponentType, typing.Callable[[data_binding.JSONObject], component_models.ContainerTypesT]
@@ -616,6 +619,18 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             component_models.ComponentType.MEDIA_GALLERY: self._deserialize_media_gallery_component,
             component_models.ComponentType.SEPARATOR: self._deserialize_separator_component,
             component_models.ComponentType.FILE: self._deserialize_file_component,
+            component_models.ComponentType.COLLAPSIBLE: self._deserialize_collapsible_component,
+        }
+        self._collapsible_item_component_mapping: dict[
+            component_models.ComponentType,
+            typing.Callable[[data_binding.JSONObject], component_models.CollapsibleItemComponentTypesT],
+        ] = {
+            component_models.ComponentType.ACTION_ROW: self._deserialize_action_row_component,
+            component_models.ComponentType.SECTION: self._deserialize_section_component,
+            component_models.ComponentType.TEXT_DISPLAY: self._deserialize_text_display_component,
+            component_models.ComponentType.MEDIA_GALLERY: self._deserialize_media_gallery_component,
+            component_models.ComponentType.FILE: self._deserialize_file_component,
+            component_models.ComponentType.SEPARATOR: self._deserialize_separator_component,
         }
         self._section_component_mapping: dict[
             component_models.ComponentType,
@@ -627,6 +642,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
         ] = {
             component_models.ComponentType.THUMBNAIL: self._deserialize_thumbnail_component,
             component_models.ComponentType.BUTTON: self._deserialize_button,
+            component_models.ComponentType.OVERFLOW_MENU: self._deserialize_overflow_menu_component,
         }
         self._modal_component_type_mapping: dict[
             int, typing.Callable[[data_binding.JSONObject], component_models.ModalComponentTypesT]
@@ -641,6 +657,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             component_models.ComponentType.RADIO_GROUP: self._deserialize_radio_group,
             component_models.ComponentType.CHECKBOX_GROUP: self._deserialize_checkbox_group,
             component_models.ComponentType.CHECKBOX: self._deserialize_checkbox,
+            component_models.ComponentType.COLOR_PICKER: self._deserialize_color_picker,
         }
         self._dm_channel_type_mapping = {
             channel_models.ChannelType.DM: self.deserialize_dm,
@@ -3789,6 +3806,14 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             value=payload.get("value", False),
         )
 
+    def _deserialize_color_picker(self, payload: data_binding.JSONObject) -> component_models.ColorPickerComponent:
+        return component_models.ColorPickerComponent(
+            type=component_models.ComponentType.COLOR_PICKER,
+            id=payload["id"],
+            custom_id=payload["custom_id"],
+            value=payload.get("value"),
+        )
+
     def _deserialize_top_level_components(
         self, payloads: data_binding.JSONArray
     ) -> typing.Sequence[component_models.TopLevelComponentTypesT]:
@@ -3980,6 +4005,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             media=self._deserialize_media(payload["media"]),
             description=payload.get("description", None),
             is_spoiler=payload.get("spoiler", False),
+            size=component_models.ThumbnailSize(payload.get("size", 0)),
         )
 
     def _deserialize_text_display_component(
@@ -4052,6 +4078,93 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             accent_color=accent_color,
             is_spoiler=payload.get("spoiler", False),
             components=components,
+        )
+
+    def _deserialize_collapsible_component(
+        self, payload: data_binding.JSONObject
+    ) -> component_models.CollapsibleComponent:
+        items: list[component_models.CollapsibleItem] = []
+
+        for item_payload in payload.get("items", ()):
+            components: list[component_models.CollapsibleItemComponentTypesT] = []
+            for component_payload in item_payload.get("components", ()):
+                try:
+                    component_type = component_models.ComponentType(component_payload["type"])
+                except ValueError:
+                    _LOGGER.debug("Unknown collapsible item component type %s", component_payload.get("type"))
+                    continue
+
+                if (deserializer := self._collapsible_item_component_mapping.get(component_type)) is None:
+                    _LOGGER.debug("Unknown collapsible item component type %s", component_type)
+                    continue
+
+                components.append(deserializer(component_payload))
+
+            items.append(
+                component_models.CollapsibleItem(
+                    label=item_payload.get("label", ""),
+                    description=item_payload.get("description"),
+                    is_expanded=item_payload.get("expanded", False),
+                    components=components,
+                )
+            )
+
+        return component_models.CollapsibleComponent(
+            type=component_models.ComponentType.COLLAPSIBLE,
+            id=payload["id"],
+            items=items,
+        )
+
+    def _deserialize_overflow_menu_component(
+        self, payload: data_binding.JSONObject
+    ) -> component_models.OverflowMenuComponent:
+        groups: list[component_models.OverflowMenuGroup] = []
+
+        for group_payload in payload.get("groups", ()):
+            components: list[component_models.MenuActionItemComponent] = []
+            for component_payload in group_payload.get("components", ()):
+                try:
+                    component_type = component_models.ComponentType(component_payload["type"])
+                except ValueError:
+                    _LOGGER.debug("Unknown overflow menu item type %s", component_payload.get("type"))
+                    continue
+
+                if component_type is not component_models.ComponentType.MENU_ACTION_ITEM:
+                    _LOGGER.debug("Unknown overflow menu item type %s", component_type)
+                    continue
+
+                components.append(self._deserialize_menu_action_item(component_payload))
+
+            groups.append(
+                component_models.OverflowMenuGroup(
+                    label=group_payload.get("label"),
+                    components=components,
+                )
+            )
+
+        return component_models.OverflowMenuComponent(
+            type=component_models.ComponentType.OVERFLOW_MENU,
+            id=payload["id"],
+            groups=groups,
+        )
+
+    def _deserialize_menu_action_item(
+        self, payload: data_binding.JSONObject
+    ) -> component_models.MenuActionItemComponent:
+        emoji = None
+        if emoji_payload := payload.get("emoji"):
+            emoji = self.deserialize_emoji(emoji_payload)
+
+        return component_models.MenuActionItemComponent(
+            type=component_models.ComponentType.MENU_ACTION_ITEM,
+            id=payload["id"],
+            style=component_models.MenuActionItemStyle(payload.get("style", 1)),
+            label=payload.get("label", ""),
+            description=payload.get("description"),
+            custom_id=payload.get("custom_id"),
+            url=payload.get("url"),
+            emoji=emoji,
+            is_disabled=payload.get("disabled", False),
         )
 
     ##################

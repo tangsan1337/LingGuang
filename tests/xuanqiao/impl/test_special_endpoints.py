@@ -2538,6 +2538,28 @@ class TestThumbnailComponentBuilder:
 
         assert thumbnail.type is components.ComponentType.THUMBNAIL
 
+    def test_build_with_size(self):
+        thumbnail = special_endpoints.ThumbnailComponentBuilder(
+            media="some-test-file.png", size=components.ThumbnailSize.MEDIUM
+        )
+
+        payload, attachments = thumbnail.build()
+
+        assert payload == {
+            "type": components.ComponentType.THUMBNAIL,
+            "media": {"url": "attachment://some-test-file.png"},
+            "spoiler": False,
+            "size": components.ThumbnailSize.MEDIUM,
+        }
+        assert attachments == (files.ensure_resource("some-test-file.png"),)
+
+    def test_set_size(self):
+        thumbnail = special_endpoints.ThumbnailComponentBuilder(media="some-test-file.png")
+
+        assert thumbnail.size is undefined.UNDEFINED
+        assert thumbnail.set_size(components.ThumbnailSize.SMALL) is thumbnail
+        assert thumbnail.size is components.ThumbnailSize.SMALL
+
     def test_build(self):
         thumbnail = special_endpoints.ThumbnailComponentBuilder(
             id=5855932, media="some-test-file.png", description="a cool image", spoiler=False
@@ -3313,3 +3335,308 @@ class TestAutoModMemberProfileTriggerBuilder:
             "regex_patterns": ["regex", "patterns"],
             "allow_list": ["allow", "list"],
         }
+
+
+class TestMenuActionItemBuilders:
+    def test_interactive_item_build(self):
+        item = special_endpoints.InteractiveMenuActionItemBuilder(
+            id=10,
+            style=components.MenuActionItemStyle.DANGER,
+            custom_id="ban",
+            label="Ban",
+            description="Remove permanently",
+            emoji="🔨",
+            is_disabled=True,
+        )
+
+        assert item.type is components.ComponentType.MENU_ACTION_ITEM
+        assert item.id == 10
+        assert item.style is components.MenuActionItemStyle.DANGER
+        assert item.custom_id == "ban"
+        assert item.label == "Ban"
+        assert item.description == "Remove permanently"
+        assert item.emoji == "🔨"
+        assert item.is_disabled is True
+
+        payload, attachments = item.build()
+
+        assert payload == {
+            "type": components.ComponentType.MENU_ACTION_ITEM,
+            "id": 10,
+            "label": "Ban",
+            "disabled": True,
+            "description": "Remove permanently",
+            "emoji": {"name": "🔨"},
+            "style": components.MenuActionItemStyle.DANGER,
+            "custom_id": "ban",
+        }
+        assert attachments == []
+
+    def test_interactive_item_defaults_and_setters(self):
+        item = special_endpoints.InteractiveMenuActionItemBuilder(custom_id="first", label="First")
+
+        assert item.style is components.MenuActionItemStyle.DEFAULT
+        assert item.description is undefined.UNDEFINED
+        assert item.is_disabled is False
+
+        assert item.set_style(components.MenuActionItemStyle.DANGER) is item
+        assert item.set_custom_id("second") is item
+        assert item.set_label("Second") is item
+        assert item.set_description("Description") is item
+        assert item.set_emoji(123456) is item
+        assert item.set_is_disabled(True) is item
+
+        payload, _ = item.build()
+        assert payload == {
+            "type": components.ComponentType.MENU_ACTION_ITEM,
+            "label": "Second",
+            "disabled": True,
+            "description": "Description",
+            "emoji": {"id": "123456"},
+            "style": components.MenuActionItemStyle.DANGER,
+            "custom_id": "second",
+        }
+
+    def test_link_item_build(self):
+        item = special_endpoints.LinkMenuActionItemBuilder(
+            label="Docs",
+            url="https://example.com/docs",
+            description="Open the docs",
+            emoji="🔗",
+            is_disabled=False,
+        )
+
+        assert item.type is components.ComponentType.MENU_ACTION_ITEM
+        assert item.label == "Docs"
+        assert item.url == "https://example.com/docs"
+
+        payload, attachments = item.build()
+        assert payload == {
+            "type": components.ComponentType.MENU_ACTION_ITEM,
+            "label": "Docs",
+            "disabled": False,
+            "description": "Open the docs",
+            "emoji": {"name": "🔗"},
+            "style": components.MenuActionItemStyle.LINK,
+            "url": "https://example.com/docs",
+        }
+        assert attachments == []
+
+
+class TestOverflowMenuBuilders:
+    def test_group_builders(self):
+        group = special_endpoints.OverflowMenuGroupBuilder(label="Moderation")
+
+        assert group.label == "Moderation"
+        assert group.components == []
+        assert group.set_label("Actions") is group
+        assert group.add_interactive_item(
+            components.MenuActionItemStyle.DEFAULT,
+            "warn",
+            "Warn",
+            description="Send a warning",
+            emoji="⚠️",
+        ) is group
+        assert group.add_link_item("Docs", "https://example.com/docs", id=7) is group
+
+        payload = group.build()
+        assert payload == {
+            "label": "Actions",
+            "components": [
+                {
+                    "type": components.ComponentType.MENU_ACTION_ITEM,
+                    "label": "Warn",
+                    "disabled": False,
+                    "description": "Send a warning",
+                    "emoji": {"name": "⚠️"},
+                    "style": components.MenuActionItemStyle.DEFAULT,
+                    "custom_id": "warn",
+                },
+                {
+                    "type": components.ComponentType.MENU_ACTION_ITEM,
+                    "id": 7,
+                    "label": "Docs",
+                    "disabled": False,
+                    "style": components.MenuActionItemStyle.LINK,
+                    "url": "https://example.com/docs",
+                },
+            ],
+        }
+
+    def test_overflow_menu_build(self):
+        menu = special_endpoints.OverflowMenuComponentBuilder(id=99)
+
+        assert menu.type is components.ComponentType.OVERFLOW_MENU
+        assert menu.id == 99
+        assert menu.groups == []
+
+        group = menu.add_group("Moderation")
+        group.add_interactive_item(components.MenuActionItemStyle.DANGER, "ban", "Ban")
+        raw_group = special_endpoints.OverflowMenuGroupBuilder(
+            components=[special_endpoints.LinkMenuActionItemBuilder(label="Docs", url="https://example.com")]
+        )
+        assert menu.add_component(raw_group) is menu
+        assert menu.groups == [group, raw_group]
+
+        payload, attachments = menu.build()
+        assert payload["type"] == components.ComponentType.OVERFLOW_MENU
+        assert payload["id"] == 99
+        assert len(payload["groups"]) == 2
+        assert payload["groups"][0]["label"] == "Moderation"
+        assert payload["groups"][0]["components"][0]["custom_id"] == "ban"
+        assert payload["groups"][1]["components"][0]["url"] == "https://example.com"
+        assert attachments == []
+
+    def test_message_action_row_mixes_buttons_and_overflow_menus(self):
+        menu = special_endpoints.OverflowMenuComponentBuilder(
+            groups=[
+                special_endpoints.OverflowMenuGroupBuilder(
+                    components=[special_endpoints.InteractiveMenuActionItemBuilder(custom_id="a", label="A")]
+                )
+            ]
+        )
+        row = special_endpoints.MessageActionRowBuilder()
+        row.add_interactive_button(components.ButtonStyle.PRIMARY, "click", label="Click")
+        row.add_component(menu)
+        row.add_component(
+            special_endpoints.InteractiveButtonBuilder(style=components.ButtonStyle.DANGER, custom_id="b", label="B")
+        )
+
+        assert [component.type for component in row.components] == [
+            components.ComponentType.BUTTON,
+            components.ComponentType.OVERFLOW_MENU,
+            components.ComponentType.BUTTON,
+        ]
+
+        with pytest.raises(ValueError, match="cannot be added"):
+            row.add_text_menu("select")
+
+    def test_message_action_row_rejects_overflow_menu_with_select(self):
+        row = special_endpoints.MessageActionRowBuilder()
+        row.add_text_menu("select")
+
+        with pytest.raises(ValueError, match="cannot be added"):
+            row.add_component(
+                special_endpoints.OverflowMenuComponentBuilder(
+                    groups=[
+                        special_endpoints.OverflowMenuGroupBuilder(
+                            components=[special_endpoints.InteractiveMenuActionItemBuilder(custom_id="a", label="A")]
+                        )
+                    ]
+                )
+            )
+
+
+class TestCollapsibleBuilders:
+    def test_item_build_and_helpers(self):
+        item = special_endpoints.CollapsibleItemBuilder(label="Details", description="More info", expanded=True)
+
+        assert item.label == "Details"
+        assert item.description == "More info"
+        assert item.is_expanded is True
+        assert item.components == []
+        assert item.set_label("Other") is item
+        assert item.set_description("Other info") is item
+        assert item.set_expanded(False) is item
+
+        item.add_text_display("Text")
+        item.add_action_row([special_endpoints.InteractiveButtonBuilder(style=1, custom_id="b", label="B")])
+        item.add_media_gallery([special_endpoints.MediaGalleryItemBuilder(media="image.png")])
+        item.add_separator(spacing=components.SpacingType.LARGE, divider=True)
+        item.add_file("file.txt", spoiler=True)
+
+        assert len(item.components) == 5
+        payload, attachments = item.build()
+        assert payload["label"] == "Other"
+        assert payload["description"] == "Other info"
+        assert payload["expanded"] is False
+        assert [component["type"] for component in payload["components"]] == [
+            components.ComponentType.TEXT_DISPLAY,
+            components.ComponentType.ACTION_ROW,
+            components.ComponentType.MEDIA_GALLERY,
+            components.ComponentType.SEPARATOR,
+            components.ComponentType.FILE,
+        ]
+        assert attachments == [files.ensure_resource("image.png"), files.ensure_resource("file.txt")]
+
+    def test_collapsible_build(self):
+        collapsible = special_endpoints.CollapsibleComponentBuilder(id=42)
+        collapsible.add_collapsible_item(
+            "Details",
+            [
+                special_endpoints.TextDisplayComponentBuilder(content="Hello"),
+                special_endpoints.FileComponentBuilder(file="file.txt"),
+            ],
+            description="Description",
+            expanded=True,
+        )
+        raw_item = special_endpoints.CollapsibleItemBuilder(
+            label="Other", components=[special_endpoints.TextDisplayComponentBuilder(content="World")]
+        )
+        assert collapsible.add_item(raw_item) is collapsible
+        assert collapsible.type is components.ComponentType.COLLAPSIBLE
+        assert collapsible.id == 42
+        assert len(collapsible.items) == 2
+        assert collapsible.items[0].label == "Details"
+        assert collapsible.items[1] is raw_item
+
+        payload, attachments = collapsible.build()
+        assert payload["type"] == components.ComponentType.COLLAPSIBLE
+        assert payload["id"] == 42
+        assert payload["items"] == [
+            {
+                "label": "Details",
+                "description": "Description",
+                "expanded": True,
+                "components": [
+                    {"type": components.ComponentType.TEXT_DISPLAY, "content": "Hello"},
+                    {"type": components.ComponentType.FILE, "file": {"url": "attachment://file.txt"}, "spoiler": False},
+                ],
+            },
+            {
+                "label": "Other",
+                "expanded": False,
+                "components": [{"type": components.ComponentType.TEXT_DISPLAY, "content": "World"}],
+            },
+        ]
+        assert attachments == [files.ensure_resource("file.txt")]
+
+
+class TestColorPickerComponentBuilder:
+    def test_build(self):
+        picker = special_endpoints.ColorPickerComponentBuilder(
+            id=12, custom_id="accent", required=False, default=0x5865F2
+        )
+
+        assert picker.type is components.ComponentType.COLOR_PICKER
+        assert picker.id == 12
+        assert picker.custom_id == "accent"
+        assert picker.is_required is False
+        assert picker.default == 0x5865F2
+
+        payload, attachments = picker.build()
+        assert payload == {
+            "type": components.ComponentType.COLOR_PICKER,
+            "id": 12,
+            "custom_id": "accent",
+            "required": False,
+            "default": 0x5865F2,
+        }
+        assert attachments == ()
+
+    def test_build_without_optional_fields_and_setters(self):
+        picker = special_endpoints.ColorPickerComponentBuilder(custom_id="accent")
+        assert picker.is_required is True
+        assert picker.default is undefined.UNDEFINED
+        assert picker.set_custom_id("color") is picker
+        assert picker.set_required(False) is picker
+        assert picker.set_default(0xFFFFFF) is picker
+
+        payload, _ = picker.build()
+        assert payload == {
+            "type": components.ComponentType.COLOR_PICKER,
+            "custom_id": "color",
+            "required": False,
+            "default": 0xFFFFFF,
+        }
+

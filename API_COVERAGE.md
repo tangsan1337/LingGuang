@@ -140,9 +140,9 @@ enough for "Implemented": payload construction/parsing and tests are required.
 | Global application commands | CRUD + bulk overwrite | Implemented | Implemented | Official Docs | Unit |
 | Guild application commands | CRUD + bulk overwrite | Implemented | Implemented | Official Docs | Unit |
 | Command permissions | Get/set guild command permissions | Implemented | Implemented | Official Docs | Unit |
-| Components V2 | Layout components in messages/modals | Implemented | Implemented | Official Docs | Unit |
-| Buttons / select menus / text inputs | All component types | Implemented | Implemented | Official Docs | Unit |
-| Modal components | Label, File Upload, Radio Group, Checkbox Group, Checkbox, Text Display | Implemented | Implemented | Official Docs | Unit |
+| Components V2 | Layout components in messages/modals (Container, Section, Collapsible, Overflow Menu, Media Gallery, Separator, File, Thumbnail) | Implemented | Implemented | Official Docs | Unit |
+| Buttons / select menus / text inputs | All component types, including Menu Action Items and Color Picker | Implemented | Implemented | Official Docs | Unit |
+| Modal components | Label, File Upload, Radio Group, Checkbox Group, Checkbox, Color Picker, Text Display | Implemented | Implemented | Official Docs | Unit |
 
 ### Stage, voice, invites, gateway
 

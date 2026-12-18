@@ -57,8 +57,9 @@ await ctx.respond(components=[container], flags=xq.MessageFlag.IS_COMPONENTS_V2)
 ```
 
 `xuanqiao.components` 包含接收到的模型和 `ComponentType` 枚举；
-`xuanqiao.impl` 包含全部 19 种 Components V2 类型的构建器，其中包括
-`Label`、`File Upload`、`Radio Group`、`Checkbox Group` 和 `Checkbox`。
+`xuanqiao.impl` 包含全部 23 种组件类型的构建器，其中包括
+`Label`、`File Upload`、`Radio Group`、`Checkbox Group`、`Checkbox`、
+`Collapsible`、`Overflow Menu`、`Menu Action Item` 和 `Color Picker`。
 完整的构建器指南见[组件与模态框](../components/index.md)，独立的可视化构建器见
 [`docs/components/components_builder.html`](https://tangsan1337.github.io/XuanQiao/components/components_builder.html)。
 

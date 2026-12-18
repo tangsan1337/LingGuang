@@ -710,6 +710,72 @@
     filter: none; transform: none;
   }
   .discord-component-spoiler.is-revealed .discord-component-spoiler-label { display: none; }
+  .discord-component-collapsible {
+    background-color: #2b2d31; border: 1px solid #1e1f22;
+    border-radius: 8px; overflow: hidden; max-width: 520px;
+  }
+  .discord-component-collapsible-item + .discord-component-collapsible-item {
+    border-top: 1px solid #3f4147;
+  }
+  .discord-component-collapsible-head {
+    align-items: flex-start; color: #f2f3f5; cursor: pointer;
+    display: flex; gap: 8px; padding: 8px 12px;
+  }
+  .discord-component-collapsible-head b { display: block; font-weight: 600; }
+  .discord-component-collapsible-head small {
+    color: #949ba4; display: block; font-size: 12px; line-height: 1.35;
+  }
+  .discord-component-collapsible-chevron {
+    flex: none; margin-top: 1px; transition: transform .12s ease;
+  }
+  .discord-component-collapsible-item.is-expanded .discord-component-collapsible-chevron {
+    transform: rotate(90deg);
+  }
+  .discord-component-collapsible-body { display: none; padding: 0 12px 10px; }
+  .discord-component-collapsible-item.is-expanded .discord-component-collapsible-body {
+    display: block;
+  }
+  .discord-component-collapsible-body > .discord-components { margin: 0; }
+  .discord-component-overflow {
+    align-items: flex-start; display: inline-flex; flex-direction: column;
+    position: relative;
+  }
+  .discord-component-overflow-menu {
+    background: #111214; border: 1px solid #1e1f22; border-radius: 8px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, .25); margin-top: 4px;
+    padding: 6px; width: 220px;
+  }
+  .discord-component-overflow-group + .discord-component-overflow-group {
+    border-top: 1px solid #2b2d31; margin-top: 4px; padding-top: 4px;
+  }
+  .discord-component-overflow-group-label {
+    color: #949ba4; font-size: 12px; font-weight: 600;
+    letter-spacing: .02em; padding: 4px 8px; text-transform: uppercase;
+  }
+  .discord-component-overflow-item {
+    align-items: center; border-radius: 4px; color: #dbdee1;
+    display: flex; font-size: 14px; gap: 8px; padding: 6px 8px;
+  }
+  .discord-component-overflow-item.is-danger { color: #f23f43; }
+  .discord-component-overflow-item small {
+    color: #949ba4; display: block; font-size: 11px;
+  }
+  .discord-component-thumbnail.size-0,
+  .discord-component-thumbnail.size-1 { max-height: 80px; max-width: 80px; }
+  .discord-component-thumbnail.size-2,
+  .discord-component-thumbnail.size-3 { max-height: 48px; max-width: 48px; }
+  .discord-component-thumbnail.size-4 { max-height: 32px; max-width: 32px; }
+  .dc-color-picker {
+    align-items: center; background: var(--dc-input); border-radius: 4px;
+    display: flex; gap: 8px; padding: 8px;
+  }
+  .dc-color-swatch {
+    border: 1px solid rgba(255, 255, 255, .15); border-radius: 4px;
+    height: 24px; width: 24px;
+  }
+  .dc-color-value {
+    color: var(--dc-muted); font-family: var(--font-message); font-size: 14px;
+  }
 
   .output-panel {
     height: 34vh; min-height: 220px;
@@ -751,6 +817,7 @@
   .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .sub-head b { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .sub-head button { padding: 3px 8px; font-size: 12px; }
+  .sub-add { padding: 4px 10px; font-size: 12px; margin-bottom: 8px; }
   .card {
     border: 1px solid var(--line); background: #292b30;
     border-radius: 8px; padding: 9px; margin-bottom: 8px;
@@ -1534,6 +1601,10 @@
     RADIO_GROUP: 21,
     CHECKBOX_GROUP: 22,
     CHECKBOX: 23,
+    COLLAPSIBLE: 24,
+    OVERFLOW_MENU: 25,
+    MENU_ACTION_ITEM: 26,
+    COLOR_PICKER: 28,
   };
 
   const TYPE_NAMES = {
@@ -1557,6 +1628,12 @@
     RADIO_GROUP: 'Radio group',
     CHECKBOX_GROUP: 'Checkbox group',
     CHECKBOX: 'Checkbox',
+    COLLAPSIBLE: 'Collapsible',
+    COLLAPSIBLE_ITEM: 'Collapsible item',
+    OVERFLOW_MENU: 'Overflow menu',
+    OVERFLOW_MENU_GROUP: 'Overflow menu group',
+    MENU_ACTION_ITEM: 'Menu action item',
+    COLOR_PICKER: 'Color picker',
   };
 
   const TYPE_ICONS = {
@@ -1580,7 +1657,43 @@
     RADIO_GROUP: '◉',
     CHECKBOX_GROUP: '☑',
     CHECKBOX: '☐',
+    COLLAPSIBLE: '⊟',
+    COLLAPSIBLE_ITEM: '▹',
+    OVERFLOW_MENU: '⋯',
+    OVERFLOW_MENU_GROUP: '⊞',
+    MENU_ACTION_ITEM: '▪',
+    COLOR_PICKER: '🎨',
   };
+
+  const MENU_ITEM_STYLE_NAMES = {
+    1: 'Default',
+    2: 'Danger',
+    3: 'Link',
+  };
+
+  const MENU_ITEM_STYLE_PY = {
+    1: 'DEFAULT',
+    2: 'DANGER',
+    3: 'LINK',
+  };
+
+  const THUMBNAIL_SIZE_NAMES = {
+    0: 'Large responsive',
+    1: 'Large',
+    2: 'Medium responsive',
+    3: 'Medium',
+    4: 'Small',
+  };
+
+  const THUMBNAIL_SIZE_PY = {
+    0: 'LARGE_RESPONSIVE',
+    1: 'LARGE',
+    2: 'MEDIUM_RESPONSIVE',
+    3: 'MEDIUM',
+    4: 'SMALL',
+  };
+
+  const WRAPPER_TYPES = new Set(['COLLAPSIBLE_ITEM', 'OVERFLOW_MENU_GROUP']);
 
   const SELECT_TYPES = new Set([
     'TEXT_SELECT_MENU',
@@ -1740,7 +1853,7 @@
       case 'THUMBNAIL':
         return {
           id, type, media: 'https://cdn.discordapp.com/embed/avatars/0.png',
-          description: '', spoiler: false,
+          description: '', spoiler: false, size: 0,
         };
       case 'MEDIA_GALLERY':
         return {
@@ -1782,6 +1895,29 @@
         };
       case 'CHECKBOX':
         return { id, type, custom_id: 'checkbox', is_default: false };
+      case 'COLLAPSIBLE':
+        return { id, type, items: [makeNode('COLLAPSIBLE_ITEM')] };
+      case 'COLLAPSIBLE_ITEM':
+        return {
+          id, type, label: 'Details', description: '', expanded: false,
+          components: [makeNode('TEXT_DISPLAY')],
+        };
+      case 'OVERFLOW_MENU':
+        return { id, type, groups: [makeNode('OVERFLOW_MENU_GROUP')] };
+      case 'OVERFLOW_MENU_GROUP':
+        return {
+          id, type, label: 'Actions',
+          components: [makeNode('MENU_ACTION_ITEM')],
+        };
+      case 'MENU_ACTION_ITEM':
+        return {
+          id, type, style: 1, label: 'Action', custom_id: 'action',
+          description: '', emoji: '', url: '', disabled: false,
+        };
+      case 'COLOR_PICKER':
+        return {
+          id, type, custom_id: 'color', required: true, default: '',
+        };
       default:
         throw new Error('Unknown component type: ' + type);
     }
@@ -1803,13 +1939,36 @@
     sectionButton.style = 1;
     section.accessory = sectionButton;
 
+    const overflow = makeNode('OVERFLOW_MENU');
+    overflow.groups = [
+      Object.assign(makeNode('OVERFLOW_MENU_GROUP'), {
+        label: 'Additional actions',
+        components: [
+          Object.assign(makeNode('MENU_ACTION_ITEM'), {
+            style: 1, label: 'Kick', custom_id: 'action:kick', description: 'Remove from the server',
+          }),
+          Object.assign(makeNode('MENU_ACTION_ITEM'), {
+            style: 2, label: 'Ban', custom_id: 'action:ban', description: 'Irreversible action',
+          }),
+        ],
+      }),
+      Object.assign(makeNode('OVERFLOW_MENU_GROUP'), {
+        label: '',
+        components: [
+          Object.assign(makeNode('MENU_ACTION_ITEM'), {
+            style: 3, label: 'Docs', url: 'https://discord.com/developers/docs',
+          }),
+        ],
+      }),
+    ];
+
     const buttons = makeNode('ACTION_ROW');
     buttons.components = [
       Object.assign(makeNode('BUTTON'), { style: 1, label: 'Primary', custom_id: 'button:primary', emoji: '🚀' }),
       Object.assign(makeNode('BUTTON'), { style: 2, label: 'Secondary', custom_id: 'button:secondary' }),
       Object.assign(makeNode('BUTTON'), { style: 3, label: 'Success', custom_id: 'button:success', emoji: '✅' }),
       Object.assign(makeNode('BUTTON'), { style: 4, label: 'Danger', custom_id: 'button:danger' }),
-      Object.assign(makeNode('BUTTON'), { style: 5, label: 'Docs', url: 'https://discord.com/developers/docs' }),
+      overflow,
     ];
 
     const select = makeNode('ACTION_ROW');
@@ -1829,18 +1988,39 @@
       { media: 'https://cdn.discordapp.com/embed/avatars/4.png', description: 'Avatar 4', spoiler: true },
     ];
 
+    const collapsible = Object.assign(makeNode('COLLAPSIBLE'), {
+      items: [
+        Object.assign(makeNode('COLLAPSIBLE_ITEM'), {
+          label: 'Release notes',
+          description: 'Expand to read what changed',
+          expanded: true,
+          components: [
+            Object.assign(makeNode('TEXT_DISPLAY'), {
+              content: 'Added **Overflow Menus**, **Collapsibles**, **Color Pickers** and **Thumbnail sizes**.',
+            }),
+          ],
+        }),
+        Object.assign(makeNode('COLLAPSIBLE_ITEM'), {
+          label: 'Fixes',
+          expanded: false,
+          components: [
+            Object.assign(makeNode('TEXT_DISPLAY'), {
+              content: 'Fixed minor visual issues.',
+            }),
+          ],
+        }),
+      ],
+    });
+
     const spoiler = makeNode('TEXT_DISPLAY');
     spoiler.content = '||A spoiler text display|| with `inline code` and a [link](https://discord.com).';
 
     const container = makeNode('CONTAINER');
-    container.components = [title, separator, section, buttons, select, gallery, spoiler];
+    container.components = [title, separator, section, buttons, select, collapsible, gallery, spoiler];
     return [container];
   }
 
   function makeModalExample() {
-    const intro = makeNode('TEXT_DISPLAY');
-    intro.content = 'Every modal input is wrapped in a **Label**. Pick a class, schedule and optional attachments.';
-
     const name = makeNode('LABEL');
     name.label = 'Your name';
     name.description = 'Single-line text input, 1 to 80 characters.';
@@ -1873,6 +2053,13 @@
       makeOption('Wednesday', 'wed'),
     ];
 
+    const accent = makeNode('LABEL');
+    accent.label = 'Accent color';
+    accent.description = 'Pick a color for your profile card.';
+    accent.component = Object.assign(makeNode('COLOR_PICKER'), {
+      custom_id: 'accent_color', required: true, default: '#5865F2',
+    });
+
     const files = makeNode('LABEL');
     files.label = 'Attachments';
     files.description = 'Images or PDF files.';
@@ -1881,7 +2068,7 @@
       file_types: 'image, .pdf',
     });
 
-    return [intro, name, classLabel, days, files];
+    return [name, classLabel, days, accent, files];
   }
 
   /* ------------------------------------------------------------------ */
@@ -1916,6 +2103,16 @@
           return found;
         }
       }
+
+      if (node.items) {
+        const found = findEntry(id, node.items, node);
+        if (found) return found;
+      }
+
+      if (node.groups) {
+        const found = findEntry(id, node.groups, node);
+        if (found) return found;
+      }
     }
     return null;
   }
@@ -1924,26 +2121,43 @@
     return state.selectedId ? findEntry(state.selectedId) : null;
   }
 
+  function parentList(node) {
+    if (!node) return state.components;
+    if (Array.isArray(node.items)) return node.items;
+    if (Array.isArray(node.groups)) return node.groups;
+    return node.components || [];
+  }
+
   /* Drag and drop ------------------------------------------------------ */
 
   let dragNodeId = null;
 
   const MESSAGE_TOP_TYPES = new Set([
-    'CONTAINER', 'ACTION_ROW', 'TEXT_DISPLAY', 'SECTION', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE',
+    'CONTAINER', 'ACTION_ROW', 'TEXT_DISPLAY', 'SECTION', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE', 'COLLAPSIBLE',
   ]);
   const MODAL_TOP_TYPES = new Set(['LABEL', 'TEXT_DISPLAY', 'ACTION_ROW']);
   const CONTAINER_CHILD_TYPES = new Set([
-    'ACTION_ROW', 'TEXT_DISPLAY', 'SECTION', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE',
+    'ACTION_ROW', 'TEXT_DISPLAY', 'SECTION', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE', 'COLLAPSIBLE',
   ]);
-  const ROW_CHILD_TYPES = new Set(['BUTTON', ...SELECT_TYPES]);
+  const ROW_CHILD_TYPES = new Set(['BUTTON', 'OVERFLOW_MENU', ...SELECT_TYPES]);
   const SECTION_CHILD_TYPES = new Set(['TEXT_DISPLAY']);
   const LEGACY_ROW_CHILD_TYPES = new Set(['TEXT_INPUT']);
+  const COLLAPSIBLE_CHILD_TYPES = new Set(['COLLAPSIBLE_ITEM']);
+  const COLLAPSIBLE_ITEM_CHILD_TYPES = new Set([
+    'ACTION_ROW', 'SECTION', 'TEXT_DISPLAY', 'MEDIA_GALLERY', 'FILE', 'SEPARATOR',
+  ]);
+  const OVERFLOW_MENU_CHILD_TYPES = new Set(['OVERFLOW_MENU_GROUP']);
+  const OVERFLOW_MENU_GROUP_CHILD_TYPES = new Set(['MENU_ACTION_ITEM']);
 
   function childTypesFor(parent) {
     if (!parent) return state.mode === 'modal' ? MODAL_TOP_TYPES : MESSAGE_TOP_TYPES;
     if (parent.type === 'CONTAINER') return CONTAINER_CHILD_TYPES;
     if (parent.type === 'ACTION_ROW') return parent.legacy ? LEGACY_ROW_CHILD_TYPES : ROW_CHILD_TYPES;
     if (parent.type === 'SECTION') return SECTION_CHILD_TYPES;
+    if (parent.type === 'COLLAPSIBLE') return COLLAPSIBLE_CHILD_TYPES;
+    if (parent.type === 'COLLAPSIBLE_ITEM') return COLLAPSIBLE_ITEM_CHILD_TYPES;
+    if (parent.type === 'OVERFLOW_MENU') return OVERFLOW_MENU_CHILD_TYPES;
+    if (parent.type === 'OVERFLOW_MENU_GROUP') return OVERFLOW_MENU_GROUP_CHILD_TYPES;
     return null;
   }
 
@@ -1953,6 +2167,8 @@
     if (root.components && root.components.some((child) => nodeContains(child, id))) return true;
     if (root.component && nodeContains(root.component, id)) return true;
     if (root.accessory && nodeContains(root.accessory, id)) return true;
+    if (root.items && root.items.some((item) => nodeContains(item, id))) return true;
+    if (root.groups && root.groups.some((group) => nodeContains(group, id))) return true;
     return false;
   }
 
@@ -1961,13 +2177,18 @@
     if (!types || !types.has(dragged.type)) return false;
     if (nodeContains(dragged, parent.id)) return false;
 
+    const children = parentList(parent);
+
     if (parent.type === 'ACTION_ROW') {
-      if (parent.components.length >= 5) return false;
-      const hasSelect = parent.components.some((child) => SELECT_TYPES.has(child.type));
-      if (SELECT_TYPES.has(dragged.type) || hasSelect) return parent.components.length === 0;
+      if (children.length >= 5) return false;
+      const hasSelect = children.some((child) => SELECT_TYPES.has(child.type));
+      if (SELECT_TYPES.has(dragged.type) || hasSelect) return children.length === 0;
     }
 
-    if (parent.type === 'SECTION' && parent.components.length >= 3) return false;
+    if (parent.type === 'SECTION' && children.length >= 3) return false;
+    if (parent.type === 'COLLAPSIBLE' && children.length >= 10) return false;
+    if (parent.type === 'OVERFLOW_MENU' && children.length >= 8) return false;
+    if (parent.type === 'OVERFLOW_MENU_GROUP' && children.length >= 8) return false;
     return true;
   }
 
@@ -1978,16 +2199,23 @@
     if (listParent && nodeContains(dragged, listParent.id)) return false;
 
     if (listParent && listParent.type === 'ACTION_ROW') {
-      const others = listParent.components.filter((child) => child.id !== dragged.id);
+      const others = parentList(listParent).filter((child) => child.id !== dragged.id);
       if (others.length >= 5) return false;
       if (others.length > 0 && (SELECT_TYPES.has(dragged.type) || others.some((child) => SELECT_TYPES.has(child.type)))) {
         return false;
       }
     }
 
-    if (listParent && listParent.type === 'SECTION' && listParent.components.length >= 3) {
-      const insideSameList = listParent.components.includes(dragged);
+    if (listParent && listParent.type === 'SECTION' && parentList(listParent).length >= 3) {
+      const insideSameList = parentList(listParent).includes(dragged);
       if (!insideSameList) return false;
+    }
+
+    const maxForParent = listParent && listParent.type === 'COLLAPSIBLE' ? 10
+      : listParent && (listParent.type === 'OVERFLOW_MENU' || listParent.type === 'OVERFLOW_MENU_GROUP') ? 8
+      : null;
+    if (maxForParent && parentList(listParent).length >= maxForParent && !parentList(listParent).includes(dragged)) {
+      return false;
     }
     return true;
   }
@@ -2004,7 +2232,7 @@
     const ratio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
 
     if (ratio > 0.25 && ratio < 0.75 && canDropInside(dragged.node, node)) {
-      return { mode: 'inside', parent: node, index: node.components.length };
+      return { mode: 'inside', parent: node, index: parentList(node).length };
     }
 
     if (!canDropBeside(dragged.node, node, target.parentNode)) return null;
@@ -2025,7 +2253,7 @@
     const dragged = dragNodeId ? findEntry(dragNodeId) : null;
     if (!dragged || dragged.single) return;
 
-    const targetList = plan.parent ? plan.parent.components : state.components;
+    const targetList = plan.parent ? parentList(plan.parent) : state.components;
     if (!targetList) return;
 
     let index = plan.index;
@@ -2042,10 +2270,12 @@
   function countComponents(nodes) {
     let total = 0;
     for (const node of nodes) {
-      total += 1;
+      if (!WRAPPER_TYPES.has(node.type)) total += 1;
       if (node.components) total += countComponents(node.components);
       if (node.component) total += countComponents([node.component]);
       if (node.accessory) total += countComponents([node.accessory]);
+      if (node.items) total += countComponents(node.items);
+      if (node.groups) total += countComponents(node.groups);
     }
     return total;
   }
@@ -2057,6 +2287,8 @@
       if (node.components) result.push(...allNodes(node.components));
       if (node.component) result.push(...allNodes([node.component]));
       if (node.accessory) result.push(...allNodes([node.accessory]));
+      if (node.items) result.push(...allNodes(node.items));
+      if (node.groups) result.push(...allNodes(node.groups));
     }
     return result;
   }
@@ -2106,6 +2338,18 @@
         return `${node.custom_id || 'group'} · ${node.options.length} option(s)`;
       case 'CHECKBOX':
         return node.custom_id || 'checkbox';
+      case 'COLLAPSIBLE':
+        return `${node.items.length} item(s)`;
+      case 'COLLAPSIBLE_ITEM':
+        return `${node.label || 'item'} · ${node.components.length} child(ren)`;
+      case 'OVERFLOW_MENU':
+        return `${node.groups.length} group(s)`;
+      case 'OVERFLOW_MENU_GROUP':
+        return `${node.label || 'group'} · ${node.components.length} item(s)`;
+      case 'MENU_ACTION_ITEM':
+        return `${node.label || 'action'} · ${(MENU_ITEM_STYLE_NAMES[node.style || 1] || 'default').toLowerCase()}`;
+      case 'COLOR_PICKER':
+        return node.custom_id || 'color';
       case 'ACTION_ROW':
         return node.legacy ? 'legacy · text input' : `${node.components.length} child(ren)`;
       default:
@@ -2124,6 +2368,7 @@
       ['ACTION_ROW_SELECT', 'Action row · select', 'Row with one select menu'],
       ['TEXT_DISPLAY', 'Text display', 'Markdown content'],
       ['SECTION', 'Section', 'Text plus button/thumbnail accessory'],
+      ['COLLAPSIBLE', 'Collapsible', 'Expandable group of components'],
       ['MEDIA_GALLERY', 'Media gallery', 'One to ten media items'],
       ['SEPARATOR', 'Separator', 'Spacing and optional divider'],
       ['FILE', 'File', 'Attached file component'],
@@ -2135,6 +2380,7 @@
     ],
     MESSAGE_ROW: [
       ['BUTTON', 'Button', 'Interactive, link or premium'],
+      ['OVERFLOW_MENU', 'Overflow menu', 'Button that opens a menu of actions'],
       ['TEXT_SELECT_MENU', 'String select', 'Text options'],
       ['USER_SELECT_MENU', 'User select', 'Users'],
       ['ROLE_SELECT_MENU', 'Role select', 'Roles'],
@@ -2153,12 +2399,14 @@
       ['RADIO_GROUP', 'Radio group', 'Pick exactly one'],
       ['CHECKBOX_GROUP', 'Checkbox group', 'Pick one or more'],
       ['CHECKBOX', 'Checkbox', 'Single yes/no toggle'],
+      ['COLOR_PICKER', 'Color picker', 'Choose an RGB color'],
     ],
     CONTAINER: [
       ['ACTION_ROW', 'Action row · buttons', 'Row of buttons'],
       ['ACTION_ROW_SELECT', 'Action row · select', 'Row with one select menu'],
       ['TEXT_DISPLAY', 'Text display', 'Markdown content'],
       ['SECTION', 'Section', 'Text plus accessory'],
+      ['COLLAPSIBLE', 'Collapsible', 'Expandable group of components'],
       ['MEDIA_GALLERY', 'Media gallery', 'Media items'],
       ['SEPARATOR', 'Separator', 'Spacing and divider'],
       ['FILE', 'File', 'Attached file'],
@@ -2167,8 +2415,37 @@
       ['TEXT_DISPLAY', 'Text display', 'Section content'],
       ['ACCESSORY_THUMBNAIL', 'Thumbnail accessory', 'Replace the accessory'],
       ['ACCESSORY_BUTTON', 'Button accessory', 'Replace the accessory'],
+      ['ACCESSORY_OVERFLOW_MENU', 'Overflow menu accessory', 'Replace the accessory'],
+    ],
+    COLLAPSIBLE: [
+      ['COLLAPSIBLE_ITEM', 'Collapsible item', 'Item with a label and components'],
+    ],
+    COLLAPSIBLE_ITEM: [
+      ['ACTION_ROW', 'Action row · buttons', 'Row of buttons or an overflow menu'],
+      ['ACTION_ROW_SELECT', 'Action row · select', 'Row with one select menu'],
+      ['TEXT_DISPLAY', 'Text display', 'Markdown content'],
+      ['SECTION', 'Section', 'Text plus accessory'],
+      ['MEDIA_GALLERY', 'Media gallery', 'Media items'],
+      ['SEPARATOR', 'Separator', 'Spacing and divider'],
+      ['FILE', 'File', 'Attached file'],
+    ],
+    OVERFLOW_MENU: [
+      ['OVERFLOW_MENU_GROUP', 'Menu group', 'Group of menu action items'],
+    ],
+    OVERFLOW_MENU_GROUP: [
+      ['MENU_ACTION_ITEM', 'Menu action item', 'Interactive or link action'],
     ],
   };
+
+  function makePaletteNode(type) {
+    if (type === 'ACTION_ROW_SELECT') {
+      const row = makeNode('ACTION_ROW');
+      row.components = [makeNode('TEXT_SELECT_MENU')];
+      return row;
+    }
+    if (type === 'ACTION_ROW_MODAL') return makeNode('ACTION_ROW_MODAL');
+    return makeNode(type);
+  }
 
   function addTarget() {
     const entry = selectedEntry();
@@ -2181,6 +2458,10 @@
     if (node.type === 'ACTION_ROW') return { kind: node.legacy ? 'MODAL_ROW' : 'MESSAGE_ROW', node };
     if (node.type === 'CONTAINER') return { kind: 'CONTAINER', node };
     if (node.type === 'SECTION') return { kind: 'SECTION', node };
+    if (node.type === 'COLLAPSIBLE') return { kind: 'COLLAPSIBLE', node };
+    if (node.type === 'COLLAPSIBLE_ITEM') return { kind: 'COLLAPSIBLE_ITEM', node };
+    if (node.type === 'OVERFLOW_MENU') return { kind: 'OVERFLOW_MENU', node };
+    if (node.type === 'OVERFLOW_MENU_GROUP') return { kind: 'OVERFLOW_MENU_GROUP', node };
 
     if (entry.parentNode) {
       const parent = entry.parentNode;
@@ -2188,6 +2469,8 @@
       if (parent.type === 'ACTION_ROW') return { kind: parent.legacy ? 'MODAL_ROW' : 'MESSAGE_ROW', node: parent };
       if (parent.type === 'CONTAINER') return { kind: 'CONTAINER', node: parent };
       if (parent.type === 'SECTION') return { kind: 'SECTION', node: parent };
+      if (parent.type === 'COLLAPSIBLE_ITEM') return { kind: 'COLLAPSIBLE_ITEM', node: parent };
+      if (parent.type === 'OVERFLOW_MENU_GROUP') return { kind: 'OVERFLOW_MENU_GROUP', node: parent };
     }
 
     return { kind: state.mode === 'modal' ? 'MODAL_TOP' : 'MESSAGE_TOP', list: state.components };
@@ -2196,9 +2479,12 @@
   function addToTargetType(type) {
     const target = addTarget();
 
-    if (type === 'ACCESSORY_THUMBNAIL' || type === 'ACCESSORY_BUTTON') {
+    if (type === 'ACCESSORY_THUMBNAIL' || type === 'ACCESSORY_BUTTON' || type === 'ACCESSORY_OVERFLOW_MENU') {
       if (!target.node || target.node.type !== 'SECTION') return;
-      target.node.accessory = makeNode(type === 'ACCESSORY_BUTTON' ? 'BUTTON' : 'THUMBNAIL');
+      target.node.accessory = makeNode(
+        type === 'ACCESSORY_BUTTON' ? 'BUTTON'
+          : type === 'ACCESSORY_OVERFLOW_MENU' ? 'OVERFLOW_MENU' : 'THUMBNAIL',
+      );
       collapsedIds.delete(target.node.id);
       state.selectedId = target.node.accessory.id;
       renderAll();
@@ -2213,23 +2499,35 @@
       return;
     }
 
+    if (target.node && target.kind === 'COLLAPSIBLE') {
+      if (target.node.items.length >= 10) return;
+      const item = makeNode('COLLAPSIBLE_ITEM');
+      target.node.items.push(item);
+      collapsedIds.delete(target.node.id);
+      state.selectedId = item.id;
+      renderAll();
+      return;
+    }
+
+    if (target.node && target.kind === 'OVERFLOW_MENU') {
+      if (target.node.groups.length >= 8) return;
+      const group = makeNode('OVERFLOW_MENU_GROUP');
+      target.node.groups.push(group);
+      collapsedIds.delete(target.node.id);
+      state.selectedId = group.id;
+      renderAll();
+      return;
+    }
+
     if (target.node) {
-      target.node.components.push(makeNode(type));
+      target.node.components.push(makePaletteNode(type));
       collapsedIds.delete(target.node.id);
       state.selectedId = target.node.components[target.node.components.length - 1].id;
       renderAll();
       return;
     }
 
-    let node;
-    if (type === 'ACTION_ROW_SELECT') {
-      node = makeNode('ACTION_ROW');
-      node.components = [makeNode('TEXT_SELECT_MENU')];
-    } else if (type === 'ACTION_ROW_MODAL') {
-      node = makeNode('ACTION_ROW_MODAL');
-    } else {
-      node = makeNode(type);
-    }
+    const node = makePaletteNode(type);
 
     state.components.push(node);
     state.selectedId = node.id;
@@ -2253,7 +2551,7 @@
         <h3>Add to ${esc(where)}</h3>
         ${items.map(([type, label, description]) => `
           <button class="palette-item" data-add="${esc(type)}">
-            <span class="palette-icon">${esc(TYPE_ICONS[type] || (type === 'ACCESSORY_THUMBNAIL' ? '▧' : type === 'ACCESSORY_BUTTON' ? '▣' : '＋'))}</span>
+            <span class="palette-icon">${esc(TYPE_ICONS[type] || (type === 'ACCESSORY_THUMBNAIL' ? '▧' : type === 'ACCESSORY_BUTTON' ? '▣' : type === 'ACCESSORY_OVERFLOW_MENU' ? '⋯' : '＋'))}</span>
             <span><b>${esc(label)}</b><small>${esc(description)}</small></span>
           </button>
         `).join('')}
@@ -2466,6 +2764,20 @@
       card.append(children);
     }
 
+    if (Array.isArray(node.items)) {
+      const children = document.createElement('div');
+      children.className = 'tree-children';
+      node.items.forEach((item) => children.append(renderTreeNode(item)));
+      card.append(children);
+    }
+
+    if (Array.isArray(node.groups)) {
+      const children = document.createElement('div');
+      children.className = 'tree-children';
+      node.groups.forEach((group) => children.append(renderTreeNode(group)));
+      card.append(children);
+    }
+
     return wrapper;
   }
 
@@ -2498,7 +2810,7 @@
       event.preventDefault();
       event.stopPropagation();
       clearDropIndicators();
-      performTreeDrop({ mode: 'inside', parent: node, index: node.components.length });
+      performTreeDrop({ mode: 'inside', parent: node, index: parentList(node).length });
       dragNodeId = null;
     });
 
@@ -2538,6 +2850,8 @@
       if (current.components) current.components.forEach(refreshId);
       if (current.component) refreshId(current.component);
       if (current.accessory) refreshId(current.accessory);
+      if (current.items) current.items.forEach(refreshId);
+      if (current.groups) current.groups.forEach(refreshId);
     };
     refreshId(clone);
     return clone;
@@ -2664,10 +2978,26 @@
     root.append(box);
   }
 
+  function addChildButton(root, node, listKey, type, text, max) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sub-add';
+    button.textContent = text;
+    button.addEventListener('click', () => {
+      if (node[listKey].length >= max) return;
+      const child = makeNode(type);
+      node[listKey].push(child);
+      collapsedIds.delete(node.id);
+      state.selectedId = child.id;
+      renderAll();
+    });
+    root.append(button);
+  }
+
   function inspectorFor(node, entry, root) {
     switch (node.type) {
       case 'CONTAINER':
-        sticky(root, 'Container is a top-level message layout component. Add Action Rows, Text Displays, Sections, Media Galleries, Separators and Files.');
+        sticky(root, 'Container is a top-level message layout component. Add Action Rows, Text Displays, Sections, Collapsibles, Media Galleries, Separators and Files.');
         textField(root, node, 'accent_color', 'Accent color', { placeholder: '#5865F2', note: 'Empty hides the accent. Hex RGB.' });
         checkField(root, node, 'spoiler', 'Spoiler container');
         break;
@@ -2675,7 +3005,7 @@
       case 'ACTION_ROW':
         sticky(root, node.legacy
           ? 'Legacy Action Row: deprecated for modals. Prefer Label.'
-          : 'Action Row may contain up to five buttons or one select menu.');
+          : 'Action Row may contain up to five buttons and/or overflow menus, or one select menu.');
         break;
 
       case 'BUTTON': {
@@ -2772,6 +3102,51 @@
         checkField(root, node, 'is_default', 'Checked by default');
         break;
 
+      case 'COLLAPSIBLE':
+        sticky(root, 'Collapsible is a message layout component with 1–10 items. Users expand and collapse items client-side without sending an interaction. Requires <span class="pill">IS_COMPONENTS_V2</span>. It can be placed top level or inside a Container, but not inside another Collapsible.');
+        addChildButton(root, node, 'items', 'COLLAPSIBLE_ITEM', '+ Add item', 10);
+        break;
+
+      case 'COLLAPSIBLE_ITEM':
+        sticky(root, 'Collapsible item content accepts Action Rows, Sections, Text Displays, Media Galleries, Files and Separators. The label and description are plain text (no markdown).');
+        textField(root, node, 'label', 'Label', { maxlength: 100 });
+        textField(root, node, 'description', 'Description', { maxlength: 100 });
+        checkField(root, node, 'expanded', 'Expanded by default');
+        break;
+
+      case 'OVERFLOW_MENU':
+        sticky(root, 'Overflow Menu is a message button that opens up to 8 grouped Menu Action Items (max 8 items across all groups, 1–8 groups). It can be placed in an Action Row alongside buttons or as a Section accessory, and requires <span class="pill">IS_COMPONENTS_V2</span>.');
+        addChildButton(root, node, 'groups', 'OVERFLOW_MENU_GROUP', '+ Add group', 8);
+        break;
+
+      case 'OVERFLOW_MENU_GROUP':
+        sticky(root, 'Groups can have an optional header label (1–80 characters) and 1–8 Menu Action Items. Groups do not count toward the 40-component limit, but every Menu Action Item does.');
+        textField(root, node, 'label', 'Group label', { maxlength: 80 });
+        break;
+
+      case 'MENU_ACTION_ITEM':
+        sticky(root, 'Default and Danger items require a <span class="pill">custom_id</span>; Link items require a <span class="pill">url</span>. Link items do not send an interaction to your app.');
+        selectField(root, node, 'style', 'Style', [
+          [1, 'Default'], [2, 'Danger'], [3, 'Link'],
+        ], () => renderAll());
+        if (node.style === 3) {
+          textField(root, node, 'url', 'URL', { maxlength: 512 });
+        } else {
+          textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+        }
+        textField(root, node, 'label', 'Label', { maxlength: 80 });
+        textField(root, node, 'description', 'Description', { maxlength: 100 });
+        textField(root, node, 'emoji', 'Emoji', { placeholder: '🚀 or name:id' });
+        checkField(root, node, 'disabled', 'Disabled');
+        break;
+
+      case 'COLOR_PICKER':
+        sticky(root, 'Color Picker is a modal input that must be placed inside a Label. Colors are sent to your app as an RGB integer from 0x000000 to 0xFFFFFF; transparency is not supported.');
+        textField(root, node, 'custom_id', 'Custom ID', { maxlength: 100 });
+        checkField(root, node, 'required', 'Required');
+        textField(root, node, 'default', 'Default color', { placeholder: '#5865F2', note: 'Optional. Hex RGB; sent to Discord as an integer.' });
+        break;
+
       case 'TEXT_DISPLAY':
         textAreaField(root, node, 'content', 'Content', { maxlength: 4000, note: 'Markdown, mentions, emojis and ||spoilers|| are supported.' });
         break;
@@ -2780,6 +3155,9 @@
         textField(root, node, 'media', 'Media URL');
         textField(root, node, 'description', 'Description', { maxlength: 1024 });
         checkField(root, node, 'spoiler', 'Spoiler');
+        selectField(root, node, 'size', 'Size', [
+          [0, 'Large responsive'], [1, 'Large'], [2, 'Medium responsive'], [3, 'Medium'], [4, 'Small'],
+        ]);
         break;
 
       case 'MEDIA_GALLERY':
@@ -2798,7 +3176,7 @@
         break;
 
       case 'SECTION':
-        sticky(root, 'Section content is one to three Text Displays; the accessory is a Button or Thumbnail. Use the palette to add either.');
+        sticky(root, 'Section content is one to three Text Displays; the accessory is a Button, Thumbnail or Overflow Menu. Use the palette to add either.');
         break;
 
       case 'LABEL':
@@ -2975,6 +3353,7 @@
       ['RADIO_GROUP', 'Radio group'],
       ['CHECKBOX_GROUP', 'Checkbox group'],
       ['CHECKBOX', 'Checkbox'],
+      ['COLOR_PICKER', 'Color picker'],
     ];
     for (const [value, text] of options) {
       const opt = document.createElement('option');
@@ -3131,6 +3510,14 @@
           `checkbox-${node.id}`,
         )}</div>`;
 
+      case 'COLOR_PICKER': {
+        const hex = hexToInt(node.default) !== null ? intToHex(hexToInt(node.default)) : '';
+        return `<div class="dc-color-picker">
+          <span class="dc-color-swatch" style="background:${esc(hex || '#3f4147')}"></span>
+          <span class="dc-color-value">${hex ? esc(hex) : 'Choose a color'}</span>
+        </div>`;
+      }
+
       default:
         return '';
     }
@@ -3195,9 +3582,25 @@
   function messageActionRow(node) {
     return `<div class="discord-action-row">${node.components.map((child) => {
       if (child.type === 'BUTTON') return messageButton(child);
+      if (child.type === 'OVERFLOW_MENU') return messageOverflowMenu(child);
       if (SELECT_TYPES.has(child.type)) return messageSelect(child);
       return '';
     }).join('')}</div>`;
+  }
+
+  function messageOverflowMenu(node) {
+    const groups = (node.groups || []).map((group) => {
+      const items = (group.components || []).map((item) => {
+        const emoji = item.emoji ? messageEmoji(item.emoji) : '';
+        const cls = item.style === 2 ? ' is-danger' : '';
+        return `<div class="discord-component-overflow-item${cls}">${emoji}<span>${esc(item.label || 'Action')}${item.description ? `<small>${esc(item.description)}</small>` : ''}</span></div>`;
+      }).join('');
+      return `<div class="discord-component-overflow-group">${group.label ? `<div class="discord-component-overflow-group-label">${esc(group.label)}</div>` : ''}${items}</div>`;
+    }).join('');
+    return `<div class="discord-component-overflow">
+      <div class="discord-button discord-button-secondary discord-button-hoverable" title="Overflow menu"><span>⋯</span></div>
+      <div class="discord-component-overflow-menu">${groups || '<div class="discord-component-overflow-item">No actions</div>'}</div>
+    </div>`;
   }
 
   function messageMarkup(content) {
@@ -3214,9 +3617,10 @@
 
   function messageThumbnail(node) {
     if (!node.media) return '';
+    const size = node.size || 0;
     return messageSpoiler(
       node.spoiler,
-      `<img src="${esc(node.media)}" alt="${esc(node.description || '')}" class="discord-component-thumbnail" loading="lazy" referrerpolicy="no-referrer">`,
+      `<img src="${esc(node.media)}" alt="${esc(node.description || '')}" class="discord-component-thumbnail size-${esc(size)}" loading="lazy" referrerpolicy="no-referrer">`,
     );
   }
 
@@ -3224,7 +3628,10 @@
     const content = node.components.map((child) => messageMarkup(child.content || '')).join('');
     const accessory = node.accessory
       ? `<div class="discord-component-section-accessory">${node.accessory.type === 'THUMBNAIL'
-        ? messageThumbnail(node.accessory) : messageButton(node.accessory)}</div>`
+        ? messageThumbnail(node.accessory)
+        : node.accessory.type === 'OVERFLOW_MENU'
+          ? messageOverflowMenu(node.accessory)
+          : messageButton(node.accessory)}</div>`
       : '';
     return `<div class="discord-component-section">
       <div class="discord-component-section-content">${content}</div>
@@ -3277,6 +3684,21 @@
     return `<div class="discord-component-separator${large}">${divider}</div>`;
   }
 
+  function messageCollapsible(node) {
+    const items = (node.items || []).map((item) => {
+      const expanded = Boolean(item.expanded);
+      const children = (item.components || []).map((child) => messageNode(child)).join('');
+      return `<div class="discord-component-collapsible-item${expanded ? ' is-expanded' : ''}">
+        <div class="discord-component-collapsible-head" role="button" tabindex="0" aria-expanded="${expanded}">
+          <span class="discord-component-collapsible-chevron" aria-hidden="true">▸</span>
+          <span><b>${esc(item.label || 'Item')}</b>${item.description ? `<small>${esc(item.description)}</small>` : ''}</span>
+        </div>
+        <div class="discord-component-collapsible-body"><div class="discord-components">${children}</div></div>
+      </div>`;
+    }).join('');
+    return `<div class="discord-component-collapsible">${items}</div>`;
+  }
+
   function messageContainer(node) {
     const accent = node.accent_color && hexToInt(node.accent_color) !== null
       ? ` style="border-left-color:${esc(node.accent_color)};border-left-width:4px"`
@@ -3301,6 +3723,10 @@
         return messageFile(node);
       case 'SEPARATOR':
         return messageSeparator(node);
+      case 'COLLAPSIBLE':
+        return messageCollapsible(node);
+      case 'OVERFLOW_MENU':
+        return messageOverflowMenu(node);
       default:
         return '';
     }
@@ -3473,6 +3899,22 @@
       });
     });
 
+    root.querySelectorAll('.discord-component-collapsible-head').forEach((head) => {
+      const toggle = () => {
+        const item = head.closest('.discord-component-collapsible-item');
+        if (!item) return;
+        const expanded = item.classList.toggle('is-expanded');
+        head.setAttribute('aria-expanded', String(expanded));
+      };
+      head.addEventListener('click', toggle);
+      head.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggle();
+        }
+      });
+    });
+
     bindSelectMenus(root);
   }
 
@@ -3635,6 +4077,7 @@
         const payload = { type: T.THUMBNAIL, media: { url: node.media || '' } };
         if (node.description) payload.description = node.description;
         if (node.spoiler) payload.spoiler = true;
+        if (node.size) payload.size = node.size;
         return payload;
       }
 
@@ -3712,6 +4155,62 @@
       case 'CHECKBOX':
         return { type: T.CHECKBOX, custom_id: node.custom_id, default: Boolean(node.is_default) };
 
+      case 'COLLAPSIBLE':
+        return {
+          type: T.COLLAPSIBLE,
+          items: node.items.map((item) => serializeNode(item, 'COLLAPSIBLE')),
+        };
+
+      case 'COLLAPSIBLE_ITEM': {
+        const payload = {
+          label: node.label,
+          expanded: Boolean(node.expanded),
+          components: node.components.map((child) => serializeNode(child, 'COLLAPSIBLE_ITEM')),
+        };
+        if (node.description) payload.description = node.description;
+        return payload;
+      }
+
+      case 'OVERFLOW_MENU':
+        return {
+          type: T.OVERFLOW_MENU,
+          groups: node.groups.map((group) => serializeNode(group, 'OVERFLOW_MENU')),
+        };
+
+      case 'OVERFLOW_MENU_GROUP': {
+        const payload = {
+          components: node.components.map((item) => serializeNode(item, 'OVERFLOW_MENU_GROUP')),
+        };
+        if (node.label) payload.label = node.label;
+        return payload;
+      }
+
+      case 'MENU_ACTION_ITEM': {
+        const style = node.style || 1;
+        const payload = { type: T.MENU_ACTION_ITEM, style, label: node.label };
+        if (node.description) payload.description = node.description;
+        const emoji = parseEmoji(node.emoji);
+        if (emoji) payload.emoji = emoji;
+        if (style === 3) {
+          if (node.url) payload.url = node.url;
+        } else if (node.custom_id) {
+          payload.custom_id = node.custom_id;
+        }
+        if (node.disabled) payload.disabled = true;
+        return payload;
+      }
+
+      case 'COLOR_PICKER': {
+        const payload = {
+          type: T.COLOR_PICKER,
+          custom_id: node.custom_id,
+          required: Boolean(node.required),
+        };
+        const def = hexToInt(node.default);
+        if (def !== null) payload.default = def;
+        return payload;
+      }
+
       default:
         return { type: 0 };
     }
@@ -3764,7 +4263,7 @@
 
       const customIds = new Map();
       for (const node of allNodes()) {
-        if (['TEXT_INPUT', 'TEXT_SELECT_MENU', 'USER_SELECT_MENU', 'ROLE_SELECT_MENU', 'MENTIONABLE_SELECT_MENU', 'CHANNEL_SELECT_MENU', 'FILE_UPLOAD', 'RADIO_GROUP', 'CHECKBOX_GROUP', 'CHECKBOX'].includes(node.type)) {
+        if (['TEXT_INPUT', 'TEXT_SELECT_MENU', 'USER_SELECT_MENU', 'ROLE_SELECT_MENU', 'MENTIONABLE_SELECT_MENU', 'CHANNEL_SELECT_MENU', 'FILE_UPLOAD', 'RADIO_GROUP', 'CHECKBOX_GROUP', 'CHECKBOX', 'COLOR_PICKER'].includes(node.type)) {
           const customId = node.custom_id || '';
           if (!customId) add('error', `${TYPE_NAMES[node.type]} is missing a custom_id.`);
           else if (customIds.has(customId)) add('error', `Duplicate custom_id "${customId}" in ${TYPE_NAMES[node.type]}.`);
@@ -3784,7 +4283,7 @@
       add('warn', 'Message has no components.');
     } else {
       const messageTopLevel = new Set([
-        'ACTION_ROW', 'SECTION', 'TEXT_DISPLAY', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE', 'CONTAINER',
+        'ACTION_ROW', 'SECTION', 'TEXT_DISPLAY', 'MEDIA_GALLERY', 'SEPARATOR', 'FILE', 'CONTAINER', 'COLLAPSIBLE',
       ]);
       for (const node of state.components) {
         if (!messageTopLevel.has(node.type)) add('error', `${TYPE_NAMES[node.type]} cannot be a top-level message component.`);
@@ -3792,6 +4291,8 @@
     }
 
     for (const node of allNodes()) {
+      const nodeEntry = findEntry(node.id);
+      const parent = nodeEntry ? nodeEntry.parentNode : null;
       switch (node.type) {
         case 'CONTAINER':
           if (node.components.length === 0) add('error', 'Container has no children.');
@@ -3805,8 +4306,9 @@
           } else {
             const selects = node.components.filter((child) => SELECT_TYPES.has(child.type)).length;
             if (selects > 1) add('error', 'Action Row can contain at most one select menu.');
-            if (node.components.some((child) => child.type !== 'BUTTON' && !SELECT_TYPES.has(child.type))) {
-              add('error', 'Message Action Row can only contain buttons and select menus.');
+            if (selects > 0 && node.components.length > 1) add('error', 'Action Row with a select menu cannot contain other components.');
+            if (node.components.some((child) => child.type !== 'BUTTON' && child.type !== 'OVERFLOW_MENU' && !SELECT_TYPES.has(child.type))) {
+              add('error', 'Message Action Row can only contain buttons, overflow menus and select menus.');
             }
           }
           break;
@@ -3879,6 +4381,67 @@
           if (!node.custom_id) add('error', 'Checkbox is missing a custom_id.');
           break;
 
+        case 'COLLAPSIBLE':
+          if (!Array.isArray(node.items) || node.items.length < 1 || node.items.length > 10) {
+            add('error', `Collapsible has ${(node.items || []).length} items; allowed range is 1–10.`);
+          }
+          if (parent && parent.type === 'COLLAPSIBLE_ITEM') {
+            add('error', 'Collapsible cannot be nested inside another Collapsible.');
+          }
+          break;
+
+        case 'COLLAPSIBLE_ITEM':
+          if (!node.label) add('error', 'Collapsible item is missing a label.');
+          if ((node.label || '').length > 100) add('error', 'Collapsible item label exceeds 100 characters.');
+          if ((node.description || '').length > 100) add('error', 'Collapsible item description exceeds 100 characters.');
+          if ((node.components || []).length < 1) add('error', 'Collapsible item must contain at least one component.');
+          if ((node.components || []).some((child) => !COLLAPSIBLE_ITEM_CHILD_TYPES.has(child.type))) {
+            add('error', 'Collapsible item contains an unsupported component type.');
+          }
+          break;
+
+        case 'OVERFLOW_MENU': {
+          if (!Array.isArray(node.groups) || node.groups.length < 1 || node.groups.length > 8) {
+            add('error', `Overflow Menu has ${(node.groups || []).length} groups; allowed range is 1–8.`);
+          }
+          const totalItems = (node.groups || []).reduce((sum, group) => sum + (group.components ? group.components.length : 0), 0);
+          if (totalItems > 8) add('error', `Overflow Menu has ${totalItems} menu action items across all groups; Discord allows at most 8.`);
+          if (!parent) add('error', 'Overflow Menu must be placed inside an Action Row or as a Section accessory.');
+          else if (parent.type !== 'ACTION_ROW' && !(parent.type === 'SECTION' && nodeEntry.accessory)) {
+            add('error', 'Overflow Menu must be placed inside an Action Row or as a Section accessory.');
+          }
+          break;
+        }
+
+        case 'OVERFLOW_MENU_GROUP':
+          if ((node.components || []).length < 1 || node.components.length > 8) {
+            add('error', `Overflow Menu group has ${(node.components || []).length} items; allowed range is 1–8.`);
+          }
+          if ((node.label || '').length > 80) add('error', 'Overflow Menu group label exceeds 80 characters.');
+          break;
+
+        case 'MENU_ACTION_ITEM': {
+          const style = node.style || 1;
+          if (![1, 2, 3].includes(style)) add('error', 'Menu Action Item style must be 1, 2 or 3.');
+          if (!node.label) add('error', 'Menu Action Item is missing a label.');
+          if ((node.label || '').length > 80) add('error', 'Menu Action Item label exceeds 80 characters.');
+          if ((node.description || '').length > 100) add('error', 'Menu Action Item description exceeds 100 characters.');
+          if (style === 3) {
+            if (!node.url) add('error', 'Link Menu Action Item is missing a URL.');
+            if ((node.url || '').length > 512) add('error', 'Link Menu Action Item URL exceeds 512 characters.');
+          } else {
+            if (!node.custom_id) add('error', 'Interactive Menu Action Item is missing a custom_id.');
+            if ((node.custom_id || '').length > 100) add('error', 'Menu Action Item custom_id exceeds 100 characters.');
+          }
+          break;
+        }
+
+        case 'COLOR_PICKER':
+          if (node.default && hexToInt(node.default) === null) {
+            add('error', 'Color Picker default must be a valid #RRGGBB value.');
+          }
+          break;
+
         case 'LABEL':
           if (!node.label) add('error', 'Label text is empty.');
           if (node.label.length > 45) add('error', 'Label text exceeds 45 characters.');
@@ -3888,7 +4451,7 @@
 
         case 'SECTION':
           if (node.components.length < 1 || node.components.length > 3) add('error', 'Section must have 1–3 Text Display children.');
-          if (node.accessory && !['THUMBNAIL', 'BUTTON'].includes(node.accessory.type)) add('error', 'Section accessory must be a Thumbnail or Button.');
+          if (node.accessory && !['THUMBNAIL', 'BUTTON', 'OVERFLOW_MENU'].includes(node.accessory.type)) add('error', 'Section accessory must be a Thumbnail, Button or Overflow Menu.');
           break;
 
         case 'MEDIA_GALLERY':
@@ -3903,6 +4466,7 @@
 
         case 'THUMBNAIL':
           if (!node.media) add('warn', 'Thumbnail has no media URL.');
+          if (![0, 1, 2, 3, 4].includes(node.size || 0)) add('error', 'Thumbnail size must be between 0 and 4.');
           break;
 
         case 'FILE':
@@ -4028,6 +4592,7 @@
         const args = [`media=${pyStr(node.media)}`];
         if (node.description) args.push(`description=${pyStr(node.description)}`);
         if (node.spoiler) args.push('spoiler=True');
+        if (node.size) args.push(`size=xq.ThumbnailSize.${THUMBNAIL_SIZE_PY[node.size] || 'LARGE_RESPONSIVE'}`);
         return `${p}xq.impl.ThumbnailComponentBuilder(${args.join(', ')})`;
       }
 
@@ -4102,6 +4667,62 @@
 
       case 'CHECKBOX':
         return `${p}xq.impl.CheckboxComponentBuilder(custom_id=${pyStr(node.custom_id)}, is_default=${node.is_default ? 'True' : 'False'})`;
+
+      case 'COLLAPSIBLE': {
+        const items = node.items.map((item) => pyNode(item, level + 8)).join(',\n');
+        return `${p}xq.impl.CollapsibleComponentBuilder(\n${p4}items=[\n${items}\n${p4}],\n${p})`;
+      }
+
+      case 'COLLAPSIBLE_ITEM': {
+        const children = node.components.map((child) => pyNode(child, level + 8)).join(',\n');
+        const lines = [`${p4}label=${pyStr(node.label)},`];
+        if (node.description) lines.push(`${p4}description=${pyStr(node.description)},`);
+        lines.push(`${p4}expanded=${node.expanded ? 'True' : 'False'},`);
+        lines.push(`${p4}components=[`, children, `${p4}],`);
+        return `${p}xq.impl.CollapsibleItemBuilder(\n${lines.join('\n')}\n${p})`;
+      }
+
+      case 'OVERFLOW_MENU': {
+        const groups = node.groups.map((group) => pyNode(group, level + 8)).join(',\n');
+        return `${p}xq.impl.OverflowMenuComponentBuilder(\n${p4}groups=[\n${groups}\n${p4}],\n${p})`;
+      }
+
+      case 'OVERFLOW_MENU_GROUP': {
+        const items = node.components.map((item) => pyNode(item, level + 8)).join(',\n');
+        const lines = [];
+        if (node.label) lines.push(`${p4}label=${pyStr(node.label)},`);
+        lines.push(`${p4}components=[`, items, `${p4}],`);
+        return `${p}xq.impl.OverflowMenuGroupBuilder(\n${lines.join('\n')}\n${p})`;
+      }
+
+      case 'MENU_ACTION_ITEM': {
+        const style = node.style || 1;
+        let args;
+        let builder;
+        if (style === 3) {
+          builder = 'LinkMenuActionItemBuilder';
+          args = [`label=${pyStr(node.label)}`, `url=${pyStr(node.url)}`];
+        } else {
+          builder = 'InteractiveMenuActionItemBuilder';
+          args = [
+            `style=xq.MenuActionItemStyle.${MENU_ITEM_STYLE_PY[style] || 'DEFAULT'}`,
+            `custom_id=${pyStr(node.custom_id)}`,
+            `label=${pyStr(node.label)}`,
+          ];
+        }
+        if (node.description) args.push(`description=${pyStr(node.description)}`);
+        const emoji = pyEmoji(node.emoji);
+        if (emoji) args.push(`emoji=${emoji}`);
+        if (node.disabled) args.push('is_disabled=True');
+        return `${p}xq.impl.${builder}(${args.join(', ')})`;
+      }
+
+      case 'COLOR_PICKER': {
+        const args = [`custom_id=${pyStr(node.custom_id)}`, `required=${node.required ? 'True' : 'False'}`];
+        const def = hexToInt(node.default);
+        if (def !== null) args.push(`default=0x${def.toString(16).padStart(6, '0')}`);
+        return `${p}xq.impl.ColorPickerComponentBuilder(${args.join(', ')})`;
+      }
 
       default:
         return `${p}# unsupported component: ${node.type}`;

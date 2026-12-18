@@ -1,7 +1,7 @@
 # Компоненты и модальные окна
 
 XuanQiao (玄桥) реализует полный набор Components V2, описанный в документации Discord:
-все 19 типов компонентов, компоненты сообщений, компоненты модальных окон и структуры
+все 23 типа компонентов, компоненты сообщений, компоненты модальных окон и структуры
 ответов на взаимодействия, которые используются, когда Discord возвращает приложению
 отправленные пользователем значения.
 
@@ -41,18 +41,63 @@ def showcase() -> list[xq.api.ComponentBuilder]:
         )
     )
 
+    overflow = xq.impl.OverflowMenuComponentBuilder(
+        groups=[
+            xq.impl.OverflowMenuGroupBuilder(
+                label="Additional actions",
+                components=[
+                    xq.impl.InteractiveMenuActionItemBuilder(
+                        style=xq.MenuActionItemStyle.DEFAULT,
+                        custom_id="action:kick",
+                        label="Kick",
+                        description="Remove from the server",
+                    ),
+                    xq.impl.InteractiveMenuActionItemBuilder(
+                        style=xq.MenuActionItemStyle.DANGER,
+                        custom_id="action:ban",
+                        label="Ban",
+                        description="Irreversible action",
+                    ),
+                ],
+            ),
+            xq.impl.OverflowMenuGroupBuilder(
+                components=[
+                    xq.impl.LinkMenuActionItemBuilder(
+                        label="Docs",
+                        url="https://discord.com/developers/docs",
+                    ),
+                ],
+            ),
+        ]
+    )
+
     buttons = (
         xq.impl.MessageActionRowBuilder()
         .add_interactive_button(xq.ButtonStyle.PRIMARY, "primary", label="Primary", emoji="🚀")
         .add_interactive_button(xq.ButtonStyle.SECONDARY, "secondary", label="Secondary")
         .add_interactive_button(xq.ButtonStyle.SUCCESS, "success", label="Success", emoji="✅")
         .add_interactive_button(xq.ButtonStyle.DANGER, "danger", label="Danger")
-        .add_link_button("https://discord.com/developers/docs", label="Docs")
+        .add_component(overflow)
     )
 
     select = (
         xq.impl.MessageActionRowBuilder()
         .add_channel_menu("channel", placeholder="Pick a channel", channel_types=[xq.ChannelType.GUILD_TEXT])
+    )
+
+    collapsible = xq.impl.CollapsibleComponentBuilder(
+        items=[
+            xq.impl.CollapsibleItemBuilder(
+                label="Release notes",
+                description="Expand to read what changed",
+                expanded=True,
+                components=[
+                    xq.impl.TextDisplayComponentBuilder(
+                        content="Added **Overflow Menus** and **Collapsibles**."
+                    ),
+                ],
+            ),
+        ]
     )
 
     container = xq.impl.ContainerComponentBuilder(
@@ -63,6 +108,7 @@ def showcase() -> list[xq.api.ComponentBuilder]:
             section,
             buttons,
             select,
+            collapsible,
             xq.impl.MediaGalleryComponentBuilder(items=[image]),
             xq.impl.SeparatorComponentBuilder(divider=False, spacing=xq.SpacingType.LARGE),
             xq.impl.TextDisplayComponentBuilder(content="||Spoiler text|| and `inline code`."),
@@ -83,7 +129,6 @@ import xuanqiao as xq
 
 def feedback_modal() -> list[xq.api.ComponentBuilder]:
     return [
-        xq.impl.TextDisplayComponentBuilder(content="Tell us what you think."),
         xq.impl.LabelComponentBuilder(
             label="Your name",
             description="1 to 80 characters.",
@@ -111,6 +156,15 @@ def feedback_modal() -> list[xq.api.ComponentBuilder]:
                 .add_option("Monday", "mon")
                 .add_option("Tuesday", "tue")
                 .add_option("Wednesday", "wed", is_default=True)
+            ),
+        ),
+        xq.impl.LabelComponentBuilder(
+            label="Accent color",
+            description="Pick a color for your profile card.",
+            component=xq.impl.ColorPickerComponentBuilder(
+                custom_id="accent_color",
+                required=True,
+                default=0x5865F2,
             ),
         ),
         xq.impl.LabelComponentBuilder(
@@ -153,6 +207,10 @@ Discord допускает не более **5 компонентов верхн
 | 21 Группа радиокнопок | `xq.impl.RadioGroupComponentBuilder` | Модальное окно |
 | 22 Группа флажков | `xq.impl.CheckboxGroupComponentBuilder` | Модальное окно |
 | 23 Флажок | `xq.impl.CheckboxComponentBuilder` | Модальное окно |
+| 24 Сворачиваемая группа | `xq.impl.CollapsibleComponentBuilder`, `xq.impl.CollapsibleItemBuilder` | Сообщение (верхний уровень или контейнер) |
+| 25 Меню «ещё» | `xq.impl.OverflowMenuComponentBuilder`, `xq.impl.OverflowMenuGroupBuilder` | Сообщение (строка действий или аксессуар секции) |
+| 26 Пункт меню | `xq.impl.InteractiveMenuActionItemBuilder`, `xq.impl.LinkMenuActionItemBuilder` | Группа меню «ещё» |
+| 28 Выбор цвета | `xq.impl.ColorPickerComponentBuilder` | Модальное окно (внутри метки) |
 
 ### Кнопки
 
@@ -202,6 +260,7 @@ container = xq.impl.ContainerComponentBuilder(
                 media="https://cdn.discordapp.com/embed/avatars/0.png",
                 description="Thumbnail",
                 spoiler=True,
+                size=xq.ThumbnailSize.LARGE,
             ),
         ),
         xq.impl.MediaGalleryComponentBuilder(
@@ -214,6 +273,97 @@ container = xq.impl.ContainerComponentBuilder(
     ],
 )
 ```
+
+### Меню «ещё» (Overflow Menu)
+
+Меню «ещё» — это кнопка «⋯», открывающая до 8 сгруппированных пунктов действий
+(1–8 групп). Его можно разместить в строке действий вместе с кнопками (до пяти
+элементов суммарно) или как аксессуар секции; требуется `IS_COMPONENTS_V2`.
+Нажатие на обычный пункт отправляет взаимодействие компонента с
+`component_type=MENU_ACTION_ITEM`; пункты-ссылки открывают URL и не отправляют
+взаимодействие.
+
+```python
+menu = xq.impl.OverflowMenuComponentBuilder(
+    groups=[
+        xq.impl.OverflowMenuGroupBuilder(
+            label="Moderation",
+            components=[
+                xq.impl.InteractiveMenuActionItemBuilder(
+                    style=xq.MenuActionItemStyle.DEFAULT,
+                    custom_id="warn",
+                    label="Warn",
+                    description="Send a warning",
+                ),
+                xq.impl.InteractiveMenuActionItemBuilder(
+                    style=xq.MenuActionItemStyle.DANGER,
+                    custom_id="ban",
+                    label="Ban",
+                ),
+            ],
+        ),
+        xq.impl.OverflowMenuGroupBuilder(
+            components=[
+                xq.impl.LinkMenuActionItemBuilder(label="Docs", url="https://discord.com/developers/docs"),
+            ],
+        ),
+    ]
+)
+
+row = xq.impl.MessageActionRowBuilder().add_component(menu)
+```
+
+Также можно собирать меню пошагово через
+`OverflowMenuComponentBuilder.add_group(...)` и
+`OverflowMenuGroupBuilder.add_interactive_item(...)` /
+`add_link_item(...)`.
+
+### Сворачиваемые группы (Collapsible)
+
+Collapsible группирует компоненты в 1–10 элементов, которые пользователи могут
+раскрывать и сворачивать на клиенте. Раскрытие не отправляет взаимодействие
+приложению. Его можно разместить на верхнем уровне или внутри контейнера, но не
+внутри другого Collapsible; требуется `IS_COMPONENTS_V2`. Collapsible и
+компоненты внутри его элементов учитываются в лимите 40 компонентов сообщения, а
+сами элементы — нет.
+
+```python
+collapsible = xq.impl.CollapsibleComponentBuilder(
+    items=[
+        xq.impl.CollapsibleItemBuilder(
+            label="Release notes",
+            description="Expand to read what changed",
+            expanded=True,
+            components=[
+                xq.impl.TextDisplayComponentBuilder(content="Added **Collapsibles**."),
+            ],
+        ),
+    ]
+)
+```
+
+### Выбор цвета (Color Picker)
+
+Color Picker — это поле модального окна, которое должно находиться внутри метки
+(Label). Discord возвращает выбранный цвет целым числом RGB от `0x000000` до
+`0xFFFFFF`; прозрачность не поддерживается.
+
+```python
+label = xq.impl.LabelComponentBuilder(
+    label="Accent color",
+    component=xq.impl.ColorPickerComponentBuilder(
+        custom_id="accent_color",
+        required=False,
+        default=0x5865F2,
+    ),
+)
+```
+
+### Размеры миниатюр
+
+Миниатюры принимают `size=xq.ThumbnailSize.<VALUE>` (или целое число `0`–`4`):
+`LARGE_RESPONSIVE` (по умолчанию), `LARGE`, `MEDIUM_RESPONSIVE`, `MEDIUM` и
+`SMALL`.
 
 ## Полученные компоненты
 
@@ -239,7 +389,14 @@ for top_level in interaction.components:
             print(component.custom_id, component.values)
         elif isinstance(component, xq.CheckboxComponent):
             print(component.custom_id, component.value)
+        elif isinstance(component, xq.ColorPickerComponent):
+            print(component.custom_id, component.value)  # RGB integer or None
 ```
+
+Сообщения также могут содержать `CollapsibleComponent` (с `CollapsibleItem`) и
+`OverflowMenuComponent` (с `OverflowMenuGroup` и `MenuActionItemComponent`);
+`ThumbnailComponent.size` заполняется из payload (по умолчанию
+`ThumbnailSize.LARGE_RESPONSIVE`).
 
 Компонент `TextDisplayComponent` верхнего уровня, полученный из модального окна, имеет
 `content=None`: Discord возвращает только его `type` и `id`.
@@ -252,7 +409,7 @@ for top_level in interaction.components:
 | Элемент | Лимит |
 |---|---|
 | Компоненты в сообщении | 40 |
-| Кнопки и меню выбора в строке действий | 5, не более одного меню выбора в строке |
+| Кнопки/меню «ещё»/меню выбора в строке действий | До 5 кнопок и/или меню «ещё» либо одно меню выбора отдельно |
 | Компоненты верхнего уровня в модальном окне | 5 |
 | Текст метки | 45 символов |
 | Описание метки | 100 символов |
@@ -264,6 +421,11 @@ for top_level in interaction.components:
 | Опции группы флажков | 1–10 |
 | Элементы галереи медиа | 1–10 |
 | `default_values` меню выбора | не более 25 |
+| Группы меню «ещё» | 1–8; заголовок группы 1–80 символов |
+| Пункты меню «ещё» | не более 8 во всех группах (1–8 на группу); label 1–80, описание 1–100, `custom_id` 1–100, URL до 512 символов |
+| Collapsible / его элементы | 1–10 элементов; label и описание элемента 1–100 символов |
+| Выбор цвета | целое RGB `0x000000`–`0xFFFFFF`, без прозрачности |
+| Размер миниатюры | `0`–`4` (`ThumbnailSize`) |
 
 Билдеры не вызывают исключений при нарушении каждого лимита Discord; проверяйте
 пользовательский контент перед отправкой. Встроенный

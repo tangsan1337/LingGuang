@@ -1,7 +1,7 @@
 # Components and modals
 
 XuanQiao implements the complete Components V2 surface documented by Discord:
-all 19 component types, message components, modal components and the
+all 23 component types, message components, modal components and the
 interaction-response structures used when Discord sends submitted values back to
 your app.
 
@@ -41,18 +41,63 @@ def showcase() -> list[xq.api.ComponentBuilder]:
         )
     )
 
+    overflow = xq.impl.OverflowMenuComponentBuilder(
+        groups=[
+            xq.impl.OverflowMenuGroupBuilder(
+                label="Additional actions",
+                components=[
+                    xq.impl.InteractiveMenuActionItemBuilder(
+                        style=xq.MenuActionItemStyle.DEFAULT,
+                        custom_id="action:kick",
+                        label="Kick",
+                        description="Remove from the server",
+                    ),
+                    xq.impl.InteractiveMenuActionItemBuilder(
+                        style=xq.MenuActionItemStyle.DANGER,
+                        custom_id="action:ban",
+                        label="Ban",
+                        description="Irreversible action",
+                    ),
+                ],
+            ),
+            xq.impl.OverflowMenuGroupBuilder(
+                components=[
+                    xq.impl.LinkMenuActionItemBuilder(
+                        label="Docs",
+                        url="https://discord.com/developers/docs",
+                    ),
+                ],
+            ),
+        ]
+    )
+
     buttons = (
         xq.impl.MessageActionRowBuilder()
         .add_interactive_button(xq.ButtonStyle.PRIMARY, "primary", label="Primary", emoji="🚀")
         .add_interactive_button(xq.ButtonStyle.SECONDARY, "secondary", label="Secondary")
         .add_interactive_button(xq.ButtonStyle.SUCCESS, "success", label="Success", emoji="✅")
         .add_interactive_button(xq.ButtonStyle.DANGER, "danger", label="Danger")
-        .add_link_button("https://discord.com/developers/docs", label="Docs")
+        .add_component(overflow)
     )
 
     select = (
         xq.impl.MessageActionRowBuilder()
         .add_channel_menu("channel", placeholder="Pick a channel", channel_types=[xq.ChannelType.GUILD_TEXT])
+    )
+
+    collapsible = xq.impl.CollapsibleComponentBuilder(
+        items=[
+            xq.impl.CollapsibleItemBuilder(
+                label="Release notes",
+                description="Expand to read what changed",
+                expanded=True,
+                components=[
+                    xq.impl.TextDisplayComponentBuilder(
+                        content="Added **Overflow Menus** and **Collapsibles**."
+                    ),
+                ],
+            ),
+        ]
     )
 
     container = xq.impl.ContainerComponentBuilder(
@@ -63,6 +108,7 @@ def showcase() -> list[xq.api.ComponentBuilder]:
             section,
             buttons,
             select,
+            collapsible,
             xq.impl.MediaGalleryComponentBuilder(items=[image]),
             xq.impl.SeparatorComponentBuilder(divider=False, spacing=xq.SpacingType.LARGE),
             xq.impl.TextDisplayComponentBuilder(content="||Spoiler text|| and `inline code`."),
@@ -83,7 +129,6 @@ import xuanqiao as xq
 
 def feedback_modal() -> list[xq.api.ComponentBuilder]:
     return [
-        xq.impl.TextDisplayComponentBuilder(content="Tell us what you think."),
         xq.impl.LabelComponentBuilder(
             label="Your name",
             description="1 to 80 characters.",
@@ -111,6 +156,15 @@ def feedback_modal() -> list[xq.api.ComponentBuilder]:
                 .add_option("Monday", "mon")
                 .add_option("Tuesday", "tue")
                 .add_option("Wednesday", "wed", is_default=True)
+            ),
+        ),
+        xq.impl.LabelComponentBuilder(
+            label="Accent color",
+            description="Pick a color for your profile card.",
+            component=xq.impl.ColorPickerComponentBuilder(
+                custom_id="accent_color",
+                required=True,
+                default=0x5865F2,
             ),
         ),
         xq.impl.LabelComponentBuilder(
@@ -152,6 +206,10 @@ across several modals; each modal needs its own `custom_id`.
 | 21 Radio Group | `xq.impl.RadioGroupComponentBuilder` | Modal |
 | 22 Checkbox Group | `xq.impl.CheckboxGroupComponentBuilder` | Modal |
 | 23 Checkbox | `xq.impl.CheckboxComponentBuilder` | Modal |
+| 24 Collapsible | `xq.impl.CollapsibleComponentBuilder`, `xq.impl.CollapsibleItemBuilder` | Message (top level or Container) |
+| 25 Overflow Menu | `xq.impl.OverflowMenuComponentBuilder`, `xq.impl.OverflowMenuGroupBuilder` | Message (Action Row or Section accessory) |
+| 26 Menu Action Item | `xq.impl.InteractiveMenuActionItemBuilder`, `xq.impl.LinkMenuActionItemBuilder` | Overflow Menu group |
+| 28 Color Picker | `xq.impl.ColorPickerComponentBuilder` | Modal (inside Label) |
 
 ### Buttons
 
@@ -201,6 +259,7 @@ container = xq.impl.ContainerComponentBuilder(
                 media="https://cdn.discordapp.com/embed/avatars/0.png",
                 description="Thumbnail",
                 spoiler=True,
+                size=xq.ThumbnailSize.LARGE,
             ),
         ),
         xq.impl.MediaGalleryComponentBuilder(
@@ -213,6 +272,95 @@ container = xq.impl.ContainerComponentBuilder(
     ],
 )
 ```
+
+### Overflow menus
+
+An Overflow Menu is a "⋯" button that opens up to 8 grouped Menu Action Items
+(1–8 groups). It can be placed in an Action Row alongside buttons (up to five
+combined) or as a Section accessory, and requires `IS_COMPONENTS_V2`. Clicking a
+non-link item sends a component interaction with
+`component_type=MENU_ACTION_ITEM`; link items open a URL and send no interaction.
+
+```python
+menu = xq.impl.OverflowMenuComponentBuilder(
+    groups=[
+        xq.impl.OverflowMenuGroupBuilder(
+            label="Moderation",
+            components=[
+                xq.impl.InteractiveMenuActionItemBuilder(
+                    style=xq.MenuActionItemStyle.DEFAULT,
+                    custom_id="warn",
+                    label="Warn",
+                    description="Send a warning",
+                ),
+                xq.impl.InteractiveMenuActionItemBuilder(
+                    style=xq.MenuActionItemStyle.DANGER,
+                    custom_id="ban",
+                    label="Ban",
+                ),
+            ],
+        ),
+        xq.impl.OverflowMenuGroupBuilder(
+            components=[
+                xq.impl.LinkMenuActionItemBuilder(label="Docs", url="https://discord.com/developers/docs"),
+            ],
+        ),
+    ]
+)
+
+row = xq.impl.MessageActionRowBuilder().add_component(menu)
+```
+
+You can also build one incrementally with
+`OverflowMenuComponentBuilder.add_group(...)` and
+`OverflowMenuGroupBuilder.add_interactive_item(...)` /
+`add_link_item(...)`.
+
+### Collapsibles
+
+A Collapsible groups components into 1–10 items that users can expand and
+collapse on their client. Expanding sends no interaction to your app. It can be
+placed at the top level or inside a Container, but never inside another
+Collapsible, and requires `IS_COMPONENTS_V2`. The Collapsible and the components
+inside its items count toward the 40-component message limit; the items
+themselves do not.
+
+```python
+collapsible = xq.impl.CollapsibleComponentBuilder(
+    items=[
+        xq.impl.CollapsibleItemBuilder(
+            label="Release notes",
+            description="Expand to read what changed",
+            expanded=True,
+            components=[
+                xq.impl.TextDisplayComponentBuilder(content="Added **Collapsibles**."),
+            ],
+        ),
+    ]
+)
+```
+
+### Color pickers
+
+A Color Picker is a modal input that must be wrapped in a Label. Discord returns
+the selected color as an RGB integer from `0x000000` to `0xFFFFFF`; transparency
+is not supported.
+
+```python
+label = xq.impl.LabelComponentBuilder(
+    label="Accent color",
+    component=xq.impl.ColorPickerComponentBuilder(
+        custom_id="accent_color",
+        required=False,
+        default=0x5865F2,
+    ),
+)
+```
+
+### Thumbnail sizes
+
+Thumbnails accept `size=xq.ThumbnailSize.<VALUE>` (or the integer `0`–`4`):
+`LARGE_RESPONSIVE` (default), `LARGE`, `MEDIUM_RESPONSIVE`, `MEDIUM` and `SMALL`.
 
 ## Received components
 
@@ -238,7 +386,14 @@ for top_level in interaction.components:
             print(component.custom_id, component.values)
         elif isinstance(component, xq.CheckboxComponent):
             print(component.custom_id, component.value)
+        elif isinstance(component, xq.ColorPickerComponent):
+            print(component.custom_id, component.value)  # RGB integer or None
 ```
+
+Messages may also contain `CollapsibleComponent` (with `CollapsibleItem`) and
+`OverflowMenuComponent` (with `OverflowMenuGroup` and
+`MenuActionItemComponent`); `ThumbnailComponent.size` is populated from the
+payload (defaulting to `ThumbnailSize.LARGE_RESPONSIVE`).
 
 A top-level `TextDisplayComponent` received from a modal has `content=None`:
 Discord only returns its `type` and `id`.
@@ -251,7 +406,7 @@ File upload values are attachment IDs; the matching attachments are in
 | Item | Limit |
 |---|---|
 | Components in a message | 40 |
-| Buttons/selects in an action row | 5, at most one select per row |
+| Buttons/overflow menus/selects in an action row | Up to 5 buttons and/or overflow menus, or one select menu alone |
 | Top-level components in a modal | 5 |
 | Label text | 45 characters |
 | Label description | 100 characters |
@@ -263,6 +418,11 @@ File upload values are attachment IDs; the matching attachments are in
 | Checkbox group options | 1–10 |
 | Media gallery items | 1–10 |
 | Select `default_values` | max 25 |
+| Overflow menu groups | 1–8; group label 1–80 characters |
+| Overflow menu action items | max 8 across all groups (1–8 per group); label 1–80, description 1–100, `custom_id` 1–100, URL max 512 characters |
+| Collapsible / collapsible items | 1–10 items; item label and description 1–100 characters |
+| Color picker | RGB integer `0x000000`–`0xFFFFFF`, no transparency |
+| Thumbnail size | `0`–`4` (`ThumbnailSize`) |
 
 Builders do not raise on every Discord-side limit; validate user-provided
 content before sending. The bundled [Components Builder](components_builder.html)

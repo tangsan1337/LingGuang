@@ -61,8 +61,9 @@ await ctx.respond(components=[container], flags=xq.MessageFlag.IS_COMPONENTS_V2)
 ```
 
 `xuanqiao.components` содержит принимаемые модели и перечисление `ComponentType`;
-`xuanqiao.impl` содержит билдеры для всех 19 типов Components V2, включая
-`Label`, `File Upload`, `Radio Group`, `Checkbox Group` и `Checkbox`.
+`xuanqiao.impl` содержит билдеры для всех 23 типов компонентов, включая
+`Label`, `File Upload`, `Radio Group`, `Checkbox Group`, `Checkbox`,
+`Collapsible`, `Overflow Menu`, `Menu Action Item` и `Color Picker`.
 Полное руководство по билдерам см. в разделе
 [Компоненты и модальные окна](../components/index.md), а автономный визуальный
 конструктор — в файле [`docs/components/components_builder.html`](https://tangsan1337.github.io/XuanQiao/components/components_builder.html).

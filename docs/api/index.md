@@ -60,8 +60,9 @@ await ctx.respond(components=[container], flags=xq.MessageFlag.IS_COMPONENTS_V2)
 ```
 
 `xuanqiao.components` contains the received models and `ComponentType` enum;
-`xuanqiao.impl` contains the builders for all 19 Components V2 types, including
-`Label`, `File Upload`, `Radio Group`, `Checkbox Group` and `Checkbox`.
+`xuanqiao.impl` contains the builders for all 23 component types, including
+`Label`, `File Upload`, `Radio Group`, `Checkbox Group`, `Checkbox`,
+`Collapsible`, `Overflow Menu`, `Menu Action Item` and `Color Picker`.
 See [Components and modals](../components/index.md) for the full builder guide
 and [`docs/components/components_builder.html`](../components/components_builder.html) for a
 standalone visual builder.

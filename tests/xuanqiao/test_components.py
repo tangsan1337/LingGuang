@@ -50,3 +50,66 @@ class TestActionRowComponent:
         row = components.ActionRowComponent(type=1, id=5855932, components=[object(), object()])
 
         assert len(row) == 2
+
+
+class TestNewComponentModels:
+    def test_component_type_values(self):
+        assert components.ComponentType.COLLAPSIBLE == 24
+        assert components.ComponentType.OVERFLOW_MENU == 25
+        assert components.ComponentType.MENU_ACTION_ITEM == 26
+        assert components.ComponentType.COLOR_PICKER == 28
+        assert {
+            components.ComponentType.COLLAPSIBLE,
+            components.ComponentType.OVERFLOW_MENU,
+            components.ComponentType.MENU_ACTION_ITEM,
+        } <= components.COMPONENT_V2_TYPES
+        assert components.ComponentType.COLOR_PICKER not in components.COMPONENT_V2_TYPES
+
+    def test_menu_action_item_style_values(self):
+        assert components.MenuActionItemStyle.DEFAULT == 1
+        assert components.MenuActionItemStyle.DANGER == 2
+        assert components.MenuActionItemStyle.LINK == 3
+
+    def test_thumbnail_size_values(self):
+        assert components.ThumbnailSize.LARGE_RESPONSIVE == 0
+        assert components.ThumbnailSize.LARGE == 1
+        assert components.ThumbnailSize.MEDIUM_RESPONSIVE == 2
+        assert components.ThumbnailSize.MEDIUM == 3
+        assert components.ThumbnailSize.SMALL == 4
+
+    def test_collapsible_component(self):
+        item = components.CollapsibleItem(
+            label="Details",
+            description="More info",
+            is_expanded=True,
+            components=[components.TextDisplayComponent(type=10, id=1, content="Hello")],
+        )
+        collapsible = components.CollapsibleComponent(type=24, id=2, items=[item])
+
+        assert collapsible.items == [item]
+        assert item.is_expanded is True
+
+    def test_overflow_menu_component(self):
+        item = components.MenuActionItemComponent(
+            type=26,
+            id=3,
+            style=components.MenuActionItemStyle.DANGER,
+            label="Ban",
+            description=None,
+            custom_id="ban",
+            url=None,
+            emoji=None,
+            is_disabled=False,
+        )
+        group = components.OverflowMenuGroup(label="Moderation", components=[item])
+        menu = components.OverflowMenuComponent(type=25, id=4, groups=[group])
+
+        assert menu.groups == [group]
+        assert group.components == [item]
+
+    def test_color_picker_component(self):
+        picker = components.ColorPickerComponent(type=28, id=5, custom_id="accent", value=0x5865F2)
+        assert picker.value == 0x5865F2
+
+        empty = components.ColorPickerComponent(type=28, id=5, custom_id="accent", value=None)
+        assert empty.value is None

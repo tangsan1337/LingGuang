@@ -40,6 +40,9 @@ __all__: typing.Sequence[str] = (
     "CheckboxComponentBuilder",
     "CheckboxGroupComponentBuilder",
     "CheckboxGroupOptionBuilder",
+    "CollapsibleComponentBuilder",
+    "CollapsibleItemBuilder",
+    "ColorPickerComponentBuilder",
     "CommandBuilder",
     "ComponentBuilder",
     "ContainerComponentBuilder",
@@ -52,12 +55,17 @@ __all__: typing.Sequence[str] = (
     "InteractionModalBuilder",
     "InteractionResponseBuilder",
     "InteractiveButtonBuilder",
+    "InteractiveMenuActionItemBuilder",
     "LabelComponentBuilder",
     "LinkButtonBuilder",
+    "LinkMenuActionItemBuilder",
     "MediaGalleryComponentBuilder",
     "MediaGalleryItemBuilder",
+    "MenuActionItemBuilder",
     "MessageActionRowBuilder",
     "ModalActionRowBuilder",
+    "OverflowMenuComponentBuilder",
+    "OverflowMenuGroupBuilder",
     "PollAnswerBuilder",
     "PollBuilder",
     "RadioGroupComponentBuilder",
@@ -1608,6 +1616,208 @@ class InteractiveButtonBuilder(ButtonBuilder, abc.ABC):
         """
 
 
+class MenuActionItemBuilder(ComponentBuilder, abc.ABC):
+    """Builder interface for menu action items."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.MENU_ACTION_ITEM]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def label(self) -> str:
+        """Text that appears on the item; 1-80 characters."""
+
+    @property
+    @abc.abstractmethod
+    def description(self) -> undefined.UndefinedOr[str]:
+        """Text that appears below the label; 1-100 characters."""
+
+    @property
+    @abc.abstractmethod
+    def emoji(self) -> snowflakes.Snowflakeish | emojis.Emoji | str | undefined.UndefinedType:
+        """Emoji which should appear on this item."""
+
+    @property
+    @abc.abstractmethod
+    def is_disabled(self) -> bool:
+        """Whether the item should be marked as disabled."""
+
+    @abc.abstractmethod
+    def set_label(self, label: str, /) -> Self:
+        """Set the text label which should be displayed on this item."""
+
+    @abc.abstractmethod
+    def set_description(self, description: undefined.UndefinedOr[str], /) -> Self:
+        """Set the description which should be displayed below the label."""
+
+    @abc.abstractmethod
+    def set_emoji(self, emoji: snowflakes.Snowflakeish | emojis.Emoji | str | undefined.UndefinedType, /) -> Self:
+        """Set the emoji to display on this item."""
+
+    @abc.abstractmethod
+    def set_is_disabled(self, state: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether this item should be disabled."""
+
+
+class InteractiveMenuActionItemBuilder(MenuActionItemBuilder, abc.ABC):
+    """Builder interface for interactive menu action items."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    def style(self) -> components_.MenuActionItemStyle | int:
+        """The menu action item's style."""
+
+    @property
+    @abc.abstractmethod
+    def custom_id(self) -> str:
+        """Developer set custom ID used for identifying interactions with this item."""
+
+    @abc.abstractmethod
+    def set_style(self, style: components_.MenuActionItemStyle | int, /) -> Self:
+        """Set the style of this menu action item."""
+
+    @abc.abstractmethod
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        """Set the custom ID used for identifying this item."""
+
+
+class LinkMenuActionItemBuilder(MenuActionItemBuilder, abc.ABC):
+    """Builder interface for link menu action items."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    def url(self) -> str:
+        """URL this item should link to when pressed."""
+
+    @abc.abstractmethod
+    def set_url(self, url: str, /) -> Self:
+        """Set the URL this item should link to."""
+
+
+class OverflowMenuGroupBuilder(abc.ABC):
+    """Builder class for overflow menu groups."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    def label(self) -> undefined.UndefinedOr[str]:
+        """Header text displayed above the group; 1-80 characters."""
+
+    @property
+    @abc.abstractmethod
+    def components(self) -> typing.Sequence[MenuActionItemBuilder]:
+        """The menu action items attached to this group."""
+
+    @abc.abstractmethod
+    def set_label(self, label: undefined.UndefinedOr[str], /) -> Self:
+        """Set the header text displayed above the group."""
+
+    @abc.abstractmethod
+    def add_component(self, component: MenuActionItemBuilder, /) -> Self:
+        """Add a menu action item to this group.
+
+        Parameters
+        ----------
+        component
+            The menu action item builder to add to the group.
+
+        Returns
+        -------
+        OverflowMenuGroupBuilder
+            The builder object to enable chained calls.
+        """
+
+    @abc.abstractmethod
+    def add_interactive_item(
+        self,
+        style: components_.MenuActionItemStyle | int,
+        custom_id: str,
+        label: str,
+        /,
+        *,
+        description: undefined.UndefinedOr[str] = undefined.UNDEFINED,
+        emoji: snowflakes.Snowflakeish | emojis.Emoji | str | undefined.UndefinedType = undefined.UNDEFINED,
+        is_disabled: bool = False,
+        id: undefined.UndefinedOr[int] = undefined.UNDEFINED,
+    ) -> Self:
+        """Add an interactive menu action item to this group."""
+
+    @abc.abstractmethod
+    def add_link_item(
+        self,
+        label: str,
+        url: str,
+        /,
+        *,
+        description: undefined.UndefinedOr[str] = undefined.UNDEFINED,
+        emoji: snowflakes.Snowflakeish | emojis.Emoji | str | undefined.UndefinedType = undefined.UNDEFINED,
+        is_disabled: bool = False,
+        id: undefined.UndefinedOr[int] = undefined.UNDEFINED,
+    ) -> Self:
+        """Add a link menu action item to this group."""
+
+    @abc.abstractmethod
+    def build(self) -> typing.MutableMapping[str, typing.Any]:
+        """Build a JSON object from this builder."""
+
+
+class OverflowMenuComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for overflow menu components."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.OVERFLOW_MENU]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def groups(self) -> typing.Sequence[OverflowMenuGroupBuilder]:
+        """The groups attached to the overflow menu."""
+
+    @abc.abstractmethod
+    def add_component(self, group: OverflowMenuGroupBuilder, /) -> Self:
+        """Add a group to this overflow menu builder.
+
+        Parameters
+        ----------
+        group
+            The overflow menu group builder to add.
+
+        Returns
+        -------
+        OverflowMenuComponentBuilder
+            The builder object to enable chained calls.
+        """
+
+    @abc.abstractmethod
+    def add_group(self, label: undefined.UndefinedOr[str] = undefined.UNDEFINED) -> OverflowMenuGroupBuilder:
+        """Add a new group to this overflow menu builder and return it.
+
+        Parameters
+        ----------
+        label
+            Optional header text displayed above the group.
+
+        Returns
+        -------
+        OverflowMenuGroupBuilder
+            The newly created group builder.
+        """
+
+
 class SelectOptionBuilder(abc.ABC):
     """Builder class for select menu options."""
 
@@ -2615,6 +2825,15 @@ class ThumbnailComponentBuilder(ComponentBuilder, abc.ABC):
     def is_spoiler(self) -> bool:
         """Whether the media is marked as a spoiler."""
 
+    @property
+    @abc.abstractmethod
+    def size(self) -> undefined.UndefinedOr[components_.ThumbnailSize | int]:
+        """The size the thumbnail should be displayed at."""
+
+    @abc.abstractmethod
+    def set_size(self, size: undefined.UndefinedOr[components_.ThumbnailSize | int], /) -> Self:
+        """Set the size the thumbnail should be displayed at."""
+
 
 class MediaGalleryComponentBuilder(ComponentBuilder, abc.ABC):
     """Builder class for media gallery components."""
@@ -2921,6 +3140,150 @@ class ContainerComponentBuilder(ComponentBuilder, abc.ABC):
         """
 
 
+class CollapsibleItemBuilder(abc.ABC):
+    """Builder class for collapsible items."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    def label(self) -> str:
+        """Text displayed for the item; 1-100 characters."""
+
+    @property
+    @abc.abstractmethod
+    def description(self) -> undefined.UndefinedOr[str]:
+        """Text displayed below the label; 1-100 characters."""
+
+    @property
+    @abc.abstractmethod
+    def is_expanded(self) -> bool:
+        """Whether the item is expanded when the message is first displayed."""
+
+    @property
+    @abc.abstractmethod
+    def components(self) -> typing.Sequence[CollapsibleItemBuilderComponentsT]:
+        """The components shown when the item is expanded."""
+
+    @abc.abstractmethod
+    def set_label(self, label: str, /) -> Self:
+        """Set the text displayed for the item."""
+
+    @abc.abstractmethod
+    def set_description(self, description: undefined.UndefinedOr[str], /) -> Self:
+        """Set the text displayed below the label."""
+
+    @abc.abstractmethod
+    def set_expanded(self, expanded: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether the item is initially expanded."""
+
+    @abc.abstractmethod
+    def add_component(self, component: CollapsibleItemBuilderComponentsT, /) -> Self:
+        """Add a component to this collapsible item builder.
+
+        Parameters
+        ----------
+        component
+            The component builder to add to the item.
+
+        Returns
+        -------
+        CollapsibleItemBuilder
+            The builder object to enable chained calls.
+        """
+
+    @abc.abstractmethod
+    def add_action_row(
+        self,
+        components: typing.Sequence[MessageActionRowBuilderComponentsT],
+        *,
+        id: undefined.UndefinedOr[int] = undefined.UNDEFINED,
+    ) -> Self:
+        """Add an action row component to this collapsible item builder."""
+
+    @abc.abstractmethod
+    def add_text_display(self, content: str, *, id: undefined.UndefinedOr[int] = undefined.UNDEFINED) -> Self:
+        """Add a text display component to this collapsible item builder."""
+
+    @abc.abstractmethod
+    def add_media_gallery(
+        self, items: typing.Sequence[MediaGalleryItemBuilder], *, id: undefined.UndefinedOr[int] = undefined.UNDEFINED
+    ) -> Self:
+        """Add a media gallery component to this collapsible item builder."""
+
+    @abc.abstractmethod
+    def add_separator(
+        self,
+        *,
+        spacing: components_.SpacingType = components_.SpacingType.SMALL,
+        divider: bool = False,
+        id: undefined.UndefinedOr[int] = undefined.UNDEFINED,
+    ) -> Self:
+        """Add a separator component to this collapsible item builder."""
+
+    @abc.abstractmethod
+    def add_file(
+        self, file: files.Resourceish, *, spoiler: bool = False, id: undefined.UndefinedOr[int] = undefined.UNDEFINED
+    ) -> Self:
+        """Add a file component to this collapsible item builder."""
+
+    @abc.abstractmethod
+    def build(
+        self,
+    ) -> tuple[typing.MutableMapping[str, typing.Any], typing.Sequence[files.Resource[files.AsyncReader]]]:
+        """Build a JSON object from this builder and collect all added attachments."""
+
+
+class CollapsibleComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for collapsible components."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.COLLAPSIBLE]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def items(self) -> typing.Sequence[CollapsibleItemBuilder]:
+        """The items in the collapsible."""
+
+    @abc.abstractmethod
+    def add_item(self, item: CollapsibleItemBuilder, /) -> Self:
+        """Add an item to this collapsible builder."""
+
+    @abc.abstractmethod
+    def add_collapsible_item(
+        self,
+        label: str,
+        components: typing.Sequence[CollapsibleItemBuilderComponentsT] = (),
+        /,
+        *,
+        description: undefined.UndefinedOr[str] = undefined.UNDEFINED,
+        expanded: bool = False,
+    ) -> Self:
+        """Add a collapsible item to this collapsible builder.
+
+        Parameters
+        ----------
+        label
+            Text displayed for the item; 1-100 characters.
+        components
+            The component builders shown when the item is expanded.
+        description
+            Optional text displayed below the label.
+        expanded
+            Whether the item is expanded when the message is first displayed.
+
+        Returns
+        -------
+        CollapsibleComponentBuilder
+            The builder object to enable chained calls.
+        """
+
+
 class LabelComponentBuilder(ComponentBuilder, abc.ABC):
     """Builder class for label components used in modals."""
 
@@ -3222,6 +3585,45 @@ class CheckboxComponentBuilder(ComponentBuilder, abc.ABC):
         """Set whether this checkbox is selected by default."""
 
 
+class ColorPickerComponentBuilder(ComponentBuilder, abc.ABC):
+    """Builder class for color picker components used in modals."""
+
+    __slots__: typing.Sequence[str] = ()
+
+    @property
+    @abc.abstractmethod
+    @typing_extensions.override
+    def type(self) -> typing.Literal[components_.ComponentType.COLOR_PICKER]:
+        """Type of component this builder represents."""
+
+    @property
+    @abc.abstractmethod
+    def custom_id(self) -> str:
+        """Developer set custom ID used for identifying interactions with this color picker."""
+
+    @property
+    @abc.abstractmethod
+    def is_required(self) -> bool:
+        """Whether a color is required to submit the modal."""
+
+    @property
+    @abc.abstractmethod
+    def default(self) -> undefined.UndefinedOr[int]:
+        """The color pre-selected when the modal opens, as an RGB integer."""
+
+    @abc.abstractmethod
+    def set_custom_id(self, custom_id: str, /) -> Self:
+        """Set the custom ID used for identifying this color picker."""
+
+    @abc.abstractmethod
+    def set_required(self, required: bool, /) -> Self:  # noqa: FBT001 - Boolean-typed positional argument
+        """Set whether a color is required to submit the modal."""
+
+    @abc.abstractmethod
+    def set_default(self, default: undefined.UndefinedOr[int], /) -> Self:
+        """Set the color pre-selected when the modal opens."""
+
+
 class PollBuilder(abc.ABC):
     """Builder class for polls."""
 
@@ -3312,7 +3714,7 @@ class PollAnswerBuilder(abc.ABC):
 
 
 if typing.TYPE_CHECKING:
-    MessageActionRowBuilderComponentsT = ButtonBuilder | SelectMenuBuilder
+    MessageActionRowBuilderComponentsT = ButtonBuilder | SelectMenuBuilder | OverflowMenuComponentBuilder
 
     ModalActionRowBuilderComponentsT = TextInputBuilder
 
@@ -3324,6 +3726,7 @@ if typing.TYPE_CHECKING:
         | RadioGroupComponentBuilder
         | CheckboxGroupComponentBuilder
         | CheckboxComponentBuilder
+        | ColorPickerComponentBuilder
     )
 
     ModalTopLevelBuilderComponentsT = LabelComponentBuilder | ModalActionRowBuilder | TextDisplayComponentBuilder
@@ -3335,9 +3738,19 @@ if typing.TYPE_CHECKING:
         | MediaGalleryComponentBuilder
         | SeparatorComponentBuilder
         | FileComponentBuilder
+        | CollapsibleComponentBuilder
     )
 
-    SectionBuilderAccessoriesT = ButtonBuilder | ThumbnailComponentBuilder
+    CollapsibleItemBuilderComponentsT = (
+        MessageActionRowBuilder
+        | SectionComponentBuilder
+        | TextDisplayComponentBuilder
+        | MediaGalleryComponentBuilder
+        | SeparatorComponentBuilder
+        | FileComponentBuilder
+    )
+
+    SectionBuilderAccessoriesT = ButtonBuilder | ThumbnailComponentBuilder | OverflowMenuComponentBuilder
     SectionBuilderComponentsT = TextDisplayComponentBuilder
 
 

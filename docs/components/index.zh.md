@@ -1,6 +1,6 @@
 # 组件与模态框
 
-XuanQiao (玄桥) 实现了 Discord 文档中完整的 Components V2 接口：全部 19 种组件类型、
+XuanQiao (玄桥) 实现了 Discord 文档中完整的 Components V2 接口：全部 23 种组件类型、
 消息组件、模态框组件，以及 Discord 将用户提交的值回传给应用时使用的交互响应结构。
 
 消息组件由 `xuanqiao.impl` 构建器创建，并通过 `xq.MessageFlag.IS_COMPONENTS_V2`
@@ -39,18 +39,63 @@ def showcase() -> list[xq.api.ComponentBuilder]:
         )
     )
 
+    overflow = xq.impl.OverflowMenuComponentBuilder(
+        groups=[
+            xq.impl.OverflowMenuGroupBuilder(
+                label="Additional actions",
+                components=[
+                    xq.impl.InteractiveMenuActionItemBuilder(
+                        style=xq.MenuActionItemStyle.DEFAULT,
+                        custom_id="action:kick",
+                        label="Kick",
+                        description="Remove from the server",
+                    ),
+                    xq.impl.InteractiveMenuActionItemBuilder(
+                        style=xq.MenuActionItemStyle.DANGER,
+                        custom_id="action:ban",
+                        label="Ban",
+                        description="Irreversible action",
+                    ),
+                ],
+            ),
+            xq.impl.OverflowMenuGroupBuilder(
+                components=[
+                    xq.impl.LinkMenuActionItemBuilder(
+                        label="Docs",
+                        url="https://discord.com/developers/docs",
+                    ),
+                ],
+            ),
+        ]
+    )
+
     buttons = (
         xq.impl.MessageActionRowBuilder()
         .add_interactive_button(xq.ButtonStyle.PRIMARY, "primary", label="Primary", emoji="🚀")
         .add_interactive_button(xq.ButtonStyle.SECONDARY, "secondary", label="Secondary")
         .add_interactive_button(xq.ButtonStyle.SUCCESS, "success", label="Success", emoji="✅")
         .add_interactive_button(xq.ButtonStyle.DANGER, "danger", label="Danger")
-        .add_link_button("https://discord.com/developers/docs", label="Docs")
+        .add_component(overflow)
     )
 
     select = (
         xq.impl.MessageActionRowBuilder()
         .add_channel_menu("channel", placeholder="Pick a channel", channel_types=[xq.ChannelType.GUILD_TEXT])
+    )
+
+    collapsible = xq.impl.CollapsibleComponentBuilder(
+        items=[
+            xq.impl.CollapsibleItemBuilder(
+                label="Release notes",
+                description="Expand to read what changed",
+                expanded=True,
+                components=[
+                    xq.impl.TextDisplayComponentBuilder(
+                        content="Added **Overflow Menus** and **Collapsibles**."
+                    ),
+                ],
+            ),
+        ]
     )
 
     container = xq.impl.ContainerComponentBuilder(
@@ -61,6 +106,7 @@ def showcase() -> list[xq.api.ComponentBuilder]:
             section,
             buttons,
             select,
+            collapsible,
             xq.impl.MediaGalleryComponentBuilder(items=[image]),
             xq.impl.SeparatorComponentBuilder(divider=False, spacing=xq.SpacingType.LARGE),
             xq.impl.TextDisplayComponentBuilder(content="||Spoiler text|| and `inline code`."),
@@ -81,7 +127,6 @@ import xuanqiao as xq
 
 def feedback_modal() -> list[xq.api.ComponentBuilder]:
     return [
-        xq.impl.TextDisplayComponentBuilder(content="Tell us what you think."),
         xq.impl.LabelComponentBuilder(
             label="Your name",
             description="1 to 80 characters.",
@@ -109,6 +154,15 @@ def feedback_modal() -> list[xq.api.ComponentBuilder]:
                 .add_option("Monday", "mon")
                 .add_option("Tuesday", "tue")
                 .add_option("Wednesday", "wed", is_default=True)
+            ),
+        ),
+        xq.impl.LabelComponentBuilder(
+            label="Accent color",
+            description="Pick a color for your profile card.",
+            component=xq.impl.ColorPickerComponentBuilder(
+                custom_id="accent_color",
+                required=True,
+                default=0x5865F2,
             ),
         ),
         xq.impl.LabelComponentBuilder(
@@ -150,6 +204,10 @@ Discord 允许模态框中最多有 **5 个顶层组件**。请将大型表单�
 | 21 单选组 | `xq.impl.RadioGroupComponentBuilder` | 模态框 |
 | 22 复选框组 | `xq.impl.CheckboxGroupComponentBuilder` | 模态框 |
 | 23 复选框 | `xq.impl.CheckboxComponentBuilder` | 模态框 |
+| 24 可折叠组件 | `xq.impl.CollapsibleComponentBuilder`, `xq.impl.CollapsibleItemBuilder` | 消息（顶层或容器中） |
+| 25 溢出菜单 | `xq.impl.OverflowMenuComponentBuilder`, `xq.impl.OverflowMenuGroupBuilder` | 消息（操作行或分区配件） |
+| 26 菜单操作项 | `xq.impl.InteractiveMenuActionItemBuilder`, `xq.impl.LinkMenuActionItemBuilder` | 溢出菜单分组中 |
+| 28 颜色选择器 | `xq.impl.ColorPickerComponentBuilder` | 模态框（标签内） |
 
 ### 按钮
 
@@ -198,6 +256,7 @@ container = xq.impl.ContainerComponentBuilder(
                 media="https://cdn.discordapp.com/embed/avatars/0.png",
                 description="Thumbnail",
                 spoiler=True,
+                size=xq.ThumbnailSize.LARGE,
             ),
         ),
         xq.impl.MediaGalleryComponentBuilder(
@@ -210,6 +269,90 @@ container = xq.impl.ContainerComponentBuilder(
     ],
 )
 ```
+
+### 溢出菜单（Overflow Menu）
+
+溢出菜单是一个显示为 “⋯” 的按钮，点击后打开最多 8 个分组的菜单操作项
+（1–8 个分组）。它可以放在操作行中与按钮并列（合计最多 5 个），也可以作为分区
+配件，并需要 `IS_COMPONENTS_V2`。点击非链接操作项会发送
+`component_type=MENU_ACTION_ITEM` 的组件交互；链接操作项打开 URL 且不发送交互。
+
+```python
+menu = xq.impl.OverflowMenuComponentBuilder(
+    groups=[
+        xq.impl.OverflowMenuGroupBuilder(
+            label="Moderation",
+            components=[
+                xq.impl.InteractiveMenuActionItemBuilder(
+                    style=xq.MenuActionItemStyle.DEFAULT,
+                    custom_id="warn",
+                    label="Warn",
+                    description="Send a warning",
+                ),
+                xq.impl.InteractiveMenuActionItemBuilder(
+                    style=xq.MenuActionItemStyle.DANGER,
+                    custom_id="ban",
+                    label="Ban",
+                ),
+            ],
+        ),
+        xq.impl.OverflowMenuGroupBuilder(
+            components=[
+                xq.impl.LinkMenuActionItemBuilder(label="Docs", url="https://discord.com/developers/docs"),
+            ],
+        ),
+    ]
+)
+
+row = xq.impl.MessageActionRowBuilder().add_component(menu)
+```
+
+也可以通过 `OverflowMenuComponentBuilder.add_group(...)` 以及
+`OverflowMenuGroupBuilder.add_interactive_item(...)` / `add_link_item(...)`
+逐步构建。
+
+### 可折叠组件（Collapsible）
+
+Collapsible 将组件分组成 1–10 个项目，用户可在客户端展开或折叠。展开不会向应用
+发送交互。它可以放在顶层或容器内，但不能嵌套在另一个 Collapsible 中，并需要
+`IS_COMPONENTS_V2`。Collapsible 及其项目内的组件计入消息 40 个组件上限，项目本身
+不计入。
+
+```python
+collapsible = xq.impl.CollapsibleComponentBuilder(
+    items=[
+        xq.impl.CollapsibleItemBuilder(
+            label="Release notes",
+            description="Expand to read what changed",
+            expanded=True,
+            components=[
+                xq.impl.TextDisplayComponentBuilder(content="Added **Collapsibles**."),
+            ],
+        ),
+    ]
+)
+```
+
+### 颜色选择器（Color Picker）
+
+颜色选择器是模态框输入组件，必须放在 Label 内。Discord 以 `0x000000` 到
+`0xFFFFFF` 的 RGB 整数返回所选颜色；不支持透明度。
+
+```python
+label = xq.impl.LabelComponentBuilder(
+    label="Accent color",
+    component=xq.impl.ColorPickerComponentBuilder(
+        custom_id="accent_color",
+        required=False,
+        default=0x5865F2,
+    ),
+)
+```
+
+### 缩略图尺寸
+
+缩略图接受 `size=xq.ThumbnailSize.<VALUE>`（或整数 `0`–`4`）：
+`LARGE_RESPONSIVE`（默认）、`LARGE`、`MEDIUM_RESPONSIVE`、`MEDIUM` 和 `SMALL`。
 
 ## 接收组件
 
@@ -235,7 +378,14 @@ for top_level in interaction.components:
             print(component.custom_id, component.values)
         elif isinstance(component, xq.CheckboxComponent):
             print(component.custom_id, component.value)
+        elif isinstance(component, xq.ColorPickerComponent):
+            print(component.custom_id, component.value)  # RGB integer or None
 ```
+
+消息中还可能包含 `CollapsibleComponent`（含 `CollapsibleItem`）和
+`OverflowMenuComponent`（含 `OverflowMenuGroup` 和
+`MenuActionItemComponent`）；`ThumbnailComponent.size` 会从 payload 填充
+（默认为 `ThumbnailSize.LARGE_RESPONSIVE`）。
 
 从模态框收到的顶层 `TextDisplayComponent` 的 `content=None`：Discord 只返回它的
 `type` 和 `id`。
@@ -247,7 +397,7 @@ for top_level in interaction.components:
 | 项目 | 限制 |
 |---|---|
 | 消息中的组件 | 40 |
-| 操作行中的按钮/选择菜单 | 5，每行最多一个选择菜单 |
+| 操作行中的按钮/溢出菜单/选择菜单 | 最多 5 个按钮和/或溢出菜单，或单独一个选择菜单 |
 | 模态框中的顶层组件 | 5 |
 | 标签文本 | 45 个字符 |
 | 标签描述 | 100 个字符 |
@@ -259,6 +409,11 @@ for top_level in interaction.components:
 | 复选框组选项 | 1–10 |
 | 媒体画廊项目 | 1–10 |
 | 选择菜单 `default_values` | 最多 25 |
+| 溢出菜单分组 | 1–8；分组标题 1–80 个字符 |
+| 溢出菜单操作项 | 所有分组合计最多 8 个（每组 1–8 个）；label 1–80、描述 1–100、`custom_id` 1–100、URL 最多 512 个字符 |
+| Collapsible / 项目 | 1–10 个项目；项目 label 和描述各 1–100 个字符 |
+| 颜色选择器 | RGB 整数 `0x000000`–`0xFFFFFF`，不支持透明度 |
+| 缩略图尺寸 | `0`–`4`（`ThumbnailSize`） |
 
 构建器不会对 Discord 的每一项限制都抛出异常；发送前请自行校验用户提供的内容。内置的
 [Components Builder](https://tangsan1337.github.io/XuanQiao/components/components_builder.html) 会交互式检查这些限制，并同时生成 JSON

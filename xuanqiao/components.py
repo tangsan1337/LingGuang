@@ -30,6 +30,10 @@ __all__: typing.Sequence[str] = (
     "CheckboxComponent",
     "CheckboxGroupComponent",
     "CheckboxGroupOption",
+    "CollapsibleComponent",
+    "CollapsibleItem",
+    "CollapsibleItemComponentTypesT",
+    "ColorPickerComponent",
     "ComponentType",
     "ContainerComponent",
     "ContainerTypesT",
@@ -44,11 +48,15 @@ __all__: typing.Sequence[str] = (
     "MediaLoadingType",
     "MediaResource",
     "MediaResourceFlag",
+    "MenuActionItemComponent",
+    "MenuActionItemStyle",
     "MessageActionRowComponent",
     "MessageComponentTypesT",
     "ModalActionRowComponent",
     "ModalComponentTypesT",
     "ModalTopLevelComponentTypesT",
+    "OverflowMenuComponent",
+    "OverflowMenuGroup",
     "PartialComponent",
     "RadioGroupComponent",
     "RadioGroupOption",
@@ -64,6 +72,7 @@ __all__: typing.Sequence[str] = (
     "TextInputStyle",
     "TextSelectMenuComponent",
     "ThumbnailComponent",
+    "ThumbnailSize",
     "TopLevelComponentTypesT",
 )
 
@@ -227,6 +236,74 @@ class ComponentType(int, enums.Enum):
     !!! note
         This component may only be used inside a modal label.
     """
+
+    COLLAPSIBLE = 24
+    """A collapsible component.
+
+    !!! note
+        This component requires the `IS_COMPONENTS_V2` message flag.
+    """
+
+    OVERFLOW_MENU = 25
+    """An overflow menu component.
+
+    !!! note
+        This component requires the `IS_COMPONENTS_V2` message flag and must be
+        placed inside an action row or section accessory.
+    """
+
+    MENU_ACTION_ITEM = 26
+    """A menu action item component.
+
+    !!! note
+        This component may only be used inside an overflow menu group.
+    """
+
+    COLOR_PICKER = 28
+    """A color picker component.
+
+    !!! note
+        This component may only be used inside a modal label.
+    """
+
+
+@typing.final
+class MenuActionItemStyle(int, enums.Enum):
+    """Enum of the available menu action item styles."""
+
+    DEFAULT = 1
+    """A standard action."""
+
+    DANGER = 2
+    """An action with irreversible consequences."""
+
+    LINK = 3
+    """A link item which navigates to a URL.
+
+    !!! warning
+        Link items do not send an interaction to your app when clicked and
+        shouldn't include a custom_id.
+    """
+
+
+@typing.final
+class ThumbnailSize(int, enums.Enum):
+    """Enum of the available thumbnail sizes."""
+
+    LARGE_RESPONSIVE = 0
+    """Large size which shrinks on narrower layouts (default)."""
+
+    LARGE = 1
+    """Large size."""
+
+    MEDIUM_RESPONSIVE = 2
+    """Medium size which shrinks on narrower layouts."""
+
+    MEDIUM = 3
+    """Medium size."""
+
+    SMALL = 4
+    """Small size."""
 
 
 @typing.final
@@ -596,6 +673,17 @@ class CheckboxComponent(PartialComponent):
 
 
 @attrs.define(kw_only=True, weakref_slot=False)
+class ColorPickerComponent(PartialComponent):
+    """Represents a color picker component from a modal submission."""
+
+    custom_id: str = attrs.field(repr=True)
+    """Developer set custom ID used for identifying interactions with this color picker."""
+
+    value: int | None = attrs.field(repr=True)
+    """The selected color as an RGB integer, or [`None`][] if nothing was selected."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
 class LabelComponent(PartialComponent):
     """Represents a label component from a modal submission."""
 
@@ -719,6 +807,9 @@ class ThumbnailComponent(PartialComponent):
     is_spoiler: bool = attrs.field()
     """Whether the thumbnail is marked as a spoiler."""
 
+    size: ThumbnailSize | int = attrs.field(default=ThumbnailSize.LARGE_RESPONSIVE)
+    """The size the thumbnail should be displayed at."""
+
 
 @attrs.define(kw_only=True, weakref_slot=False)
 class TextDisplayComponent(PartialComponent):
@@ -796,6 +887,76 @@ class ContainerComponent(PartialComponent):
     """The components within the container."""
 
 
+@attrs.define(kw_only=True, weakref_slot=False)
+class CollapsibleItem:
+    """Represents an item in a [`xuanqiao.components.CollapsibleComponent`][]."""
+
+    label: str = attrs.field()
+    """Text displayed for the item; 1-100 characters."""
+
+    description: str | None = attrs.field()
+    """Text displayed below the label; 1-100 characters."""
+
+    is_expanded: bool = attrs.field()
+    """Whether the item is expanded when the message is first displayed."""
+
+    components: typing.Sequence[CollapsibleItemComponentTypesT] = attrs.field()
+    """Components shown when the item is expanded."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class CollapsibleComponent(PartialComponent):
+    """Represents a collapsible component."""
+
+    items: typing.Sequence[CollapsibleItem] = attrs.field()
+    """The items within the collapsible."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class MenuActionItemComponent(PartialComponent):
+    """Represents a menu action item component."""
+
+    style: MenuActionItemStyle | int = attrs.field()
+    """The menu action item's style."""
+
+    label: str = attrs.field()
+    """Text that appears on the item; 1-80 characters."""
+
+    description: str | None = attrs.field()
+    """Text that appears below the label; 1-100 characters."""
+
+    custom_id: str | None = attrs.field()
+    """Developer defined identifier for non-link items."""
+
+    url: str | None = attrs.field()
+    """URL for link-style items."""
+
+    emoji: emojis.Emoji | None = attrs.field()
+    """Custom or unicode emoji which appears on the item."""
+
+    is_disabled: bool = attrs.field()
+    """Whether the item is disabled."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class OverflowMenuGroup:
+    """Represents a group of menu action items in an [`xuanqiao.components.OverflowMenuComponent`][]."""
+
+    label: str | None = attrs.field()
+    """Header text displayed above the group; 1-80 characters."""
+
+    components: typing.Sequence[MenuActionItemComponent] = attrs.field()
+    """The menu action items within the group."""
+
+
+@attrs.define(kw_only=True, weakref_slot=False)
+class OverflowMenuComponent(PartialComponent):
+    """Represents an overflow menu component."""
+
+    groups: typing.Sequence[OverflowMenuGroup] = attrs.field()
+    """The groups of menu action items within the overflow menu."""
+
+
 TopLevelComponentTypesT = (
     ActionRowComponent[PartialComponent]
     | TextDisplayComponent
@@ -804,6 +965,7 @@ TopLevelComponentTypesT = (
     | SeparatorComponent
     | FileComponent
     | ContainerComponent
+    | CollapsibleComponent
 )
 """Type hints of the values which are valid for top level components.
 
@@ -816,6 +978,7 @@ The following values are valid for this:
 * [`xuanqiao.components.SeparatorComponent`][]
 * [`xuanqiao.components.FileComponent`][]
 * [`xuanqiao.components.ContainerComponent`][]
+* [`xuanqiao.components.CollapsibleComponent`][]
 """
 
 ContainerTypesT = (
@@ -825,6 +988,7 @@ ContainerTypesT = (
     | MediaGalleryComponent
     | SeparatorComponent
     | FileComponent
+    | CollapsibleComponent
 )
 """Type hints of the values which are valid for container components.
 
@@ -836,6 +1000,27 @@ The following values are valid for this:
 * [`xuanqiao.components.MediaGalleryComponent`][]
 * [`xuanqiao.components.SeparatorComponent`][]
 * [`xuanqiao.components.FileComponent`][]
+* [`xuanqiao.components.CollapsibleComponent`][]
+"""
+
+CollapsibleItemComponentTypesT = (
+    ActionRowComponent[PartialComponent]
+    | SectionComponent
+    | TextDisplayComponent
+    | MediaGalleryComponent
+    | FileComponent
+    | SeparatorComponent
+)
+"""Type hints of the values which are valid for collapsible item components.
+
+The following values are valid for this:
+
+* [`xuanqiao.components.ActionRowComponent`][]
+* [`xuanqiao.components.SectionComponent`][]
+* [`xuanqiao.components.TextDisplayComponent`][]
+* [`xuanqiao.components.MediaGalleryComponent`][]
+* [`xuanqiao.components.FileComponent`][]
+* [`xuanqiao.components.SeparatorComponent`][]
 """
 
 SectionComponentTypesT = TextDisplayComponent
@@ -846,13 +1031,14 @@ The following values are valid for this:
 * [`xuanqiao.components.TextDisplayComponent`][]
 """
 
-SectionAccessoryTypesT = ButtonComponent | ThumbnailComponent
+SectionAccessoryTypesT = ButtonComponent | ThumbnailComponent | OverflowMenuComponent
 """Type hints of the values which are valid for section accessories.
 
 The following values are valid for this:
 
 * [`xuanqiao.components.ButtonComponent`][]
 * [`xuanqiao.components.ThumbnailComponent`][]
+* [`xuanqiao.components.OverflowMenuComponent`][]
 """
 
 SelectMenuTypesT = typing.Literal[
@@ -924,13 +1110,14 @@ The following values are included in this:
 * [`xuanqiao.components.ButtonStyle.DANGER`][]
 """
 
-MessageComponentTypesT = ButtonComponent | SelectMenuComponent
+MessageComponentTypesT = ButtonComponent | SelectMenuComponent | OverflowMenuComponent
 """Type hint of the [`xuanqiao.components.PartialComponent`][] that be contained in a [`xuanqiao.components.PartialComponent`][].
 
 The following values are valid for this:
 
 * [`xuanqiao.components.ButtonComponent`][]
 * [`xuanqiao.components.SelectMenuComponent`][]
+* [`xuanqiao.components.OverflowMenuComponent`][]
 """  # noqa: E501
 ModalComponentTypesT = (
     TextInputComponent
@@ -941,6 +1128,7 @@ ModalComponentTypesT = (
     | RadioGroupComponent
     | CheckboxGroupComponent
     | CheckboxComponent
+    | ColorPickerComponent
 )
 """Type hint of the [`xuanqiao.components.PartialComponent`][] that can be contained in a modal label.
 
@@ -954,6 +1142,7 @@ The following values are valid for this:
 * [`xuanqiao.components.RadioGroupComponent`][]
 * [`xuanqiao.components.CheckboxGroupComponent`][]
 * [`xuanqiao.components.CheckboxComponent`][]
+* [`xuanqiao.components.ColorPickerComponent`][]
 """
 
 MessageActionRowComponent = ActionRowComponent[MessageComponentTypesT]
@@ -979,6 +1168,9 @@ COMPONENT_V2_TYPES: typing.Final[frozenset[ComponentType]] = frozenset(
         ComponentType.FILE,
         ComponentType.SEPARATOR,
         ComponentType.CONTAINER,
+        ComponentType.COLLAPSIBLE,
+        ComponentType.OVERFLOW_MENU,
+        ComponentType.MENU_ACTION_ITEM,
     )
 )
 """Set of the component types which are considered v2 components and can only be used with the appropriate flag.
@@ -992,4 +1184,7 @@ The following values are included in this:
 * [`xuanqiao.components.ComponentType.FILE`][]
 * [`xuanqiao.components.ComponentType.SEPARATOR`][]
 * [`xuanqiao.components.ComponentType.CONTAINER`][]
+* [`xuanqiao.components.ComponentType.COLLAPSIBLE`][]
+* [`xuanqiao.components.ComponentType.OVERFLOW_MENU`][]
+* [`xuanqiao.components.ComponentType.MENU_ACTION_ITEM`][]
 """
