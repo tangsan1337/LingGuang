@@ -3399,11 +3399,7 @@ class TestMenuActionItemBuilders:
 
     def test_link_item_build(self):
         item = special_endpoints.LinkMenuActionItemBuilder(
-            label="Docs",
-            url="https://example.com/docs",
-            description="Open the docs",
-            emoji="🔗",
-            is_disabled=False,
+            label="Docs", url="https://example.com/docs", description="Open the docs", emoji="🔗", is_disabled=False
         )
 
         assert item.type is components.ComponentType.MENU_ACTION_ITEM
@@ -3430,13 +3426,12 @@ class TestOverflowMenuBuilders:
         assert group.label == "Moderation"
         assert group.components == []
         assert group.set_label("Actions") is group
-        assert group.add_interactive_item(
-            components.MenuActionItemStyle.DEFAULT,
-            "warn",
-            "Warn",
-            description="Send a warning",
-            emoji="⚠️",
-        ) is group
+        assert (
+            group.add_interactive_item(
+                components.MenuActionItemStyle.DEFAULT, "warn", "Warn", description="Send a warning", emoji="⚠️"
+            )
+            is group
+        )
         assert group.add_link_item("Docs", "https://example.com/docs", id=7) is group
 
         payload = group.build()
@@ -3639,4 +3634,3 @@ class TestColorPickerComponentBuilder:
             "required": False,
             "default": 0xFFFFFF,
         }
-

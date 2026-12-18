@@ -225,8 +225,7 @@ def test_new_showcase_contains_overflow_menu_collapsible_and_thumbnail_sizes() -
     overflow_menus.extend(
         child["accessory"]
         for child in children
-        if child["type"] == xq.ComponentType.SECTION
-        and child["accessory"]["type"] == xq.ComponentType.OVERFLOW_MENU
+        if child["type"] == xq.ComponentType.SECTION and child["accessory"]["type"] == xq.ComponentType.OVERFLOW_MENU
     )
     assert len(overflow_menus) == 2
 
@@ -243,13 +242,15 @@ def test_new_showcase_contains_overflow_menu_collapsible_and_thumbnail_sizes() -
     }
     assert any(item.get("disabled") for item in items)
     assert any(item.get("url") == "https://discord.com/developers/docs" for item in items)
-    assert any(item.get("custom_id") == f"{ui.PREFIX}:menu:section:warn" for item in overflow_menus[1]["groups"][0]["components"])
+    assert any(
+        item.get("custom_id") == f"{ui.PREFIX}:menu:section:warn"
+        for item in overflow_menus[1]["groups"][0]["components"]
+    )
 
     thumbnail_sizes = [
         child["accessory"].get("size")
         for child in children
-        if child["type"] == xq.ComponentType.SECTION
-        and child["accessory"]["type"] == xq.ComponentType.THUMBNAIL
+        if child["type"] == xq.ComponentType.SECTION and child["accessory"]["type"] == xq.ComponentType.THUMBNAIL
     ]
     assert thumbnail_sizes == [xq.ThumbnailSize.MEDIUM, xq.ThumbnailSize.SMALL]
     assert len(attachments) >= 4
@@ -396,15 +397,9 @@ async def test_modal_handler_reads_all_modal_component_kinds() -> None:
         ),
         _label(xq.CheckboxComponent(type=xq.ComponentType.CHECKBOX, id=6, custom_id="agree", value=True)),
         _label(
-            xq.ColorPickerComponent(
-                type=xq.ComponentType.COLOR_PICKER, id=8, custom_id="accent_color", value=0x5865F2
-            )
+            xq.ColorPickerComponent(type=xq.ComponentType.COLOR_PICKER, id=8, custom_id="accent_color", value=0x5865F2)
         ),
-        _label(
-            xq.ColorPickerComponent(
-                type=xq.ComponentType.COLOR_PICKER, id=9, custom_id="banner_color", value=None
-            )
-        ),
+        _label(xq.ColorPickerComponent(type=xq.ComponentType.COLOR_PICKER, id=9, custom_id="banner_color", value=None)),
         xq.ActionRowComponent(type=xq.ComponentType.ACTION_ROW, id=7, components=[_input("legacy", "old")]),
     ]
     interaction = _FakeModalInteraction(ui.MODAL_FILE_RADIO, components)

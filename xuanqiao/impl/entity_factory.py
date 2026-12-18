@@ -4110,9 +4110,7 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             )
 
         return component_models.CollapsibleComponent(
-            type=component_models.ComponentType.COLLAPSIBLE,
-            id=payload["id"],
-            items=items,
+            type=component_models.ComponentType.COLLAPSIBLE, id=payload["id"], items=items
         )
 
     def _deserialize_overflow_menu_component(
@@ -4135,17 +4133,10 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
 
                 components.append(self._deserialize_menu_action_item(component_payload))
 
-            groups.append(
-                component_models.OverflowMenuGroup(
-                    label=group_payload.get("label"),
-                    components=components,
-                )
-            )
+            groups.append(component_models.OverflowMenuGroup(label=group_payload.get("label"), components=components))
 
         return component_models.OverflowMenuComponent(
-            type=component_models.ComponentType.OVERFLOW_MENU,
-            id=payload["id"],
-            groups=groups,
+            type=component_models.ComponentType.OVERFLOW_MENU, id=payload["id"], groups=groups
         )
 
     def _deserialize_menu_action_item(

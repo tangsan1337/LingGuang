@@ -2025,9 +2025,7 @@ class _MenuActionItemBuilder(special_endpoints.MenuActionItemBuilder, abc.ABC):
 
 
 @attrs.define(kw_only=True, weakref_slot=False)
-class InteractiveMenuActionItemBuilder(
-    _MenuActionItemBuilder, special_endpoints.InteractiveMenuActionItemBuilder
-):
+class InteractiveMenuActionItemBuilder(_MenuActionItemBuilder, special_endpoints.InteractiveMenuActionItemBuilder):
     """Builder class for interactive menu action items."""
 
     _style: component_models.MenuActionItemStyle | int = attrs.field(
@@ -2172,12 +2170,7 @@ class OverflowMenuGroupBuilder(special_endpoints.OverflowMenuGroupBuilder):
     ) -> Self:
         return self.add_component(
             LinkMenuActionItemBuilder(
-                id=id,
-                label=label,
-                url=url,
-                description=description,
-                emoji=emoji,
-                is_disabled=is_disabled,
+                id=id, label=label, url=url, description=description, emoji=emoji, is_disabled=is_disabled
             )
         )
 
@@ -3959,11 +3952,7 @@ class CollapsibleItemBuilder(special_endpoints.CollapsibleItemBuilder):
 
     @typing_extensions.override
     def add_file(
-        self,
-        file: files.Resourceish,
-        *,
-        spoiler: bool = False,
-        id: undefined.UndefinedOr[int] = undefined.UNDEFINED,
+        self, file: files.Resourceish, *, spoiler: bool = False, id: undefined.UndefinedOr[int] = undefined.UNDEFINED
     ) -> Self:
         return self.add_component(FileComponentBuilder(id=id, file=file, spoiler=spoiler))
 
@@ -4025,9 +4014,7 @@ class CollapsibleComponentBuilder(special_endpoints.CollapsibleComponentBuilder)
         expanded: bool = False,
     ) -> Self:
         return self.add_item(
-            CollapsibleItemBuilder(
-                label=label, description=description, expanded=expanded, components=list(components)
-            )
+            CollapsibleItemBuilder(label=label, description=description, expanded=expanded, components=list(components))
         )
 
     @typing_extensions.override

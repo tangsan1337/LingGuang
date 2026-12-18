@@ -6655,13 +6655,7 @@ class TestEntityFactoryImpl:
                 {"label": "Moderation", "components": [menu_action_item_payload]},
                 {
                     "components": [
-                        {
-                            "type": 26,
-                            "id": 1122335,
-                            "style": 3,
-                            "label": "Docs",
-                            "url": "https://example.com/docs",
-                        }
+                        {"type": 26, "id": 1122335, "style": 3, "label": "Docs", "url": "https://example.com/docs"}
                     ]
                 },
             ],
@@ -6678,11 +6672,7 @@ class TestEntityFactoryImpl:
 
     @pytest.fixture
     def collapsible_payload(self, collapsible_item_payload):
-        return {
-            "type": 24,
-            "id": 7654321,
-            "items": [collapsible_item_payload, {"label": "Other", "components": []}],
-        }
+        return {"type": 24, "id": 7654321, "items": [collapsible_item_payload, {"label": "Other", "components": []}]}
 
     def test__deserialize_thumbnail_component_size(self, entity_factory_impl, thumbnail_payload):
         thumbnail_payload["size"] = 4
@@ -6742,21 +6732,14 @@ class TestEntityFactoryImpl:
     def test__deserialize_section_component_with_overflow_menu_accessory(
         self, entity_factory_impl, overflow_menu_payload, text_display_payload
     ):
-        payload = {
-            "type": 9,
-            "id": 9478385,
-            "accessory": overflow_menu_payload,
-            "components": [text_display_payload],
-        }
+        payload = {"type": 9, "id": 9478385, "accessory": overflow_menu_payload, "components": [text_display_payload]}
 
         section = entity_factory_impl._deserialize_section_component(payload)
 
         assert isinstance(section.accessory, component_models.OverflowMenuComponent)
         assert section.accessory.id == 9988776
 
-    def test__deserialize_collapsible_component(
-        self, entity_factory_impl, collapsible_payload, text_display_payload
-    ):
+    def test__deserialize_collapsible_component(self, entity_factory_impl, collapsible_payload, text_display_payload):
         collapsible = entity_factory_impl._deserialize_collapsible_component(collapsible_payload)
 
         assert collapsible.type is component_models.ComponentType.COLLAPSIBLE
@@ -6767,9 +6750,7 @@ class TestEntityFactoryImpl:
         assert first_item.label == "Details"
         assert first_item.description == "More information"
         assert first_item.is_expanded is True
-        assert first_item.components == [
-            entity_factory_impl._deserialize_text_display_component(text_display_payload)
-        ]
+        assert first_item.components == [entity_factory_impl._deserialize_text_display_component(text_display_payload)]
 
         second_item = collapsible.items[1]
         assert second_item.label == "Other"
@@ -6777,9 +6758,7 @@ class TestEntityFactoryImpl:
         assert second_item.is_expanded is False
         assert second_item.components == []
 
-    def test__deserialize_collapsible_component_skips_unknown_children(
-        self, entity_factory_impl, collapsible_payload
-    ):
+    def test__deserialize_collapsible_component_skips_unknown_children(self, entity_factory_impl, collapsible_payload):
         collapsible_payload["items"][0]["components"] = [{"type": 9999}]
 
         collapsible = entity_factory_impl._deserialize_collapsible_component(collapsible_payload)
