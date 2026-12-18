@@ -763,7 +763,8 @@ class EntityFactoryImpl(entity_factory.EntityFactory):
             for member_payload in team_payload["members"]:
                 team_member = application_models.TeamMember(
                     membership_state=application_models.TeamMembershipState(member_payload["membership_state"]),
-                    permissions=member_payload["permissions"],
+                    permissions=member_payload.get("permissions") or [],
+                    role=member_payload.get("role"),
                     team_id=snowflakes.Snowflake(member_payload["team_id"]),
                     user=self.deserialize_user(member_payload["user"]),
                 )

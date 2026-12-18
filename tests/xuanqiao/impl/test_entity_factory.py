@@ -1056,7 +1056,13 @@ class TestEntityFactoryImpl:
                 "id": "202020202",
                 "name": "XuanQiao Development",
                 "members": [
-                    {"membership_state": 1, "permissions": ["*"], "team_id": "209333111222", "user": user_payload}
+                    {
+                        "membership_state": 1,
+                        "permissions": ["*"],
+                        "role": "admin",
+                        "team_id": "209333111222",
+                        "user": user_payload,
+                    }
                 ],
                 "owner_user_id": "393030292",
             },
@@ -1125,6 +1131,7 @@ class TestEntityFactoryImpl:
         member = application.team.members[115590097100865541]
         assert member.membership_state == application_models.TeamMembershipState.INVITED
         assert member.permissions == ["*"]
+        assert member.role == "admin"
         assert member.team_id == 209333111222
         assert member.user == entity_factory_impl.deserialize_user(user_payload)
         assert isinstance(member, application_models.TeamMember)
@@ -1162,6 +1169,19 @@ class TestEntityFactoryImpl:
         assert application.guild.icon_hash == "supporticon"
         assert isinstance(application.guild, guild_models.PartialGuild)
         assert isinstance(application, application_models.Application)
+
+    def test_deserialize_application_team_member_without_permissions(
+        self, entity_factory_impl, application_payload
+    ):
+        member_payload = application_payload["team"]["members"][0]
+        del member_payload["permissions"]
+        del member_payload["role"]
+
+        application = entity_factory_impl.deserialize_application(application_payload)
+
+        member = application.team.members[115590097100865541]
+        assert member.permissions == []
+        assert member.role is None
 
     def test_deserialize_application_with_unset_fields(self, entity_factory_impl, mock_app, owner_payload):
         application = entity_factory_impl.deserialize_application(

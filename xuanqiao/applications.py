@@ -467,9 +467,12 @@ class TeamMember(users.User):
     permissions: typing.Sequence[str] = attrs.field(repr=False)
     """This member's permissions within a team.
 
-    At the time of writing, this will always be a sequence of one [`str`][],
-    which will always be `"*"`. This may change in the future, however.
+    Legacy field: newer Discord API responses may omit it, in which case it
+    defaults to an empty sequence.
     """
+
+    role: str | None = attrs.field(repr=False, default=None)
+    """This member's role within the team (owner, admin, developer, read-only)."""
 
     team_id: snowflakes.Snowflake = attrs.field(repr=True)
     """The ID of the team this member belongs to."""
