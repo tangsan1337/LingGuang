@@ -1170,9 +1170,7 @@ class TestEntityFactoryImpl:
         assert isinstance(application.guild, guild_models.PartialGuild)
         assert isinstance(application, application_models.Application)
 
-    def test_deserialize_application_team_member_without_permissions(
-        self, entity_factory_impl, application_payload
-    ):
+    def test_deserialize_application_team_member_without_permissions(self, entity_factory_impl, application_payload):
         member_payload = application_payload["team"]["members"][0]
         del member_payload["permissions"]
         del member_payload["role"]
